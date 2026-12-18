@@ -9,27 +9,30 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Estado:** concluída (documental, 17/12/2026).
 - Validar React + TypeScript + Vite + PWA + Supabase.
 - Definir telas, navegação, campos e regras de status.
-- Fechar modelo relacional, constraints, geração do código de OS e RLS.
+- Fechar modelo relacional, constraints, geração de código de OS e RLS.
 - Definir gestão de contas, setores, localização, categorias, prioridade e participantes.
 - Especificar segurança operacional leve por OS.
 - Definir testes, pastas e dependências.
-**Entregas:** escopo técnico, requisitos/fluxos, arquitetura/dados, plano e decisões pendentes atualizados.
 **Aceite:** documentação coerente e implementável; nenhuma tela/funcionalidade construída.
 
 ## Etapa 2 — Fundação e sistema visual
-**Estado:** concluída em 17/12/2026; aguardando aprovação.
-- Criar projeto Vite/React/TS, estrutura e padrões.
-- Definir identidade visual, tokens e componentes.
-- Construir protótipo navegável com dados fictícios.
-- Ajustar mobile e desktop.
-**Aceite:** fluxos principais demonstráveis; auditoria UI; sem backend real, salvo esqueleto aprovado.
+**Estado:** **aprovada** em 17/12/2026.
+- Criado projeto Vite/React/TS, estrutura e padrões.
+- Definida identidade visual, tokens e componentes.
+- Construído protótipo navegável com dados fictícios para gestor e funcionário.
+- Ajustes responsivos e auditoria de interface relatados; sem teste em aparelho físico.
+- Typecheck, oxlint e build relatados como aprovados.
+**Limites:** sem backend, autenticação real, banco, dados persistentes no servidor ou deploy.
+**Observação:** quatro alertas moderados de auditoria de dependências foram reportados em `workbox-build/minimatch`; devem ser reavaliados com saída completa do `npm audit` e correção segura antes do piloto. Não fazer downgrade de dependências sem análise.
 
 ## Etapa 3 — Banco, autenticação e permissões
-- Configurar ambiente Supabase autorizado.
+**Estado:** liberada para iniciar em sessão nova; execução ainda não iniciada.
+- Configurar ambiente Supabase de desenvolvimento/local autorizado.
 - Versionar migrações.
 - Criar perfis, setores, vínculos e Auth.
 - Implementar RLS e testes por papel/setor.
-**Aceite:** login distinto; funcionário não cria OS nem eleva privilégios; acesso restrito; nenhuma chave privilegiada no frontend.
+- Não usar dados reais nem configurar produção sem autorização.
+**Aceite:** login distinto; funcionário não cria OS nem eleva privilégios; acesso restrito; nenhuma chave privilegiada no frontend; testes RLS comprovam isolamento entre setores.
 
 ## Etapa 4 — Núcleo das OS
 - Criar OS por gestor e código único gerado no banco.
