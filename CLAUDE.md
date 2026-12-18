@@ -47,4 +47,4 @@ Siga `docs/15-economia-de-tokens.md`: sessão nova por etapa, contexto seletivo,
 9. Parar para revisão/aprovação antes de avançar.
 
 ## Estado
-Etapas 0–4 aprovadas. Etapa 5 (execução e históricos, `prompts/etapa-5-execucao-historicos.md`) foi **implementada em 18/12/2026 e aguarda revisão do usuário**; o aceite está parcialmente bloqueado pela decisão P-09 (checklist de segurança), que continua pendente e exige aprovação específica — até lá, OS com `requires_safety` não podem ser concluídas nem ter a exigência desmarcada. Não iniciar a Etapa 6 sem aprovação explícita. Detalhes em `docs/16-estado-atual.md`.
+Etapas 0–4 aprovadas. Etapa 5 (execução e históricos) foi implementada em 18/12/2026 e aguarda ajuste técnico final e revisão. Em 18/12/2026 o usuário decidiu excluir checklist/formulário/registro de segurança da V1 (D-017; P-09 resolvida como não aplicável). Remover o campo `requires_safety`, os bloqueios `safety_checklist_pending`/`safety_requirement_locked` e os controles de interface por migration nova, sem editar migrations antigas. Não iniciar a Etapa 6 sem aprovação explícita. Detalhes em `docs/16-estado-atual.md`.
