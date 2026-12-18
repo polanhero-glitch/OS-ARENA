@@ -46,7 +46,6 @@ export function TextSheet({
   submitLabel,
   busyLabel,
   danger = false,
-  blocked,
   onClose,
   onSubmit,
 }: {
@@ -60,8 +59,6 @@ export function TextSheet({
   submitLabel: string
   busyLabel: string
   danger?: boolean
-  /** Quando presente, o envio fica bloqueado e a mensagem é exibida. */
-  blocked?: string
   onClose: () => void
   /** Retorna true quando a ação terminou (fecha o sheet). */
   onSubmit: (text: string) => Promise<boolean>
@@ -82,7 +79,6 @@ export function TextSheet({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (blocked) return
     if (!(optional && length === 0) && length < min) {
       setError(`Mínimo de ${min} caracteres.`)
       return
@@ -102,12 +98,6 @@ export function TextSheet({
     <Sheet open={open} title={title} onClose={close}>
       <form className="form" onSubmit={submit} noValidate>
         <p className="muted">{intro}</p>
-        {blocked ? (
-          <p className="banner banner--warn" role="alert">
-            <Icon name="alert" />
-            {blocked}
-          </p>
-        ) : null}
         <label className="field">
           <span className="label">
             {label}
@@ -118,7 +108,6 @@ export function TextSheet({
             rows={4}
             maxLength={max}
             required={!optional}
-            disabled={Boolean(blocked)}
             value={text}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
@@ -141,7 +130,7 @@ export function TextSheet({
           <SubmitButton
             busy={busy}
             busyLabel={busyLabel}
-            disabled={!online || Boolean(blocked)}
+            disabled={!online}
             className={danger ? 'btn btn--danger' : 'btn btn--primary'}
           >
             {submitLabel}

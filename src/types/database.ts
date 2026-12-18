@@ -229,14 +229,14 @@ isOneToOne: false
                   ]
                 },"work_orders": {
                   Row: {
-                    "cancel_reason": string | null,"canceled_at": string | null,"canceled_by": string | null,"category_id": string,"code": string,"completion_count": number,"created_at": string,"created_by": string,"description": string,"diagnosis": string | null,"id": string,"location_detail": string | null,"location_id": string,"observations": string | null,"pause_reason": string | null,"priority": Database["public"]['Enums']["wo_priority"],"reopen_reason": string | null,"reopened_at": string | null,"reopened_by": string | null,"requires_safety": boolean,"sector_id": string,"status": Database["public"]['Enums']["wo_status"],"title": string,"updated_at": string,"version": number
+                    "cancel_reason": string | null,"canceled_at": string | null,"canceled_by": string | null,"category_id": string,"code": string,"completion_count": number,"created_at": string,"created_by": string,"description": string,"diagnosis": string | null,"id": string,"location_detail": string | null,"location_id": string,"observations": string | null,"pause_reason": string | null,"priority": Database["public"]['Enums']["wo_priority"],"reopen_reason": string | null,"reopened_at": string | null,"reopened_by": string | null,"sector_id": string,"status": Database["public"]['Enums']["wo_status"],"title": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"category_id": string,"code": string,"completion_count"?: number,"created_at"?: string,"created_by": string,"description": string,"diagnosis"?: string | null,"id": string,"location_detail"?: string | null,"location_id": string,"observations"?: string | null,"pause_reason"?: string | null,"priority"?: Database["public"]['Enums']["wo_priority"],"reopen_reason"?: string | null,"reopened_at"?: string | null,"reopened_by"?: string | null,"requires_safety"?: boolean,"sector_id": string,"status"?: Database["public"]['Enums']["wo_status"],"title": string,"updated_at"?: string,"version"?: number
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"category_id": string,"code": string,"completion_count"?: number,"created_at"?: string,"created_by": string,"description": string,"diagnosis"?: string | null,"id": string,"location_detail"?: string | null,"location_id": string,"observations"?: string | null,"pause_reason"?: string | null,"priority"?: Database["public"]['Enums']["wo_priority"],"reopen_reason"?: string | null,"reopened_at"?: string | null,"reopened_by"?: string | null,"sector_id": string,"status"?: Database["public"]['Enums']["wo_status"],"title": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"category_id"?: string,"code"?: string,"completion_count"?: number,"created_at"?: string,"created_by"?: string,"description"?: string,"diagnosis"?: string | null,"id"?: string,"location_detail"?: string | null,"location_id"?: string,"observations"?: string | null,"pause_reason"?: string | null,"priority"?: Database["public"]['Enums']["wo_priority"],"reopen_reason"?: string | null,"reopened_at"?: string | null,"reopened_by"?: string | null,"requires_safety"?: boolean,"sector_id"?: string,"status"?: Database["public"]['Enums']["wo_status"],"title"?: string,"updated_at"?: string,"version"?: number
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"category_id"?: string,"code"?: string,"completion_count"?: number,"created_at"?: string,"created_by"?: string,"description"?: string,"diagnosis"?: string | null,"id"?: string,"location_detail"?: string | null,"location_id"?: string,"observations"?: string | null,"pause_reason"?: string | null,"priority"?: Database["public"]['Enums']["wo_priority"],"reopen_reason"?: string | null,"reopened_at"?: string | null,"reopened_by"?: string | null,"sector_id"?: string,"status"?: Database["public"]['Enums']["wo_status"],"title"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -382,7 +382,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "wo_create":
-{ Args: { "p_category_id": string,"p_description": string,"p_id": string,"p_location_detail"?: string,"p_location_id": string,"p_priority"?: Database["public"]['Enums']["wo_priority"],"p_requires_safety"?: boolean,"p_sector_id": string,"p_title": string }; Returns: {
+{ Args: { "p_category_id": string,"p_description": string,"p_id": string,"p_location_detail"?: string,"p_location_id": string,"p_priority"?: Database["public"]['Enums']["wo_priority"],"p_sector_id": string,"p_title": string }; Returns: {
               "code": string,"id": string,"version": number
             }[]
                            },
@@ -433,7 +433,7 @@ isOneToOne: false
             }[]
                            },
 "wo_update":
-{ Args: { "p_category_id": string,"p_description": string,"p_expected_version": number,"p_id": string,"p_location_detail": string,"p_location_id": string,"p_priority": Database["public"]['Enums']["wo_priority"],"p_requires_safety": boolean,"p_sector_id": string,"p_title": string }; Returns: {
+{ Args: { "p_category_id": string,"p_description": string,"p_expected_version": number,"p_id": string,"p_location_detail": string,"p_location_id": string,"p_priority": Database["public"]['Enums']["wo_priority"],"p_sector_id": string,"p_title": string }; Returns: {
               "code": string,"id": string,"version": number
             }[]
                            }

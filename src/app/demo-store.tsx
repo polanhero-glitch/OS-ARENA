@@ -3,7 +3,7 @@
 // A identidade NÃO vem daqui: o usuário atual é o perfil autenticado (Supabase Auth + RLS),
 // recebido por prop. OS e cadastros reais chegam na Etapa 4; nada aqui é segurança.
 import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import type { CatalogItem, Material, Priority, Role, Safety, User, WoEvent, WorkOrder } from '../types/domain'
+import type { CatalogItem, Material, Priority, Role, User, WoEvent, WorkOrder } from '../types/domain'
 import * as seed from '../lib/mock-data'
 import { MIN_SUMMARY, NEXT_STATUS, canRun, type WoAction } from '../lib/permissions'
 
@@ -31,13 +31,11 @@ export interface WorkOrderInput {
   locationId: string
   locationDetail: string
   priority: Priority
-  requiresSafety: boolean
 }
 
 export interface TransitionInput {
   note?: string
   summary?: string
-  safety?: Safety
 }
 
 function initialState(): DemoState {
@@ -137,7 +135,6 @@ function useDemoState(authUser: User, authSectorName: string | null) {
           id: uid('wo'),
           code,
           status: 'aberta',
-          safety: seed.emptySafety(),
           diagnosis: '',
           notes: '',
           executionSummary: '',
@@ -155,10 +152,6 @@ function useDemoState(authUser: User, authSectorName: string | null) {
     updateWorkOrder: (id: string, input: WorkOrderInput) =>
       commit((s) => {
         const by = actorId()
-        const current = s.workOrders.find((w) => w.id === id)
-        if (current?.requiresSafety && !input.requiresSafety) {
-          throw new DemoError('Esta OS já exige registro de segurança. A exigência não pode ser removida enquanto a regra do checklist (P-09) estiver pendente.')
-        }
         const next = updateWo(s, id, (wo) => {
           const events: WoEvent[] =
             wo.sectorId === input.sectorId
@@ -194,7 +187,6 @@ function useDemoState(authUser: User, authSectorName: string | null) {
             ...base,
             status: NEXT_STATUS[action],
             executionSummary: action === 'concluir' ? (input.summary ?? '').trim() : base.executionSummary,
-            safety: action === 'concluir' && input.safety ? input.safety : base.safety,
             events: [...base.events, event],
           }
         })

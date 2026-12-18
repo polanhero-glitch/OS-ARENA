@@ -100,7 +100,7 @@ A interface deve continuar coerente com o sistema visual aprovado da Etapa 2/4, 
 
 Em 18/12/2026, o usuário decidiu explicitamente que checklist, formulário e registro de segurança operacional **não fazem parte da V1**. Portanto, o aplicativo não deve coletar respostas de EPI/LOTO/isolamento, não deve exibir campo `requires_safety` e não deve bloquear a conclusão por esse motivo. Procedimentos oficiais de segurança do trabalho continuam fora do aplicativo; o app não os substitui.
 
-A implementação anterior criou bloqueios provisórios (`safety_checklist_pending` e `safety_requirement_locked`). Eles devem ser removidos por migration nova, sem editar migrations antigas. Consulte `prompts/ajuste-final-etapa-5-sem-checklist-seguranca.md` para a migração e a limpeza integral do legado.
+A implementação anterior criou bloqueios provisórios (`safety_checklist_pending` e `safety_requirement_locked`). Eles foram removidos em 18/12/2026 pela migration nova `20261218144951_d017_remove_requires_safety.sql`, sem editar migrations antigas. Consulte `prompts/ajuste-final-etapa-5-sem-checklist-seguranca.md` para a migração e a limpeza integral do legado.
 
 ## 4. Histórico e consultas
 

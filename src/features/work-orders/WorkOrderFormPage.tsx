@@ -26,7 +26,6 @@ const EMPTY: WorkOrderInput = {
   locationId: '',
   locationDetail: '',
   priority: 'normal',
-  requiresSafety: false,
 }
 
 type Errors = Partial<Record<keyof WorkOrderInput, string>>
@@ -130,7 +129,6 @@ function WorkOrderForm({
           locationId: existing.locationId,
           locationDetail: existing.locationDetail ?? '',
           priority: existing.priority,
-          requiresSafety: existing.requiresSafety,
         }
       : EMPTY,
   )
@@ -138,8 +136,6 @@ function WorkOrderForm({
   const [formError, setFormError] = useState('')
   const [conflict, setConflict] = useState(false)
   const [busy, setBusy] = useState(false)
-  // P-09 pendente: o banco rejeita desmarcar a exigência de segurança de uma OS já marcada.
-  const safetyLocked = existing?.requiresSafety === true
 
   const set = <K extends keyof WorkOrderInput>(key: K, value: WorkOrderInput[K]) => {
     setValues((v) => ({ ...v, [key]: value }))
@@ -293,28 +289,6 @@ function WorkOrderForm({
             </label>
           ))}
         </fieldset>
-        <label className="check">
-          <input
-            type="checkbox"
-            name="requiresSafety"
-            checked={values.requiresSafety}
-            disabled={safetyLocked}
-            aria-describedby={safetyLocked ? 'safety-locked-hint' : undefined}
-            onChange={(e) => set('requiresSafety', e.target.checked)}
-          />
-          <span>
-            <strong>Exige registro de segurança</strong>
-            <br />
-            {safetyLocked ? (
-              <span className="hint" id="safety-locked-hint">
-                Esta OS já exige registro de segurança. A exigência não pode ser removida enquanto a regra do checklist (P-09) estiver
-                pendente.
-              </span>
-            ) : (
-              <span className="hint">Ao concluir, o executor informa riscos, precauções, EPI, isolamento e bloqueio.</span>
-            )}
-          </span>
-        </label>
         <div className="btn-row">
           <SubmitButton busy={busy} disabled={!online} busyLabel={existing ? 'Salvando…' : 'Abrindo OS…'}>
             {existing ? 'Salvar alterações' : 'Abrir OS'}

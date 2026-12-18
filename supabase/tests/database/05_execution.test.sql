@@ -1,6 +1,6 @@
 -- Etapa 5: execução, transições, relatórios, participantes, materiais, fotos e históricos.
 -- A: gestor ativo | B, G: funcionários setor 1 | C: funcionário setor 2 | D: inativo setor 1
--- P-09 pendente: OS com requires_safety = true não conclui.
+-- D-017: sem checklist de segurança na V1; nenhuma trava de segurança na conclusão.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(80);
@@ -60,9 +60,9 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-c000-0000000000a1","role":"authenticated"}', true);
 select public.wo_create('88888888-8888-4888-8888-888888888881', 'Exec normal', 'OS sem segurança.',
   '55555555-5555-4555-8555-555555555561', '44444444-4444-4444-8444-444444444451', '66666666-6666-4666-8666-666666666671');
-select public.wo_create('88888888-8888-4888-8888-888888888882', 'Exec segura', 'OS com segurança.',
+select public.wo_create('88888888-8888-4888-8888-888888888882', 'Exec fotos', 'OS para fotos e escrita direta.',
   '55555555-5555-4555-8555-555555555561', '44444444-4444-4444-8444-444444444451', '66666666-6666-4666-8666-666666666671',
-  null, 'normal', true);
+  null, 'normal');
 select public.wo_create('88888888-8888-4888-8888-888888888883', 'Exec outro setor', 'OS do setor dois.',
   '55555555-5555-4555-8555-555555555561', '44444444-4444-4444-8444-444444444452', '66666666-6666-4666-8666-666666666671');
 select public.wo_create('88888888-8888-4888-8888-888888888884', 'Exec cancelar', 'OS para cancelar.',
@@ -143,12 +143,11 @@ select throws_ok($$select public.wo_add_material('88888888-8888-4888-8888-888888
 select throws_ok($$select public.wo_reopen('88888888-8888-4888-8888-888888888881', 6, 'Voltou a falhar')$$,
   'P0001', 'actor_not_active_manager', 'funcionário não reabre');
 
--- P-09: bloqueio de conclusão com segurança -----------------------------------
-select lives_ok($$select public.wo_start('88888888-8888-4888-8888-888888888882', 1)$$, 'inicia OS com segurança');
-select throws_ok($$select public.wo_complete('88888888-8888-4888-8888-888888888882', 2, 'Resumo suficiente aqui')$$,
-  'P0001', 'safety_checklist_pending', 'P-09 pendente: OS com segurança não conclui');
+-- Segunda OS em execução (usada nos testes de escrita direta e fotos) ---------
+select lives_ok($$select public.wo_start('88888888-8888-4888-8888-888888888882', 1)$$, 'inicia segunda OS');
+select hasnt_column('public', 'work_orders', 'requires_safety', 'D-017: OS não tem campo de segurança');
 select is((select count(*)::int from public.work_order_completions where work_order_id = '88888888-8888-4888-8888-888888888882'), 0,
-  'nenhum relatório gravado na tentativa bloqueada');
+  'OS em execução ainda sem relatório');
 
 -- Escrita direta continua bloqueada ---------------------------------------------
 select throws_ok($$update public.work_orders set status = 'concluida' where id = '88888888-8888-4888-8888-888888888882'$$,

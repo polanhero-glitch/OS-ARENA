@@ -62,7 +62,7 @@ select ok(
   'nem service_role apaga OS ou insere eventos diretamente'
 );
 select ok(
-  not has_function_privilege('anon', 'public.wo_create(uuid,text,text,uuid,uuid,uuid,text,public.wo_priority,boolean)', 'execute')
+  not has_function_privilege('anon', 'public.wo_create(uuid,text,text,uuid,uuid,uuid,text,public.wo_priority)', 'execute')
   and not has_function_privilege('anon', 'public.wo_cancel(uuid,integer,text)', 'execute'),
   'anon não executa RPCs de OS'
 );
@@ -82,7 +82,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-b000-0000000
 select lives_ok(
   $$select public.wo_create('77777777-7777-4777-8777-777777777771', 'Troca de lâmpada', 'Lâmpada queimada no corredor principal.',
     '55555555-5555-4555-8555-555555555551', '44444444-4444-4444-8444-444444444441', '66666666-6666-4666-8666-666666666661',
-    '  Corredor  ', 'alta', true)$$,
+    '  Corredor  ', 'alta')$$,
   'gestor ativo cria OS'
 );
 select ok(
@@ -168,11 +168,10 @@ select results_eq(
 set local role authenticated;
 
 -- Edição pelo gestor ------------------------------------------------------------
--- A OS foi criada com requires_safety = true; desde a trava P-09 a edição precisa manter a exigência.
 select lives_ok(
   $$select public.wo_update('77777777-7777-4777-8777-777777777771', 1, 'Troca de lâmpadas', 'Lâmpada queimada no corredor principal.',
     '55555555-5555-4555-8555-555555555551', '44444444-4444-4444-8444-444444444442', '66666666-6666-4666-8666-666666666661',
-    null, 'urgente', true)$$,
+    null, 'urgente')$$,
   'gestor edita OS aberta'
 );
 select results_eq(
@@ -188,13 +187,13 @@ select results_eq(
 select throws_ok(
   $$select public.wo_update('77777777-7777-4777-8777-777777777771', 1, 'Troca de lâmpadas', 'Lâmpada queimada no corredor principal.',
     '55555555-5555-4555-8555-555555555551', '44444444-4444-4444-8444-444444444442', '66666666-6666-4666-8666-666666666661',
-    null, 'urgente', true)$$,
+    null, 'urgente')$$,
   'P0001', 'version_conflict', 'versão esperada desatualizada gera conflito'
 );
 select throws_ok(
   $$select public.wo_update('77777777-7777-4777-8777-777777777771', 2, 'Troca de lâmpadas', 'Lâmpada queimada no corredor principal.',
     '55555555-5555-4555-8555-555555555551', '44444444-4444-4444-8444-444444444443', '66666666-6666-4666-8666-666666666661',
-    null, 'urgente', true)$$,
+    null, 'urgente')$$,
   'P0001', 'sector_inactive', 'edição para setor inativo rejeitada'
 );
 
@@ -221,7 +220,7 @@ select results_eq(
 select throws_ok(
   $$select public.wo_update('77777777-7777-4777-8777-777777777772', 2, 'Vazamento na pia', 'Vazamento constante sob a pia da copa.',
     '55555555-5555-4555-8555-555555555551', '44444444-4444-4444-8444-444444444442', '66666666-6666-4666-8666-666666666661',
-    null, 'normal', false)$$,
+    null, 'normal')$$,
   'P0001', 'work_order_final', 'OS final não pode ser editada'
 );
 select throws_ok(
@@ -256,7 +255,7 @@ select throws_ok(
 select throws_ok(
   $$select public.wo_update('77777777-7777-4777-8777-777777777773', 1, 'Infiltração na parede', 'Mancha de umidade na parede do almoxarifado.',
     '55555555-5555-4555-8555-555555555551', '44444444-4444-4444-8444-444444444441', '66666666-6666-4666-8666-666666666661',
-    null, 'baixa', false)$$,
+    null, 'baixa')$$,
   'P0001', 'actor_not_active_manager', 'funcionário não edita OS'
 );
 select throws_ok(

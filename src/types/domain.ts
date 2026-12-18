@@ -7,8 +7,6 @@ export type Status = 'aberta' | 'em_andamento' | 'pausada' | 'concluida' | 'canc
 
 export type Priority = 'urgente' | 'alta' | 'normal' | 'baixa'
 
-export type SafetyAnswer = 'sim' | 'nao_se_aplica' | null
-
 export interface CatalogItem {
   id: string
   name: string
@@ -59,14 +57,6 @@ export interface WoEvent {
   note?: string
 }
 
-export interface Safety {
-  risks: string
-  precautions: string
-  epi: SafetyAnswer
-  area: SafetyAnswer
-  loto: SafetyAnswer
-}
-
 export interface WorkOrder {
   id: string
   code: string
@@ -78,8 +68,6 @@ export interface WorkOrder {
   locationDetail: string
   priority: Priority
   status: Status
-  requiresSafety: boolean
-  safety: Safety
   diagnosis: string
   notes: string
   executionSummary: string

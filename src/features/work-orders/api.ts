@@ -25,7 +25,6 @@ export interface WorkOrderDetail extends WorkOrderSummary {
   description: string
   categoryId: string
   categoryName: string
-  requiresSafety: boolean
   createdBy: string
   cancelReason: string | null
   canceledBy: string | null
@@ -88,7 +87,6 @@ export interface WorkOrderInput {
   locationId: string
   locationDetail: string
   priority: Priority
-  requiresSafety: boolean
 }
 
 export interface WorkOrderFilters {
@@ -131,10 +129,6 @@ const MESSAGES: Record<string, string> = {
   actor_not_allowed: 'Você não pode alterar esta OS.',
   execution_not_editable: 'Diagnóstico e observações só podem ser salvos com a OS em andamento ou pausada.',
   execution_text_too_long: 'Diagnóstico e observações aceitam até 4000 caracteres cada.',
-  safety_requirement_locked:
-    'Esta OS já exige registro de segurança. A exigência não pode ser removida enquanto a regra do checklist (P-09) estiver pendente.',
-  safety_checklist_pending:
-    'Esta OS exige registro de segurança. A conclusão fica bloqueada até a regra do checklist (P-09) ser aprovada.',
   summary_required: 'Descreva o serviço executado (mínimo de 10 caracteres).',
   summary_too_long: 'O resumo aceita até 4000 caracteres.',
   completion_report_required: 'Informe o relatório de conclusão.',
@@ -390,12 +384,11 @@ export async function fetchActiveWorkOrders(options: { statuses: Status[]; prior
 }
 
 const DETAIL_COLUMNS =
-  'id, code, title, description, status, priority, sector_id, category_id, location_id, location_detail, requires_safety, created_by, created_at, updated_at, cancel_reason, canceled_by, canceled_at, version, diagnosis, observations, pause_reason, reopen_reason, reopened_by, reopened_at, completion_count, sector:sectors(name), category:categories(name), location:locations(name)'
+  'id, code, title, description, status, priority, sector_id, category_id, location_id, location_detail, created_by, created_at, updated_at, cancel_reason, canceled_by, canceled_at, version, diagnosis, observations, pause_reason, reopen_reason, reopened_by, reopened_at, completion_count, sector:sectors(name), category:categories(name), location:locations(name)'
 
 interface DetailRow extends SummaryRow {
   description: string
   category_id: string
-  requires_safety: boolean
   created_by: string
   updated_at: string
   cancel_reason: string | null
@@ -475,7 +468,6 @@ export async function fetchWorkOrderByCode(code: string): Promise<WorkOrderFull 
       description: r.description,
       categoryId: r.category_id,
       categoryName: r.category?.name ?? '—',
-      requiresSafety: r.requires_safety,
       createdBy: r.created_by,
       cancelReason: r.cancel_reason,
       canceledBy: r.canceled_by,
@@ -535,7 +527,6 @@ export async function createWorkOrder(id: string, input: WorkOrderInput) {
       p_location_id: input.locationId,
       p_location_detail: optional(input.locationDetail) ?? undefined,
       p_priority: input.priority,
-      p_requires_safety: input.requiresSafety,
     }),
   )
   const created = rows[0]
@@ -556,7 +547,6 @@ export async function updateWorkOrder(id: string, expectedVersion: number, input
       // O tipo gerado não marca o parâmetro como anulável, mas o banco aceita null (limpa o complemento).
       p_location_detail: optional(input.locationDetail) as string,
       p_priority: input.priority,
-      p_requires_safety: input.requiresSafety,
     }),
   )
   if (!rows[0]) throw new ApiError('update_failed')

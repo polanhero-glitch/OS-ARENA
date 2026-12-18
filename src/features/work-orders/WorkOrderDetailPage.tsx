@@ -32,10 +32,6 @@ import {
 
 type SheetKind = 'cancel' | 'pause' | 'complete' | 'reopen' | null
 
-/** Checklist de segurança (P-09) ainda não aprovado: a conclusão fica bloqueada no banco e aqui. */
-const SAFETY_BLOCKED =
-  'Esta OS exige checklist de segurança, que ainda está em definição (P-09). A conclusão fica bloqueada até a aprovação do checklist.'
-
 const REASON_MIN = 3
 const REASON_MAX = 500
 
@@ -307,12 +303,6 @@ export default function WorkOrderDetailPage() {
           </p>
           <h2 className="ticket__title">{wo.title}</h2>
           <p className="text-block">{wo.description}</p>
-          {wo.requiresSafety && !isFinal ? (
-            <p className="banner banner--warn">
-              <Icon name="alert" />
-              {SAFETY_BLOCKED}
-            </p>
-          ) : null}
           {wo.status === 'pausada' && wo.pauseReason ? (
             <p className="banner banner--info">
               <Icon name="clock" />
@@ -464,7 +454,6 @@ export default function WorkOrderDetailPage() {
         max={4000}
         submitLabel="Concluir OS"
         busyLabel="Concluindo…"
-        blocked={wo.requiresSafety ? SAFETY_BLOCKED : undefined}
         onClose={() => setSheet(null)}
         onSubmit={(text) => withText(() => completeWorkOrder(wo.id, wo.version, text), 'OS concluída.')}
       />

@@ -2,7 +2,7 @@
 
 **Atualizado:** 18/12/2026  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapas 0–4 aprovadas; Etapa 5 implementada e publicada, aguardando ajuste técnico final para retirar a funcionalidade de checklist de segurança, excluída da V1 por decisão do usuário em 18/12/2026, e revisão final.  
+**Etapa atual:** Etapas 0–4 aprovadas; Etapa 5 implementada; ajuste final D-017 (retirada do checklist de segurança, excluído da V1 por decisão do usuário em 18/12/2026) aplicado em 18/12/2026; aguardando revisão final.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -66,8 +66,8 @@ Implementado:
 
 **Fora da Etapa 4 (não iniciado):** iniciar/pausar/retomar/concluir, diagnóstico, fotos/Storage, materiais, participantes, histórico individual (implementados na Etapa 5); notificações, Realtime e offline seguem fora do escopo.
 
-## Etapa 5 — implementada, aguardando ajuste final e revisão
-Prompt: [`prompts/etapa-5-execucao-historicos.md`](../prompts/etapa-5-execucao-historicos.md). Autorizada em 18/12/2026; implementada em 18/12/2026 somente com Supabase local e dados fictícios. **Ainda não está aprovada:** em 18/12/2026 o usuário decidiu que checklist/formulário/registro de segurança não fazem parte da V1 (D-017; P-09 resolvida como não aplicável). Falta remover do código e do banco o campo `requires_safety`, o bloqueio `safety_checklist_pending`, a trava `safety_requirement_locked` e os controles de interface associados.
+## Etapa 5 — implementada, ajuste final D-017 aplicado, aguardando revisão
+Prompt: [`prompts/etapa-5-execucao-historicos.md`](../prompts/etapa-5-execucao-historicos.md). Autorizada em 18/12/2026; implementada em 18/12/2026 somente com Supabase local e dados fictícios. **Ainda não está aprovada.** Em 18/12/2026 o usuário decidiu que checklist/formulário/registro de segurança não fazem parte da V1 (D-017; P-09 resolvida como não aplicável). O ajuste final foi aplicado no mesmo dia: campo `requires_safety`, bloqueio `safety_checklist_pending`, trava `safety_requirement_locked` e controles de interface removidos, sem mecanismo substituto.
 
 Implementado:
 - Migration nova `20261218133843_etapa5_execution_history.sql` (migrations anteriores não editadas).
@@ -78,27 +78,28 @@ Implementado:
 - `work_order_photos` + bucket privado `os-fotos` (5 MB; JPEG/PNG/WebP): reserva `pending` com `FOR UPDATE` na OS, máximo 10 fotos (prontas + reservas válidas de 30 min), upload só no caminho reservado, sem UPDATE/upsert, confirmação valida tamanho/MIME do objeto, leitura por URL assinada, remoção lógica.
 - RPCs (SECURITY INVOKER → implementação privada): `wo_start`, `wo_pause`, `wo_resume`, `wo_complete`, `wo_reopen`, `wo_save_execution`, `wo_participant_candidates`, `wo_add_participant`, `wo_add_material`, `wo_photo_reserve`, `wo_photo_confirm`, `wo_photo_remove`, `wo_individual_history`, `wo_count_concluded_today` (data civil America/Sao_Paulo). Controle de versão otimista em todas as escritas.
 - Frontend integrado às telas existentes: barra de ações no detalhe, folhas de pausa/conclusão/reabertura/cancelamento, painéis de execução, relatórios, participantes, materiais e fotos (câmera/galeria por `input file`, sem upload offline e sem cache de fotos no Service Worker), histórico individual real em "Meu perfil" (gestor escolhe a pessoa) e "Concluídas hoje" no início do gestor.
-- Decisão P-09 (18/12/2026): checklist e registro de segurança não fazem parte da V1. Não criar perguntas, tela ou formulário. O ajuste de código para retirar todos os bloqueios e o campo `requires_safety` está pendente.
-- Estado legado a retirar: migration `20261218142933_p09_lock_requires_safety.sql` impôs temporariamente a trava `work_orders_lock_requires_safety`; ela deve ser revertida por migration nova, sem editar migrations antigas. Remover também as verificações `safety_checklist_pending` da conclusão e o controle visual correspondente.
+- Decisão D-017 (18/12/2026, resolve P-09): checklist e registro de segurança não fazem parte da V1. Não criar perguntas, tela ou formulário.
+- Ajuste final D-017: migration nova `20261218144951_d017_remove_requires_safety.sql` reverte a trava provisória da migration `20261218142933_p09_lock_requires_safety.sql` (remove trigger `work_orders_lock_requires_safety` e sua função), retira as verificações `safety_checklist_pending` da guarda de transições, apaga a coluna `requires_safety` e recria `wo_create`/`wo_update` (pública SECURITY INVOKER + privada SECURITY DEFINER) sem `p_requires_safety`, mantendo REVOKE de `public`/`anon` e GRANT a `authenticated`. Migrations antigas não editadas. Frontend sem caixa, avisos, mensagens de erro, tipos ou dados de demonstração de segurança.
 - Rotina manual de limpeza de fotos `scripts/cleanup-photo-storage.mjs` (somente Supabase local, simulação por padrão, `--apply` para executar): expira reservas pendentes vencidas e apaga pela Storage API apenas objetos cujo metadado está `removed`; não toca fotos `ready`, reservas válidas nem linhas de metadados. Não é agendada.
 
 ### Testes executados (Supabase local, dados fictícios)
-- `supabase db reset` limpo + `supabase test db`: 6 arquivos, **226 testes pgTAP** aprovados (80 em `05_execution.test.sql`; 14 em `06_safety_lock.test.sql` cobrindo `wo_update` com `false`/`null`, OS em andamento, UPDATE direto de `authenticated` e UPDATE privilegiado). Em `04_work_orders.test.sql`, as edições de uma OS criada com `requires_safety = true` passaram a manter `true` (antes desmarcavam incidentalmente).
+- `supabase db reset` limpo + `supabase test db`: 6 arquivos, **240 testes pgTAP** aprovados após o ajuste D-017 (64 em `04_work_orders.test.sql`; 80 em `05_execution.test.sql`; 28 em `06_no_safety_checklist.test.sql`, que substitui `06_safety_lock.test.sql` e confirma ausência de coluna, parâmetros, trigger e função legados, criação/edição/conclusão/reabertura sem bloqueio e permissões das RPCs recriadas).
 - `scripts/test-photo-storage.mjs` (HTTP real contra Storage/REST locais): 31/31 — isolamento por setor, anônimo e URL pública negados, upsert negado, upload fora da reserva negado, MIME/tamanho inválidos negados no bucket e no banco, limite de 10 fotos, permissões de remoção.
 - `scripts/test-wo-execution-concurrency.sh`: conclusão concorrente gera um único relatório/evento; 15 reservas simultâneas resultam em no máximo 10 fotos.
 - `scripts/test-wo-concurrency.sh 60` (regressão da Etapa 4): aprovado.
 - `supabase db lint`: sem achados em `public` e `private` (único erro é interno do esquema `extensions` do Supabase).
-- E2E no navegador (usuários fictícios locais, removidos com `db reset`): gestor abre OS (desktop) → funcionário no celular 375 px inicia, salva diagnóstico/observações, envia foto pela galeria, registra material, pausa com motivo, retoma e conclui com resumo → OS no histórico individual → gestor vê "Concluídas hoje", reabre com motivo → lista geral com filtro de status. Novo E2E após retirar o legado P-09 ainda pendente.
-- Teste de trava P-09 (histórico): caixa legada aparecia marcada/desabilitada. Esse comportamento deve ser removido conforme D-017.
+- E2E no navegador (usuários fictícios locais, removidos com `db reset`): gestor abre OS (desktop) → funcionário no celular 375 px inicia, salva diagnóstico/observações, envia foto pela galeria, registra material, pausa com motivo, retoma e conclui com resumo → OS no histórico individual → gestor vê "Concluídas hoje", reabre com motivo → lista geral com filtro de status. Após o ajuste D-017, novo E2E local: gestor abre e edita OS sem campo de segurança → funcionário inicia, pausa com motivo, retoma e conclui com relatório sem bloqueio → gestor reabre com motivo; histórico completo.
 - `scripts/cleanup-photo-storage.mjs`: com reserva vencida e foto removida simuladas, a simulação listou sem alterar; `--apply` expirou a reserva, apagou os 2 objetos órfãos e manteve os 8 objetos `ready`.
-- `npm run typecheck`, `oxlint` e `npm run build`: aprovados (aviso existente de chunk > 500 kB).
+- `npm run typecheck`, `oxlint` e `npm run build`: aprovados após o ajuste D-017 (aviso existente de chunk > 500 kB). Scripts de Storage (31/31) e de concorrência e `db lint` também repetidos com sucesso.
 
 ### Pendências e riscos
-- **P-09 resolvida por decisão do usuário:** checklist e registro de segurança foram excluídos da V1. Ajuste técnico pendente para apagar os bloqueios temporários, remover o campo da interface/API e retirar/deprecar sua coluna e parâmetros no banco com migration nova. Nenhuma OS poderá ficar impedida de concluir por esse recurso legado.
+- **P-09 resolvida por D-017:** checklist e registro de segurança excluídos da V1; legado removido do banco, da API e da interface. Nenhuma OS fica impedida de concluir por esse recurso.
 - Reservas de foto expiradas e objetos de fotos removidas continuam pendentes de limpeza automática: a rotina `scripts/cleanup-photo-storage.mjs` existe, mas é manual e só local. Agendar (ex.: Edge Function/cron) exige ambiente hospedado e decisão própria; não foi criado serviço externo nem projeto remoto.
 - Até a limpeza rodar, o objeto órfão permanece inacessível (sem política de leitura), mas ocupa espaço.
 - Diagnóstico e observações são mantidos na reabertura (editáveis no novo ciclo); relatórios anteriores ficam imutáveis.
 - Tela de usuários continua sem integração com `admin-users` (fora do escopo).
+- `npm audit`: 4 alertas moderados (minimatch via workbox-build), sem correção aplicada.
+- CORS precisa ser revalidado quando houver ambiente hospedado.
 
 **Fora da Etapa 5 (não iniciado):** Etapa 6, notificações, Realtime, offline/sincronização, estoque, projeto remoto, hospedagem, SMTP e deploy. Checklist/registro de segurança foi explicitamente excluído da V1.
 
