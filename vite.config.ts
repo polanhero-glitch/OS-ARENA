@@ -9,9 +9,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon-180.png'],
+      // Os ícones já entram pelo globPatterns; evita entradas duplicadas no precache.
+      includeManifestIcons: false,
       manifest: {
         name: 'OS ARENA — Ordens de serviço',
+        id: '/',
         short_name: 'OS ARENA',
         description: 'Abertura, distribuição por setor e execução de ordens de serviço da manutenção.',
         lang: 'pt-BR',
@@ -29,7 +31,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Só o shell estático. O subconjunto vietnamita da fonte não é usado em pt-BR.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['**/*vietnamese*'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [],

@@ -131,11 +131,17 @@ export function SubmitButton({
   )
 }
 
-export function OfflineNotice({ online }: { online: boolean }) {
+export function OfflineNotice({
+  online,
+  message = 'Sem conexão — alterações não serão salvas.',
+}: {
+  online: boolean
+  message?: string
+}) {
   return online ? null : (
     <p className="banner banner--offline" role="status">
       <Icon name="offline" />
-      Sem conexão — alterações não serão salvas.
+      {message}
     </p>
   )
 }

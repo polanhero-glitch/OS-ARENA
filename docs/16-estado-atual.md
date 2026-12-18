@@ -2,7 +2,7 @@
 
 **Atualizado:** 18/12/2026  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapas 0–5 aprovadas; Etapa 6 autorizada para preparação técnica local/pré-piloto em 18/12/2026. Piloto, projeto remoto, hospedagem, domínio, SMTP, produção e deploy continuam sem autorização.  
+**Etapa atual:** Etapas 0–5 aprovadas; Etapa 6 — preparação técnica local/pré-piloto **concluída em 18/12/2026, aguardando revisão**. Gates P-13, P-14 e piloto pendentes. Piloto, projeto remoto, hospedagem, domínio, SMTP, produção e deploy continuam sem autorização.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -102,7 +102,14 @@ Implementado:
 - `npm audit`: 4 alertas moderados (minimatch via workbox-build), sem correção aplicada.
 - CORS precisa ser revalidado quando houver ambiente hospedado.
 
-**Etapa 6 — PWA, qualidade e preparação para piloto:** autorização concedida em 18/12/2026 apenas para trabalho técnico local/pré-piloto, conforme [`prompts/etapa-6-pwa-qualidade-piloto.md`](../prompts/etapa-6-pwa-qualidade-piloto.md). Implementação ainda não iniciada. P-13 (modelos dos aparelhos) e P-14 (infraestrutura) seguem pendentes. Piloto com usuários reais, projeto Supabase remoto, hospedagem, domínio, SMTP, produção e deploy exigem autorização específica.
+**Etapa 6 — PWA, qualidade e preparação para piloto (local, aguardando revisão):** escopo de [`prompts/etapa-6-pwa-qualidade-piloto.md`](../prompts/etapa-6-pwa-qualidade-piloto.md), somente local.
+- PWA online-first mantido: precache apenas do shell (sem duplicatas; 27 entradas), nenhum cache de dados Supabase, manifest com `id`, ícones 192/512/maskable. Aviso de nova versão global, acessível (`role=status`), com "Atualizar agora"/"Depois" e alerta para salvar o formulário antes.
+- Conectividade: login e troca de senha offline mostram faixa e erro claro em vez de falha genérica; gravações seguem bloqueadas offline; erro de API exibe "Tentar de novo". Sem fila offline (fora da V1).
+- Acessibilidade: ids únicos nos títulos de `Sheet` (`useId`), marca com `translate="no"`.
+- Camada E2E Playwright (`@playwright/test` 1.66.1, Chrome instalado, sem download de navegador): `npm run test:e2e` (exige Supabase local; `--no-build` pula o build). Usuários fictícios criados em tempo de teste, sem credenciais no Git. 18 cenários: autenticação/troca obrigatória de senha/bloqueio de telas de gestor, fluxo gestor→funcionário→reabertura, isolamento por setor, offline, falha de API, manifest/SW/cache, atualização do SW e responsividade 360/375/390/768/1280 sem overflow horizontal.
+- Evidências (após `db reset`): E2E 18/18; pgTAP 240; Storage HTTP 31/31; concorrência de códigos (60 únicos) e de execução; `db lint` sem achados em `public`/`private`; typecheck, oxlint, `npm ci` e build aprovados; varredura sem segredos em `dist`/`src`/`e2e`/`scripts`.
+- Riscos aceitos/documentados: `npm audit` com 4 alertas moderados em `glob/minimatch` via `workbox-build` (somente build; correção exigiria `--force` com quebra); bundle principal ~572 kB (168 kB gzip) quando configurado com Supabase, por causa do `supabase-js` (rotas já são lazy). Uma falha intermitente de carregamento em `/os/nova` não se repetiu em 4 repetições (atribuída ao Supabase local).
+- Pendências antes do piloto: P-13 — testes em aparelhos reais (Android/Chrome e iPhone/Safari: instalação, standalone, câmera/galeria, teclado/safe areas, rede, atualização), não executados; P-14 — infraestrutura; CORS da função `admin-users` restrito ao domínio real quando houver host; decisão sobre repositório público × privado; `/code-review` e `/security-review` finais. Piloto com usuários reais, projeto Supabase remoto, hospedagem, domínio, SMTP, produção e deploy exigem autorização específica.
 
 **Fora da Etapa 5:** notificações, Realtime, offline/sincronização e estoque permanecem fora do escopo V1. Checklist/registro de segurança foi explicitamente excluído da V1.
 

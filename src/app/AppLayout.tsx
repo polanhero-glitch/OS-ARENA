@@ -7,7 +7,6 @@ import type { User } from '../types/domain'
 import { useOnline } from '../lib/hooks'
 import { Icon, type IconName } from '../components/Icon'
 import { Avatar, OfflineNotice } from '../components/ui'
-import { PwaUpdatePrompt } from './PwaUpdatePrompt'
 
 interface NavItem {
   to: string
@@ -171,7 +170,6 @@ function Shell() {
           <NavItemLink key={item.to} item={item} />
         ))}
       </nav>
-      <PwaUpdatePrompt />
     </div>
   )
 }

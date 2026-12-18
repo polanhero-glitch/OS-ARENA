@@ -7,12 +7,14 @@ import './styles/app.css'
 import { AuthProvider } from './app/AuthProvider'
 import { ToastProvider } from './app/toast'
 import { router } from './app/router'
+import { PwaUpdatePrompt } from './app/PwaUpdatePrompt'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastProvider>
       <AuthProvider>
         <RouterProvider router={router} />
+        <PwaUpdatePrompt />
       </AuthProvider>
     </ToastProvider>
   </StrictMode>,

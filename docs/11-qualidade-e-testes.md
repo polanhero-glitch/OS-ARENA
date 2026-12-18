@@ -7,8 +7,8 @@ Pronto = fluxo funciona, dados corretos e permissões ativas, com evidência. Be
 | Camada | Ferramenta | Escopo |
 |---|---|---|
 | Banco/RLS | pgTAP via `supabase test db` (Supabase local) | políticas, triggers, RPCs, geração de código |
-| Unidade | Vitest + Testing Library | schemas zod, formatação, componentes com lógica |
-| E2E | Playwright (viewport celular e desktop) contra Supabase local + seed fictício | fluxos principais |
+| Unidade | Vitest + Testing Library (**não instalados**; adotar só se surgir lógica pura que justifique) | schemas zod, formatação, componentes com lógica |
+| E2E | Playwright (`npm run test:e2e`, Chrome instalado) contra Supabase local + usuários fictícios criados no teste | fluxos principais, offline, PWA, responsividade |
 | Estático | TypeScript + **oxlint** | `npm run typecheck` e `npm run lint` em todo commit |
 | PWA | Lighthouse + checklist manual | antes do piloto |
 
@@ -22,7 +22,7 @@ Usuários de teste: gestor A, funcionário B (setor 1), funcionário C (setor 2)
 - D não lê nem escreve nada.
 - `anon` não lê nenhuma tabela.
 - Transições inválidas falham (ex.: aberta→concluída; pausada→concluída; ação em OS final).
-- Concluir sem `execution_summary` ou sem segurança (quando exigida) falha.
+- Concluir sem `execution_summary` falha (checklist de segurança fora da V1, D-017).
 - RPC com `version` antiga retorna conflito.
 - Nenhum DELETE em work_orders/events/participants.
 - Storage: B não baixa nem envia em pasta de OS do setor 2; arquivo > 5 MB ou MIME inválido rejeitado.
@@ -34,6 +34,7 @@ Usuários de teste: gestor A, funcionário B (setor 1), funcionário C (setor 2)
 - Participações e OS sobrevivem à desativação do usuário.
 
 ## E2E (Playwright)
+Implementado na Etapa 6 em `e2e/` (`playwright.config.ts`, `scripts/e2e.mjs`). Requer `npx supabase start`; o script lê `supabase status`, faz build (pule com `npm run test:e2e -- --no-build`), sobe `vite preview` em 4173 e cria usuários fictícios via API admin local. Cobertos hoje: itens 1, 3 e 5, início/conclusão/reabertura do item 2, troca obrigatória de senha, bloqueio de telas de gestor, falha de API, manifest/SW/cache/atualização e larguras 360–1280. Pausa, materiais, fotos, cancelamento e desativação seguem cobertos por pgTAP/Storage HTTP.
 1. Gestor cria OS → código exibido → aparece na lista do setor.
 2. Funcionário inicia, pausa, retoma, registra diagnóstico, material e foto, conclui → OS no histórico geral e no perfil.
 3. Funcionário de outro setor não vê a OS.

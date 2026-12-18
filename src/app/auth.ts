@@ -37,6 +37,7 @@ interface ProfileRow {
   sectors: { name: string } | null
 }
 
+const OFFLINE_ERROR = 'Sem conexão com a internet. Conecte-se e tente novamente.'
 const CONNECTION_ERROR = 'Não foi possível falar com o servidor. Verifique a conexão e tente novamente.'
 
 type ProfileResult = { kind: 'ok'; profile: Profile } | { kind: 'blocked'; reason: BlockReason } | { kind: 'error' }
@@ -127,6 +128,7 @@ export function useAuthState() {
   const signIn = useCallback(async (email: string, password: string): Promise<string | null> => {
     if (!supabase) return 'Supabase não configurado.'
     setNotice(undefined)
+    if (!navigator.onLine) return OFFLINE_ERROR
     try {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
       if (!error) return null
@@ -157,6 +159,7 @@ export function useAuthState() {
   const changePassword = useCallback(async (password: string): Promise<string | null> => {
     const session = sessionRef.current
     if (!supabase || !session) return 'Sessão encerrada. Entre novamente.'
+    if (!navigator.onLine) return OFFLINE_ERROR
     try {
       const { error } = await supabase.auth.updateUser({ password })
       if (error) {

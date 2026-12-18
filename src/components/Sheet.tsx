@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Icon } from './Icon'
 
 /** Painel modal com <dialog> nativo: foco preso, Esc fecha, backdrop acessível. */
@@ -14,6 +14,7 @@ export function Sheet({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
 
   useEffect(() => {
     const dialog = ref.current
@@ -26,7 +27,7 @@ export function Sheet({
     <dialog
       ref={ref}
       className="sheet"
-      aria-labelledby="sheet-title"
+      aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
@@ -35,7 +36,7 @@ export function Sheet({
       {open ? (
         <div className="sheet__inner">
           <div className="sheet__head">
-            <h2 id="sheet-title" className="sheet__title">
+            <h2 id={titleId} className="sheet__title">
               {title}
             </h2>
             <button type="button" className="icon-btn" onClick={onClose} aria-label="Fechar">
