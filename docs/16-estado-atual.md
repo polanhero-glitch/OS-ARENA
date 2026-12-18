@@ -1,20 +1,24 @@
 # Estado atual — OS ARENA
 
 **Atualizado:** 17/12/2026  
-**Versão do plano:** 1.3  
-**Etapa atual:** Etapa 1 concluída (documental) — **aguardando aprovação do usuário**.  
+**Versão do plano:** 1.4  
+**Etapa atual:** Etapa 1 — documentação revisada com respostas do usuário; aguardando aprovação final antes da Etapa 2.  
 **Implementação:** não iniciada.
 
-## Etapa 1 — entregue
-- Especificação técnica nos docs 02, 03, 04, 05, 06, 07, 08, 11 e 13.
-- Stack validada em documentação oficial (React 19.3, Vite 8, vite-plugin-pwa 2, Supabase com chaves publicável/secreta e grants explícitos da Data API).
-- Decisões técnicas T-01…T-14 e perguntas P-01…P-16 em `13-decisoes-e-pendencias.md`.
-- Skills consultadas: supabase, supabase-postgres-best-practices, vercel-react-best-practices, pwa-development. Frontend Design e Web Design Guidelines reservadas para a etapa de interface.
+## Decisões confirmadas nesta revisão
+- Funcionário pertence a somente um setor.
+- Mantidas as recomendações P-03, P-04, P-05, P-10, P-11 e P-16.
+- Repositório continua público por decisão do usuário.
+- Os quatro pontos técnicos foram corrigidos na especificação: privacidade dos perfis, limite de fotos no Storage, incremento de versão e bootstrap do primeiro gestor.
 
-## Próxima ação
-1. Usuário aprova T-01…T-14 e responde P-03, P-04, P-05, P-10, P-11, P-16 (afetam RLS/regras); P-15 recomendado já.
-2. Registrar respostas em `13` e `14-registro-de-decisoes.md`.
-3. Só então iniciar a Etapa 2 — Fundação e sistema visual (doc 10), em sessão nova.
+## Documentos revisados
+02, 03, 05, 06, 07, 08, 13, 14 e 16.
 
-## Regra
-Não avançar sem aprovação explícita. Ler apenas os documentos da etapa.
+## Próximo passo
+Revisar a documentação atualizada e, com aprovação explícita, iniciar Etapa 2 — fundação e sistema visual, em sessão nova. Etapa 2 deverá construir apenas a fundação e protótipo visual aprovados; não implantar Supabase de produção.
+
+## Pendências não bloqueadoras para a fundação
+Nomes dos setores, categorias finais, prioridade (recomendação de quatro níveis), lista de locais, modelos de celulares, hospedagem e SMTP. O checklist de segurança ainda precisa de aprovação final antes de habilitar sua obrigatoriedade nas OS.
+
+## Regras
+Não avançar sem aprovação. Respeitar `CLAUDE.md` e `docs/15-economia-de-tokens.md`. Usar sessões separadas e contexto seletivo.
