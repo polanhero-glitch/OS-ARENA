@@ -6,7 +6,7 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Estado:** concluída. Documentação e decisões iniciais consolidadas.
 
 ## Etapa 1 — Especificação técnica e arquitetura
-**Estado:** próxima; não iniciada.
+**Estado:** concluída (documental, 17/12/2026).
 - Validar React + TypeScript + Vite + PWA + Supabase.
 - Definir telas, navegação, campos e regras de status.
 - Fechar modelo relacional, constraints, geração do código de OS e RLS.
@@ -17,6 +17,7 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Aceite:** documentação coerente e implementável; nenhuma tela/funcionalidade construída.
 
 ## Etapa 2 — Fundação e sistema visual
+**Estado:** concluída em 17/12/2026; aguardando aprovação.
 - Criar projeto Vite/React/TS, estrutura e padrões.
 - Definir identidade visual, tokens e componentes.
 - Construir protótipo navegável com dados fictícios.

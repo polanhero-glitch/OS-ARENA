@@ -63,12 +63,20 @@ A stack é uma direção de arquitetura a validar na Etapa 1. Não há autoriza�
 | `prompts/instalar-skills-selecionadas.md` | Prompt curto para instalar skills aprovadas. |
 | `prompts/iniciar-nova-sessao.md` | Prompt curto reutilizável por etapa. |
 
+## Protótipo (Etapa 2)
+
+Protótipo navegável com dados fictícios, sem backend nem autenticação real.
+
+```
+npm install
+npm run dev        # desenvolvimento
+npm run typecheck && npm run lint && npm run build
+npm run preview    # serve o build com o service worker
+```
+
 ## Próximo passo
 
-1. Conectar o Claude Code a este repositório e manter o clone local atualizado.
-2. Instalar as seis Agent Skills selecionadas conforme `prompts/instalar-skills-selecionadas.md`.
-3. Abrir uma sessão nova para a Etapa 1, usando o prompt de `prompts/etapa-1-especificacao-arquitetura.md`.
-4. Não implementar telas ou backend antes da aprovação da especificação e arquitetura.
+Etapa 2 aguardando aprovação. A Etapa 3 (banco, autenticação e permissões) só começa após aprovação, em sessão nova. Ver `docs/16-estado-atual.md`.
 
 ## Privacidade
 

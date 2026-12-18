@@ -1,0 +1,59 @@
+/* Tokens do sistema visual OS ARENA.
+   Concreto + verde de quadra + amarelo de segurança. Família única: Archivo (largura variável). */
+:root {
+  color-scheme: light;
+
+  --font: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --bg: #e8ecef;
+  --surface: #ffffff;
+  --surface-2: #f4f6f8;
+  --line: #d3d9df;
+  --line-strong: #aab4be;
+  --ink: #16202a;
+  --muted: #56626e;
+
+  --primary: #0b6e4f;
+  --primary-ink: #ffffff;
+  --primary-hover: #095c42;
+  --primary-soft: #e2f1eb;
+  --safety: #f2c230;
+  --safety-ink: #3d2f00;
+
+  --danger: #b42323;
+  --danger-soft: #fbe9e9;
+
+  /* Status: cor da barra lateral + selo */
+  --st-aberta: #2d5bd7;
+  --st-aberta-soft: #e6ecfb;
+  --st-andamento: #c27c00;
+  --st-andamento-soft: #fdf1d8;
+  --st-andamento-ink: #6b4400;
+  --st-pausada: #6b5ba8;
+  --st-pausada-soft: #eeebf7;
+  --st-concluida: #0b6e4f;
+  --st-concluida-soft: #e2f1eb;
+  --st-cancelada: #6b747d;
+  --st-cancelada-soft: #eceef0;
+
+  --pr-urgente: #c62828;
+  --pr-alta: #c2560a;
+  --pr-media: #56626e;
+  --pr-baixa: #7b8690;
+
+  --r-ticket: 4px;
+  --r-control: 10px;
+  --r-card: 8px;
+  --r-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgb(22 32 42 / 0.08);
+  --shadow-2: 0 8px 24px rgb(22 32 42 / 0.16);
+
+  --focus: 0 0 0 3px #ffffff, 0 0 0 5px var(--primary);
+
+  --nav-h: 64px;
+  --sidebar-w: 240px;
+  --content-max: 960px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

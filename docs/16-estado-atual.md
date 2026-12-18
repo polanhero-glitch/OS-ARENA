@@ -1,32 +1,20 @@
 # Estado atual — OS ARENA
 
 **Atualizado:** 17/12/2026  
-**Versão do plano:** 1.5  
-**Etapa atual:** Etapa 1 documental encerrada; Etapa 2 pronta para iniciar em sessão nova.  
-**Implementação:** ainda não iniciada.
+**Versão do plano:** 1.6  
+**Etapa atual:** Etapa 2 concluída — **aguardando aprovação**. Não iniciar Etapa 3 sem aprovação.  
+**Implementação:** protótipo navegável (frontend) com dados fictícios; sem backend.
 
-## Decisões confirmadas
-- Equipe: 2 gestores e 6 funcionários.
-- Somente gestores abrem e distribuem OS por setor.
-- Cada funcionário pertence a um único setor.
-- Funcionário consulta OS do próprio setor; histórico próprio. Gestor consulta todos.
-- Gestores podem executar OS de qualquer setor quando participarem.
-- Participantes automáticos por ação; gestor/participante pode adicionar colega do setor.
-- Descrição da execução obrigatória (mín. 10 caracteres).
-- Reabertura somente por gestor, com justificativa.
-- Senha temporária no cadastro e troca no primeiro acesso.
-- PWA; sem validação pós-conclusão; escopo V1 focado em OS.
-- Repositório permanece público por decisão do usuário; não incluir segredos nem dados reais.
-- Economia de tokens e nova sessão por etapa.
+## Etapa 2 — resultado
+- React 19 + TypeScript strict + Vite 8 + React Router 8 + vite-plugin-pwa (manifest, ícones próprios, shell sem escrita offline).
+- Telas: login demo, início, lista/filtros, nova/editar OS, detalhe com iniciar/pausar/retomar/concluir (diagnóstico, fotos e materiais simulados), perfil + histórico individual, setores, usuários, categorias, locais.
+- Seletor "Ver como" (gestor/funcionário) é só protótipo, **não** é controle de segurança. Estado demo em `sessionStorage`.
+- Verificações: `npm run typecheck`, `npm run lint` (oxlint), `npm run build` OK; auditoria Web Design Guidelines; navegador interno em desktop e 375×812. Sem teste em aparelho físico.
 
-## Etapa 1 — documentação
-Respostas do usuário registradas e quatro inconsistências técnicas corrigidas: leitura de perfis, limite de fotos concorrentes, incremento único de versão e bootstrap do primeiro gestor. Documentos 02, 03, 05, 06, 07, 08, 13, 14 atualizados.
+## Pendências
+- Decidir oxlint (adotado) vs. ESLint de `docs/11`; dependências adiadas: TanStack Query, react-hook-form, zod, supabase-js.
+- `npm audit`: 4 moderadas (minimatch via workbox-build, só build); correção exige downgrade.
+- Nomes reais de setores, categorias, locais, prioridades, checklist final, dispositivos, hospedagem/SMTP.
 
 ## Próxima etapa
-**Etapa 2 — Fundação e sistema visual**, prompt em `prompts/etapa-2-fundacao-e-sistema-visual.md`. Criar frontend e protótipo navegável com dados fictícios; sem backend Supabase real, autenticação real, migrations ou deploy.
-
-## Pendências futuras não bloqueadoras para o protótipo
-Nomes reais dos setores, categorias finais, prioridades, locais físicos, checklist de segurança final, dispositivos reais e hospedagem/SMTP.
-
-## Regras
-Sessão nova. Confirmar e sincronizar `polanhero-glitch/OS-ARENA` antes de iniciar. Ler apenas contexto necessário. Seguir `docs/15-economia-de-tokens.md`. Não avançar para Etapa 3 sem aprovação.
+Etapa 3 (backend Supabase/RLS) — somente após aprovação, em sessão nova, seguindo `docs/15-economia-de-tokens.md`.
