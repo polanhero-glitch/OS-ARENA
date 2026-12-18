@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { DemoProvider, useDemo } from './demo-store'
 import { useAuth, useProfile } from './auth'
 import { AuthGate } from './AuthGate'
@@ -61,13 +61,13 @@ function NavItemLink({ item }: { item: NavItem }) {
   )
 }
 
-/** Ferramentas do protótipo, só em desenvolvimento com VITE_DEMO_MODE=true. Não troca identidade. */
+/** Ferramentas do protótipo (tela de Usuários), só em desenvolvimento com VITE_DEMO_MODE=true. Não troca identidade. */
 function DemoBar() {
   const { state, actions } = useDemo()
   return (
     <div className="demo-bar">
       <p className="demo-bar__text">
-        <strong>Modo protótipo (dev).</strong> OS e cadastros abaixo são fictícios e ficam só nesta aba.
+        <strong>Modo protótipo (dev).</strong> A tela de Usuários ainda é fictícia e fica só nesta aba.
       </p>
       <label>
         <input
@@ -104,13 +104,14 @@ function AuthenticatedApp() {
   )
 }
 
- function Shell() {
-  const { currentUser } = useDemo()
+function Shell() {
   const { signOut } = useAuth()
   const profile = useProfile()
   const online = useOnline()
+  const { pathname } = useLocation()
+  const demoScreen = pathname.startsWith('/usuarios')
 
-  const isManager = currentUser.role === 'gestor'
+  const isManager = profile.role === 'gestor'
   const sidebar = isManager ? MANAGER_SIDEBAR : [{ items: STAFF_NAV }]
   const bottom = isManager ? MANAGER_NAV : STAFF_NAV
 
@@ -136,9 +137,9 @@ function AuthenticatedApp() {
           ))}
           <div className="sidebar__footer">
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <Avatar name={currentUser.name} />
+              <Avatar name={profile.name} />
               <div style={{ minWidth: 0 }}>
-                {currentUser.name}
+                {profile.name}
                 <small>{isManager ? 'Gestor' : `Funcionário de ${profile.sectorName ?? '—'}`}</small>
               </div>
             </div>
@@ -154,11 +155,14 @@ function AuthenticatedApp() {
               <OfflineNotice online={online} />
             </div>
           )}
-          <div className="page" style={{ marginBottom: 16 }}>
-            <p className="banner banner--info" role="note">
-              Login e perfil já são reais. OS e cadastros ainda são dados fictícios desta aba (chegam na Etapa 4).
-            </p>
-          </div>
+          {demoScreen ? (
+            <div className="page" style={{ marginBottom: 16 }}>
+              <p className="banner banner--info" role="note">
+                Tela de demonstração: a lista de usuários abaixo ainda é fictícia e fica só nesta aba. OS, setores, categorias e
+                locais já usam o banco.
+              </p>
+            </div>
+          ) : null}
           <Outlet />
         </main>
       </div>

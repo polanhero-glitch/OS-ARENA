@@ -13,13 +13,13 @@ export const STATUS_ORDER: Status[] = ['aberta', 'em_andamento', 'pausada', 'con
 export const PRIORITY_LABEL: Record<Priority, string> = {
   urgente: 'Urgente',
   alta: 'Alta',
-  media: 'Média',
+  normal: 'Normal',
   baixa: 'Baixa',
 }
 
-export const PRIORITY_ORDER: Priority[] = ['urgente', 'alta', 'media', 'baixa']
+export const PRIORITY_ORDER: Priority[] = ['urgente', 'alta', 'normal', 'baixa']
 
-export const PRIORITY_RANK: Record<Priority, number> = { urgente: 0, alta: 1, media: 2, baixa: 3 }
+export const PRIORITY_RANK: Record<Priority, number> = { urgente: 0, alta: 1, normal: 2, baixa: 3 }
 
 export const EVENT_LABEL: Record<EventType, string> = {
   criada: 'OS aberta',

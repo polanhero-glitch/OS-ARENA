@@ -75,6 +75,27 @@ export function EmptyState({
   )
 }
 
+/** Falha ao carregar do servidor: mensagem clara e botão para tentar de novo (sem dados de demonstração). */
+export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div role="alert">
+      <EmptyState
+        icon="alert"
+        title="Não foi possível carregar"
+        action={
+          onRetry ? (
+            <button type="button" className="btn btn--secondary" onClick={onRetry}>
+              Tentar de novo
+            </button>
+          ) : null
+        }
+      >
+        {message}
+      </EmptyState>
+    </div>
+  )
+}
+
 export function Skeleton({ height = 96, count = 1 }: { height?: number; count?: number }) {
   return (
     <div role="status" aria-label="Carregando" style={{ display: 'grid', gap: 10 }}>

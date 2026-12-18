@@ -3,7 +3,7 @@
 **Aplicativo de Ordens de Serviço da equipe de manutenção.**  
 **Versão do plano:** 2.0  
 **Última atualização:** 18/12/2026  
-**Estado:** Etapa 3 aprovada; Etapa 4 preparada, ainda não iniciada.
+**Estado:** Etapa 4 entregue, aguardando revisão/aprovação.
 
 > Este repositório é a fonte de verdade do projeto. Leia primeiro `CLAUDE.md` e `docs/16-estado-atual.md`. Não dependa do histórico do chat para reconstruir decisões.
 
@@ -56,7 +56,7 @@ O lint oficial é **oxlint**. Não usar o protótipo como sistema operacional re
 
 ## Próximo passo
 
-Etapa 4 — núcleo das OS. Prompt: `prompts/etapa-4-nucleo-os.md`. Iniciar em sessão nova do Claude Code, após autorização do usuário. Não configurar produção nem publicar o app sem autorização explícita.
+Etapa 4 — núcleo das OS: entregue, aguardando revisão. Etapa 5 só após aprovação explícita do usuário. Não configurar produção nem publicar o app sem autorização explícita.
 
 ## Privacidade
 

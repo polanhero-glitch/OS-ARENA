@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
-import { useCurrentUser } from '../../app/demo-store'
-import { useAuth } from '../../app/auth'
+import { useAuth, useProfile } from '../../app/auth'
 import { Icon, type IconName } from '../../components/Icon'
 import { PageHeader } from '../../components/ui'
 
@@ -13,7 +12,7 @@ const ITEMS: { to: string; label: string; icon: IconName; managerOnly?: boolean 
 ]
 
 export default function MorePage() {
-  const me = useCurrentUser()
+  const me = useProfile()
   const { signOut } = useAuth()
   const items = ITEMS.filter((i) => !i.managerOnly || me.role === 'gestor')
 

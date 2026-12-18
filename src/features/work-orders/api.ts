@@ -1,0 +1,490 @@
+// Camada de dados real das OS e cadastros (Etapa 4). Tudo passa pelo Supabase com a sessão do
+// usuário: o banco (RLS + RPCs) decide o que cada um vê e pode fazer. Nada aqui é segurança.
+import { useCallback, useEffect, useState } from 'react'
+import { supabase } from '../../lib/supabase'
+import type { CatalogItem, EventType, Priority, Status } from '../../types/domain'
+
+export type CatalogKind = 'sectors' | 'categories' | 'locations'
+
+/** OS como aparece em listas e cartões (nomes já resolvidos; "—" quando o cadastro não é visível). */
+export interface WorkOrderSummary {
+  id: string
+  code: string
+  title: string
+  status: Status
+  priority: Priority
+  sectorId: string
+  sectorName: string
+  locationId: string
+  locationName: string
+  locationDetail: string | null
+  createdAt: string
+}
+
+export interface WorkOrderDetail extends WorkOrderSummary {
+  description: string
+  categoryId: string
+  categoryName: string
+  requiresSafety: boolean
+  createdBy: string
+  cancelReason: string | null
+  canceledBy: string | null
+  canceledAt: string | null
+  updatedAt: string
+  version: number
+}
+
+export interface WorkOrderEvent {
+  id: string
+  type: EventType
+  actorId: string
+  note: string | null
+  createdAt: string
+}
+
+export interface WorkOrderInput {
+  title: string
+  description: string
+  categoryId: string
+  sectorId: string
+  locationId: string
+  locationDetail: string
+  priority: Priority
+  requiresSafety: boolean
+}
+
+export interface WorkOrderFilters {
+  status: Status | null
+  priority: Priority | null
+  sectorId: string | null
+  categoryId: string | null
+  /** Datas no formato AAAA-MM-DD, interpretadas no fuso de São Paulo. */
+  from: string | null
+  to: string | null
+  search: string
+}
+
+// ---------------------------------------------------------------------------
+// Erros
+// ---------------------------------------------------------------------------
+
+const MESSAGES: Record<string, string> = {
+  not_configured: 'O app não está conectado ao servidor. Verifique a configuração do Supabase.',
+  network: 'Não foi possível falar com o servidor. Verifique a conexão e tente novamente.',
+  actor_not_active_manager: 'Somente gestores ativos podem fazer isso.',
+  work_order_not_found: 'OS não encontrada ou fora do seu setor.',
+  work_order_final: 'Esta OS já foi concluída ou cancelada e não pode mais ser alterada.',
+  version_conflict: 'Esta OS foi alterada por outra pessoa enquanto você editava. Recarregue para ver a versão atual.',
+  update_failed: 'Não foi possível salvar a OS. Recarregue e tente novamente.',
+  invalid_transition: 'Esta mudança de status não é permitida.',
+  cancel_reason_required: 'Informe o motivo do cancelamento (mínimo de 3 caracteres).',
+  immutable_column: 'Este campo não pode ser alterado.',
+  id_conflict: 'Não foi possível registrar a OS. Recarregue a página e tente novamente.',
+  sector_not_found: 'Setor não encontrado.',
+  sector_inactive: 'Este setor está inativo. Escolha outro.',
+  category_not_found: 'Categoria não encontrada.',
+  category_inactive: 'Esta categoria está inativa. Escolha outra.',
+  location_not_found: 'Local não encontrado.',
+  location_inactive: 'Este local está inativo. Escolha outro.',
+  sector_has_active_staff: 'Há funcionários ativos neste setor. Mova-os antes de desativá-lo.',
+  unique: 'Já existe um item com esse nome.',
+  forbidden: 'Você não tem permissão para esta ação.',
+  invalid: 'Dados inválidos. Revise os campos e tente novamente.',
+}
+
+export class ApiError extends Error {
+  readonly code: string
+  constructor(code: string) {
+    super(MESSAGES[code] ?? 'Algo deu errado. Tente novamente.')
+    this.code = code
+  }
+}
+
+interface DbError {
+  code?: string
+  message?: string
+}
+
+function toApiError(error: DbError): ApiError {
+  const message = error.message ?? ''
+  if (error.code === 'P0001' && message in MESSAGES) return new ApiError(message)
+  if (error.code === '23505') return new ApiError('unique')
+  if (error.code === '42501') return new ApiError('forbidden')
+  if (error.code === '23514' || error.code === '22P02' || error.code === '23502') return new ApiError('invalid')
+  if (!error.code || /fetch|network|load failed/i.test(message)) return new ApiError('network')
+  return new ApiError('unknown')
+}
+
+export function apiErrorMessage(err: unknown) {
+  if (err instanceof ApiError) return err.message
+  return MESSAGES.network
+}
+
+export const isApiError = (err: unknown, code: string) => err instanceof ApiError && err.code === code
+
+function db() {
+  if (!supabase) throw new ApiError('not_configured')
+  return supabase
+}
+
+/** Executa uma chamada do supabase-js e converte erros (inclusive de rede) em ApiError. */
+async function run<T>(call: () => PromiseLike<{ data: T; error: DbError | null }>): Promise<T> {
+  let result: { data: T; error: DbError | null }
+  try {
+    result = await call()
+  } catch (err) {
+    if (err instanceof ApiError) throw err
+    throw new ApiError('network')
+  }
+  if (result.error) throw toApiError(result.error)
+  return result.data
+}
+
+/** Como `run`, para chamadas que retornam lista: `null` vira lista vazia. */
+async function runList<T>(call: () => PromiseLike<{ data: T[] | null; error: DbError | null }>): Promise<T[]> {
+  return (await run(call)) ?? []
+}
+
+// ---------------------------------------------------------------------------
+// Cadastros (setores, categorias, locais)
+// ---------------------------------------------------------------------------
+
+export function fetchCatalog(kind: CatalogKind): Promise<CatalogItem[]> {
+  return runList(() => db().from(kind).select('id, name, active').order('name'))
+}
+
+export async function addCatalogItem(kind: CatalogKind, name: string) {
+  await run(() => db().from(kind).insert({ name: name.trim() }))
+}
+
+export async function updateCatalogItem(kind: CatalogKind, id: string, changes: { name?: string; active?: boolean }) {
+  const patch = changes.name === undefined ? changes : { ...changes, name: changes.name.trim() }
+  const rows = await runList(() => db().from(kind).update(patch).eq('id', id).select('id'))
+  if (rows.length === 0) throw new ApiError('forbidden')
+}
+
+export interface Catalogs {
+  sectors: CatalogItem[]
+  categories: CatalogItem[]
+  locations: CatalogItem[]
+}
+
+export async function fetchCatalogs(): Promise<Catalogs> {
+  const [sectors, categories, locations] = await Promise.all([
+    fetchCatalog('sectors'),
+    fetchCatalog('categories'),
+    fetchCatalog('locations'),
+  ])
+  return { sectors, categories, locations }
+}
+
+// ---------------------------------------------------------------------------
+// OS: leitura
+// ---------------------------------------------------------------------------
+
+const SUMMARY_COLUMNS =
+  'id, code, title, status, priority, sector_id, location_id, location_detail, created_at, sector:sectors(name), location:locations(name)'
+
+interface SummaryRow {
+  id: string
+  code: string
+  title: string
+  status: Status
+  priority: Priority
+  sector_id: string
+  location_id: string
+  location_detail: string | null
+  created_at: string
+  sector: { name: string } | null
+  location: { name: string } | null
+}
+
+const toSummary = (row: SummaryRow): WorkOrderSummary => ({
+  id: row.id,
+  code: row.code,
+  title: row.title,
+  status: row.status,
+  priority: row.priority,
+  sectorId: row.sector_id,
+  sectorName: row.sector?.name ?? '—',
+  locationId: row.location_id,
+  locationName: row.location?.name ?? '—',
+  locationDetail: row.location_detail,
+  createdAt: row.created_at,
+})
+
+/** Início do dia (00:00) em São Paulo. O Brasil não usa horário de verão desde 2019: UTC−03 fixo. */
+const startOfDaySP = (date: string) => `${date}T00:00:00-03:00`
+
+function nextDay(date: string) {
+  const d = new Date(`${date}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString().slice(0, 10)
+}
+
+/** Data de hoje (AAAA-MM-DD) no fuso de São Paulo. */
+export function todaySP() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
+}
+
+/** Remove caracteres que têm significado na sintaxe de filtros do PostgREST ou em LIKE. */
+const cleanTerm = (term: string) => term.replace(/[,()%_*\\"':.]/g, ' ').replace(/\s+/g, ' ').trim()
+
+// O builder do supabase-js tem tipos encadeados complexos; aqui só precisamos dos filtros em comum.
+interface Filterable<Q> {
+  eq(column: string, value: string): Q
+  gte(column: string, value: string): Q
+  lt(column: string, value: string): Q
+  or(filters: string): Q
+}
+
+function applyFilters<Q extends Filterable<Q>>(query: Q, f: Omit<WorkOrderFilters, 'status'>, locationIds: string[]): Q {
+  let q = query
+  if (f.priority) q = q.eq('priority', f.priority)
+  if (f.sectorId) q = q.eq('sector_id', f.sectorId)
+  if (f.categoryId) q = q.eq('category_id', f.categoryId)
+  if (f.from) q = q.gte('created_at', startOfDaySP(f.from))
+  if (f.to) q = q.lt('created_at', startOfDaySP(nextDay(f.to)))
+  const term = cleanTerm(f.search)
+  if (term) {
+    const parts = [`code.ilike.%${term}%`, `title.ilike.%${term}%`, `location_detail.ilike.%${term}%`]
+    if (locationIds.length) parts.push(`location_id.in.(${locationIds.join(',')})`)
+    q = q.or(parts.join(','))
+  }
+  return q
+}
+
+export interface WorkOrderPage {
+  items: WorkOrderSummary[]
+  total: number
+  /** Quantidade por status com os demais filtros aplicados (para os chips). */
+  counts: Record<Status, number>
+}
+
+const STATUSES: Status[] = ['aberta', 'em_andamento', 'pausada', 'concluida', 'cancelada']
+
+export async function fetchWorkOrders(filters: WorkOrderFilters, limit: number, locations: CatalogItem[]): Promise<WorkOrderPage> {
+  const term = cleanTerm(filters.search).toLocaleLowerCase('pt-BR')
+  const locationIds = term
+    ? locations.filter((l) => l.name.toLocaleLowerCase('pt-BR').includes(term)).map((l) => l.id)
+    : []
+
+  const list = async () => {
+    let q = applyFilters(db().from('work_orders').select(SUMMARY_COLUMNS, { count: 'exact' }), filters, locationIds)
+    if (filters.status) q = q.eq('status', filters.status)
+    const { data, count, error } = await q
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(0, limit - 1)
+    if (error) throw toApiError(error)
+    return { items: (data as unknown as SummaryRow[]).map(toSummary), total: count ?? 0 }
+  }
+
+  const countFor = async (status: Status) => {
+    const q = applyFilters(db().from('work_orders').select('id', { count: 'exact', head: true }), filters, locationIds)
+    const { count, error } = await q.eq('status', status)
+    if (error) throw toApiError(error)
+    return count ?? 0
+  }
+
+  try {
+    const [page, ...counts] = await Promise.all([list(), ...STATUSES.map(countFor)])
+    return { ...page, counts: Object.fromEntries(STATUSES.map((s, i) => [s, counts[i]])) as Record<Status, number> }
+  } catch (err) {
+    if (err instanceof ApiError) throw err
+    throw new ApiError('network')
+  }
+}
+
+export async function countWorkOrders(status: Status) {
+  try {
+    const { count, error } = await db().from('work_orders').select('id', { count: 'exact', head: true }).eq('status', status)
+    if (error) throw toApiError(error)
+    return count ?? 0
+  } catch (err) {
+    if (err instanceof ApiError) throw err
+    throw new ApiError('network')
+  }
+}
+
+/** OS concluídas hoje (São Paulo), pela data do evento de conclusão. */
+export async function countConcludedToday() {
+  try {
+    const { count, error } = await db()
+      .from('work_order_events')
+      .select('id', { count: 'exact', head: true })
+      .eq('type', 'concluida')
+      .gte('created_at', startOfDaySP(todaySP()))
+    if (error) throw toApiError(error)
+    return count ?? 0
+  } catch (err) {
+    if (err instanceof ApiError) throw err
+    throw new ApiError('network')
+  }
+}
+
+/** OS ativas (não finais), da maior prioridade para a menor e, dentro dela, da mais antiga. */
+export async function fetchActiveWorkOrders(options: { statuses: Status[]; priorities?: Priority[]; limit: number }) {
+  const rows = await run(() => {
+    let q = db().from('work_orders').select(SUMMARY_COLUMNS).in('status', options.statuses)
+    if (options.priorities) q = q.in('priority', options.priorities)
+    return q.order('priority', { ascending: false }).order('created_at', { ascending: true }).limit(options.limit)
+  })
+  return (rows as unknown as SummaryRow[]).map(toSummary)
+}
+
+const DETAIL_COLUMNS =
+  'id, code, title, description, status, priority, sector_id, category_id, location_id, location_detail, requires_safety, created_by, created_at, updated_at, cancel_reason, canceled_by, canceled_at, version, sector:sectors(name), category:categories(name), location:locations(name)'
+
+interface DetailRow extends SummaryRow {
+  description: string
+  category_id: string
+  requires_safety: boolean
+  created_by: string
+  updated_at: string
+  cancel_reason: string | null
+  canceled_by: string | null
+  canceled_at: string | null
+  version: number
+  category: { name: string } | null
+}
+
+export interface WorkOrderFull {
+  wo: WorkOrderDetail
+  events: WorkOrderEvent[]
+  /** Nomes do autor, de quem cancelou e dos atores dos eventos, por id. */
+  names: Record<string, string>
+}
+
+/** Busca a OS pelo código. Retorna null se não existir ou não for visível para o usuário (RLS). */
+export async function fetchWorkOrderByCode(code: string): Promise<WorkOrderFull | null> {
+  const row = await run(() => db().from('work_orders').select(DETAIL_COLUMNS).eq('code', code).maybeSingle())
+  if (!row) return null
+  const r = row as unknown as DetailRow
+  const [events, actors] = await Promise.all([
+    runList(() =>
+      db()
+        .from('work_order_events')
+        .select('id, type, actor_id, note, created_at')
+        .eq('work_order_id', r.id)
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true }),
+    ),
+    runList(() => db().rpc('wo_actor_names', { p_work_order_id: r.id })),
+  ])
+  return {
+    wo: {
+      ...toSummary(r),
+      description: r.description,
+      categoryId: r.category_id,
+      categoryName: r.category?.name ?? '—',
+      requiresSafety: r.requires_safety,
+      createdBy: r.created_by,
+      cancelReason: r.cancel_reason,
+      canceledBy: r.canceled_by,
+      canceledAt: r.canceled_at,
+      updatedAt: r.updated_at,
+      version: r.version,
+    },
+    events: events.map((e) => ({ id: String(e.id), type: e.type, actorId: e.actor_id, note: e.note, createdAt: e.created_at })),
+    names: Object.fromEntries(actors.map((a) => [a.id, a.full_name])),
+  }
+}
+
+// ---------------------------------------------------------------------------
+// OS: escrita (somente via RPC; o servidor define código, autor, datas, status e versão)
+// ---------------------------------------------------------------------------
+
+const optional = (value: string) => (value.trim() ? value.trim() : null)
+
+/** Abre a OS. O id vem do cliente só para tornar o envio idempotente em caso de nova tentativa. */
+export async function createWorkOrder(id: string, input: WorkOrderInput) {
+  const rows = await runList(() =>
+    db().rpc('wo_create', {
+      p_id: id,
+      p_title: input.title.trim(),
+      p_description: input.description.trim(),
+      p_category_id: input.categoryId,
+      p_sector_id: input.sectorId,
+      p_location_id: input.locationId,
+      p_location_detail: optional(input.locationDetail) ?? undefined,
+      p_priority: input.priority,
+      p_requires_safety: input.requiresSafety,
+    }),
+  )
+  const created = rows[0]
+  if (!created) throw new ApiError('update_failed')
+  return created
+}
+
+export async function updateWorkOrder(id: string, expectedVersion: number, input: WorkOrderInput) {
+  const rows = await runList(() =>
+    db().rpc('wo_update', {
+      p_id: id,
+      p_expected_version: expectedVersion,
+      p_title: input.title.trim(),
+      p_description: input.description.trim(),
+      p_category_id: input.categoryId,
+      p_sector_id: input.sectorId,
+      p_location_id: input.locationId,
+      // O tipo gerado não marca o parâmetro como anulável, mas o banco aceita null (limpa o complemento).
+      p_location_detail: optional(input.locationDetail) as string,
+      p_priority: input.priority,
+      p_requires_safety: input.requiresSafety,
+    }),
+  )
+  if (!rows[0]) throw new ApiError('update_failed')
+  return rows[0]
+}
+
+export async function cancelWorkOrder(id: string, expectedVersion: number, reason: string) {
+  const rows = await runList(() => db().rpc('wo_cancel', { p_id: id, p_expected_version: expectedVersion, p_reason: reason.trim() }))
+  if (!rows[0]) throw new ApiError('update_failed')
+  return rows[0]
+}
+
+// ---------------------------------------------------------------------------
+// Hook simples de carregamento (sem cache global; cada tela busca o que precisa)
+// ---------------------------------------------------------------------------
+
+export interface Resource<T> {
+  data: T | undefined
+  error: string | null
+  loading: boolean
+  reload: () => void
+}
+
+/**
+ * Carrega dados assíncronos e refaz a busca quando `key` muda. Respostas antigas são descartadas,
+ * então digitar rápido na busca não mostra resultado fora de ordem.
+ */
+export function useResource<T>(key: string, load: () => Promise<T>): Resource<T> {
+  const [nonce, setNonce] = useState(0)
+  const [state, setState] = useState<{ token: string; data?: T; error: string | null }>({ token: '', error: null })
+  const token = `${key}#${nonce}`
+
+  useEffect(() => {
+    let active = true
+    load().then(
+      (data) => {
+        if (active) setState({ token, data, error: null })
+      },
+      (err: unknown) => {
+        if (active) setState((prev) => ({ token, data: prev.data, error: apiErrorMessage(err) }))
+      },
+    )
+    return () => {
+      active = false
+    }
+    // `load` muda a cada render; a busca é controlada por `key` (+ reload).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token])
+
+  const reload = useCallback(() => setNonce((n) => n + 1), [])
+  const loading = state.token !== token
+  return { data: state.data, error: loading ? null : state.error, loading, reload }
+}
+
+export function useCatalogs() {
+  return useResource('catalogs', fetchCatalogs)
+}

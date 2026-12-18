@@ -651,8 +651,8 @@ a {
   color: var(--pr-alta);
 }
 
-.prio--media {
-  color: var(--pr-media);
+.prio--normal {
+  color: var(--pr-normal);
 }
 
 .prio--baixa {

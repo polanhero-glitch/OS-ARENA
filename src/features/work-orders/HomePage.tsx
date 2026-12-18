@@ -1,43 +1,68 @@
 import { Link } from 'react-router'
-import type { User, WorkOrder } from '../../types/domain'
-import { useCurrentUser, useDemo } from '../../app/demo-store'
-import { useLookup } from '../../app/use-lookup'
-import { useSimulatedLoad } from '../../lib/hooks'
+import { useProfile } from '../../app/auth'
 import { firstName } from '../../lib/format'
 import { Icon } from '../../components/Icon'
-import { EmptyState, PageHeader, Skeleton } from '../../components/ui'
+import { EmptyState, ErrorState, PageHeader, Skeleton } from '../../components/ui'
 import { WorkOrderCard } from './WorkOrderCard'
-import { byPriority, concludedAt, isActive, isToday, visibleTo } from './selectors'
+import { countConcludedToday, countWorkOrders, fetchActiveWorkOrders, useResource } from './api'
 
-function ManagerHome({ user, orders }: { user: User; orders: WorkOrder[] }) {
-  const count = (status: WorkOrder['status']) => orders.filter((wo) => wo.status === status).length
+const LIST_LIMIT = 12
+
+async function loadManagerHome() {
+  const [aberta, emAndamento, pausada, concluidasHoje, waiting] = await Promise.all([
+    countWorkOrders('aberta'),
+    countWorkOrders('em_andamento'),
+    countWorkOrders('pausada'),
+    countConcludedToday(),
+    fetchActiveWorkOrders({ statuses: ['aberta'], priorities: ['urgente', 'alta'], limit: LIST_LIMIT }),
+  ])
+  return { aberta, emAndamento, pausada, concluidasHoje, waiting }
+}
+
+function Loading() {
+  return (
+    <div className="page">
+      <Skeleton height={48} />
+      <Skeleton height={88} count={2} />
+    </div>
+  )
+}
+
+function ManagerHome({ name }: { name: string }) {
+  const res = useResource('home:manager', loadManagerHome)
+  const header = (
+    <PageHeader
+      title={`Olá, ${firstName(name)}`}
+      subtitle="Visão geral das ordens de serviço de todos os setores."
+      actions={
+        <Link className="btn btn--primary" to="/os/nova">
+          <Icon name="plus" size={18} />
+          Nova OS
+        </Link>
+      }
+    />
+  )
+  if (!res.data && res.error) {
+    return (
+      <div className="page">
+        {header}
+        <ErrorState message={res.error} onRetry={res.reload} />
+      </div>
+    )
+  }
+  if (!res.data) return <Loading />
+
+  const d = res.data
   const stats = [
-    { label: 'Abertas', value: count('aberta'), bar: 'var(--st-aberta)', to: '/os?status=aberta' },
-    { label: 'Em andamento', value: count('em_andamento'), bar: 'var(--st-andamento)', to: '/os?status=em_andamento' },
-    { label: 'Pausadas', value: count('pausada'), bar: 'var(--st-pausada)', to: '/os?status=pausada' },
-    {
-      label: 'Concluídas hoje',
-      value: orders.filter((wo) => wo.status === 'concluida' && isToday(concludedAt(wo))).length,
-      bar: 'var(--st-concluida)',
-      to: '/os?status=concluida',
-    },
+    { label: 'Abertas', value: d.aberta, bar: 'var(--st-aberta)', to: '/os?status=aberta' },
+    { label: 'Em andamento', value: d.emAndamento, bar: 'var(--st-andamento)', to: '/os?status=em_andamento' },
+    { label: 'Pausadas', value: d.pausada, bar: 'var(--st-pausada)', to: '/os?status=pausada' },
+    { label: 'Concluídas hoje', value: d.concluidasHoje, bar: 'var(--st-concluida)', to: '/os?status=concluida' },
   ]
-  const waiting = orders
-    .filter((wo) => wo.status === 'aberta' && (wo.priority === 'urgente' || wo.priority === 'alta'))
-    .sort(byPriority)
 
   return (
     <div className="page">
-      <PageHeader
-        title={`Olá, ${firstName(user.name)}`}
-        subtitle="Visão geral das ordens de serviço de todos os setores."
-        actions={
-          <Link className="btn btn--primary" to="/os/nova">
-            <Icon name="plus" size={18} />
-            Nova OS
-          </Link>
-        }
-      />
+      {header}
       <section aria-label="Resumo por status" className="stat-grid">
         {stats.map((s) => (
           <Link key={s.label} to={s.to} className="stat" style={{ ['--bar' as string]: s.bar }}>
@@ -50,13 +75,13 @@ function ManagerHome({ user, orders }: { user: User; orders: WorkOrder[] }) {
         <h2 id="waiting-title" className="section-title">
           Urgentes e altas sem início
         </h2>
-        {waiting.length === 0 ? (
+        {d.waiting.length === 0 ? (
           <EmptyState icon="check" title="Nada urgente esperando">
-            Todas as OS urgentes ou de prioridade alta já foram iniciadas.
+            Nenhuma OS urgente ou de prioridade alta aguardando início.
           </EmptyState>
         ) : (
           <ul className="wo-list wo-list--grid">
-            {waiting.map((wo) => (
+            {d.waiting.map((wo) => (
               <WorkOrderCard key={wo.id} wo={wo} />
             ))}
           </ul>
@@ -66,66 +91,56 @@ function ManagerHome({ user, orders }: { user: User; orders: WorkOrder[] }) {
   )
 }
 
-function StaffHome({ user, orders }: { user: User; orders: WorkOrder[] }) {
-  const lookup = useLookup()
-  const mine = orders.filter(
-    (wo) => (wo.status === 'em_andamento' || wo.status === 'pausada') && wo.participantIds.includes(user.id),
+function StaffHome({ name, sectorName }: { name: string; sectorName: string | null }) {
+  // A RLS já limita as OS ao setor do funcionário.
+  const res = useResource('home:staff', () =>
+    fetchActiveWorkOrders({ statuses: ['aberta', 'em_andamento', 'pausada'], limit: LIST_LIMIT }),
   )
-  const sector = orders.filter((wo) => isActive(wo) && !mine.includes(wo)).sort(byPriority)
+  const header = (
+    <PageHeader
+      title={`Olá, ${firstName(name)}`}
+      subtitle={`${sectorName ? `${sectorName}. ` : ''}Você vê as OS do seu setor.`}
+    />
+  )
+  if (!res.data && res.error) {
+    return (
+      <div className="page">
+        {header}
+        <ErrorState message={res.error} onRetry={res.reload} />
+      </div>
+    )
+  }
+  if (!res.data) return <Loading />
 
   return (
     <div className="page">
-      <PageHeader
-        title={`Olá, ${firstName(user.name)}`}
-        subtitle={`Setor ${lookup.sector(user.sectorId)}. Você vê e executa as OS do seu setor.`}
-      />
-      <section className="detail__col" aria-labelledby="mine-title">
-        <h2 id="mine-title" className="section-title">
-          Minhas em andamento
-        </h2>
-        {mine.length === 0 ? (
-          <EmptyState icon="wrench" title="Você não tem OS em andamento">
-            Escolha uma OS do setor abaixo e toque em Iniciar.
-          </EmptyState>
-        ) : (
-          <ul className="wo-list wo-list--grid">
-            {mine.map((wo) => (
-              <WorkOrderCard key={wo.id} wo={wo} showSector={false} />
-            ))}
-          </ul>
-        )}
-      </section>
+      {header}
       <section className="detail__col" aria-labelledby="sector-title">
         <h2 id="sector-title" className="section-title">
           OS ativas do setor
         </h2>
-        {sector.length === 0 ? (
+        {res.data.length === 0 ? (
           <EmptyState icon="check" title="Nenhuma OS pendente no setor" />
         ) : (
           <ul className="wo-list wo-list--grid">
-            {sector.map((wo) => (
+            {res.data.map((wo) => (
               <WorkOrderCard key={wo.id} wo={wo} showSector={false} />
             ))}
           </ul>
         )}
+        <Link className="btn btn--secondary" to="/os">
+          Ver todas as OS do setor
+        </Link>
       </section>
     </div>
   )
 }
 
 export default function HomePage() {
-  const user = useCurrentUser()
-  const { state } = useDemo()
-  const ready = useSimulatedLoad()
-  const orders = visibleTo(user, state.workOrders)
-
-  if (!ready) {
-    return (
-      <div className="page">
-        <Skeleton height={48} />
-        <Skeleton height={88} count={2} />
-      </div>
-    )
-  }
-  return user.role === 'gestor' ? <ManagerHome user={user} orders={orders} /> : <StaffHome user={user} orders={orders} />
+  const profile = useProfile()
+  return profile.role === 'gestor' ? (
+    <ManagerHome name={profile.name} />
+  ) : (
+    <StaffHome name={profile.name} sectorName={profile.sectorName} />
+  )
 }

@@ -2,7 +2,7 @@
 
 **Atualizado:** 18/12/2026  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapa 3 aprovada; Etapa 4 preparada, ainda não iniciada.  
+**Etapa atual:** Etapa 4 entregue, aguardando revisão/aprovação do usuário (não aprovada).  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -29,15 +29,42 @@ Implementado:
 ### Pendências conhecidas
 - Quatro alertas moderados `npm audit` em `minimatch/glob` via `workbox-build`; não aplicar downgrade automático.
 - CORS precisa ser revalidado quando houver ambiente hospedado.
-- Tipos gerados do Supabase devem ser avaliados na Etapa 4.
+- Tipos gerados do Supabase: adotados na Etapa 4.
 - Nomes reais de setores/categorias/locais, dados de usuários, hospedagem e SMTP continuam fora do escopo; usar dados fictícios.
 - Repositório público por decisão do usuário: nunca inserir segredos, dados reais, fotos operacionais ou senhas temporárias.
 
-## Próxima etapa — Etapa 4
-Prompt preparado: [`prompts/etapa-4-nucleo-os.md`](../prompts/etapa-4-nucleo-os.md).  
-Objetivo: conectar criação, listagem, detalhe, busca/filtros e manutenção administrativa das OS ao Supabase, com código gerado no banco e RLS testada.
+## Etapa 4 — entregue, aguardando revisão
+Executada em 18/12/2026. **Não aprovada**: a aprovação cabe ao usuário. Commit: ver histórico da `main` (mensagem `feat: etapa 4 — núcleo das OS`).
 
-**Fora da Etapa 4:** execução de OS (iniciar/pausar/retomar/concluir), fotos/Storage, materiais e participantes — Etapa 5.
+Implementado:
+- Migration `20261218125222_etapa4_work_orders_core.sql`: `categories`, `locations`, `work_orders`, `work_order_events`, contador privado `private.work_order_counters`.
+- Código `OS-AAAA-NNNN` gerado no banco (ano em America/Sao_Paulo), único, com bloqueio por linha do contador; criação concorrente sem duplicidade.
+- `code`, `created_by`, `created_at`, status inicial, ator de cancelamento e eventos definidos por triggers/RPCs no servidor.
+- RPCs públicas `wo_create`, `wo_update`, `wo_cancel`, `wo_actor_names` (SECURITY INVOKER) chamando implementações privadas; somente gestor ativo cria, edita OS não final e cancela com motivo obrigatório.
+- DELETE bloqueado em OS, eventos e contadores (inclusive para `service_role`).
+- RLS: gestor vê todas as OS; funcionário vê só as do próprio setor, incluindo finais. Catálogos: gestor cria/edita/desativa; funcionário lê só itens ativos.
+- Eventos: `criada`, `setor_alterado`, `cancelada`.
+- Tipos gerados `src/types/database.ts`; cliente Supabase tipado.
+- Telas integradas a dados reais: início, lista com busca/filtros (código, status, setor, prioridade, categoria, período), detalhe com eventos, formulário de criação/edição, cancelamento com confirmação, catálogos. Estados vazio, carregando e erro (sem fallback para demonstração).
+- Seed fictício: setores Alfa/Beta/Gama (+1 inativo), categorias e locais (+1 inativo de cada), sem usuários e sem OS.
+
+### Testes executados
+- `supabase db reset` + `supabase test db`: 4 arquivos, 132 testes pgTAP aprovados (64 novos da Etapa 4).
+- `scripts/test-wo-concurrency.sh 60`: 60 criações paralelas, códigos únicos, sequência contínua, um evento por OS.
+- `supabase db advisors --local`: sem achados.
+- E2E no navegador (usuários fictícios locais, removidos depois com `db reset`): criação, edição com troca de setor, cancelamento com motivo, filtros, catálogos, isolamento por setor de dois funcionários, bloqueio de telas de gestor, layout móvel 375 px, console sem erros.
+- `npm run typecheck`, `oxlint` e `npm run build`: aprovados.
+
+### Divergências e pendências
+- Prioridade `media` renomeada para `normal` (alinhado a `docs/06`).
+- Tela de usuários ainda usa dados de demonstração; integração com a Edge Function `admin-users` não fez parte do escopo da Etapa 4.
+- Funcionário vê categoria/local inativo como "—" (lê só itens ativos).
+- Corrida em criação idempotente pode consumir um número do contador; lacunas na sequência são aceitas, duplicidade não.
+- Histórico individual e "Concluídas hoje" dependem da Etapa 5.
+- `npm audit`: 4 alertas moderados (`minimatch` via `workbox-build`); a única correção é `--force` com quebra de `vite-plugin-pwa` — não aplicada.
+- CORS a revalidar em ambiente hospedado.
+
+**Fora da Etapa 4 (não iniciado):** iniciar/pausar/retomar/concluir, diagnóstico, fotos/Storage, materiais, participantes, histórico individual, notificações, Realtime e offline — Etapa 5+.
 
 ## Regras permanentes
 - Confirmar e sincronizar o repositório antes de trabalhar.

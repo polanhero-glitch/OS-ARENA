@@ -1,11 +1,22 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import type { Priority } from '../../types/domain'
-import { errorMessage, useDemo, type WorkOrderInput } from '../../app/demo-store'
+import type { CatalogItem, Priority } from '../../types/domain'
 import { useToast } from '../../app/toast'
 import { useOnline } from '../../lib/hooks'
 import { PRIORITY_LABEL, PRIORITY_ORDER } from '../../lib/format'
-import { EmptyState, PageHeader, SubmitButton } from '../../components/ui'
+import { EmptyState, ErrorState, PageHeader, Skeleton, SubmitButton } from '../../components/ui'
+import {
+  apiErrorMessage,
+  createWorkOrder,
+  fetchCatalogs,
+  fetchWorkOrderByCode,
+  isApiError,
+  updateWorkOrder,
+  useResource,
+  type Catalogs,
+  type WorkOrderDetail,
+  type WorkOrderInput,
+} from './api'
 
 const EMPTY: WorkOrderInput = {
   title: '',
@@ -14,30 +25,100 @@ const EMPTY: WorkOrderInput = {
   sectorId: '',
   locationId: '',
   locationDetail: '',
-  priority: 'media',
+  priority: 'normal',
   requiresSafety: false,
 }
 
 type Errors = Partial<Record<keyof WorkOrderInput, string>>
 
+// Mesmos limites dos CHECKs do banco; aqui servem só para orientar quem preenche.
 function validate(v: WorkOrderInput): Errors {
   const e: Errors = {}
-  if (v.title.trim().length < 5) e.title = 'Informe um título com pelo menos 5 caracteres.'
-  if (v.description.trim().length < 10) e.description = 'Descreva o problema (mínimo de 10 caracteres).'
+  const title = v.title.trim().length
+  const description = v.description.trim().length
+  if (title < 5) e.title = 'Informe um título com pelo menos 5 caracteres.'
+  else if (title > 120) e.title = 'O título pode ter no máximo 120 caracteres.'
+  if (description < 10) e.description = 'Descreva o problema (mínimo de 10 caracteres).'
+  else if (description > 4000) e.description = 'A descrição pode ter no máximo 4000 caracteres.'
   if (!v.sectorId) e.sectorId = 'Escolha o setor responsável.'
   if (!v.categoryId) e.categoryId = 'Escolha uma categoria.'
   if (!v.locationId) e.locationId = 'Escolha o local.'
+  if (v.locationDetail.trim().length > 120) e.locationDetail = 'O complemento pode ter no máximo 120 caracteres.'
   return e
 }
 
 export default function WorkOrderFormPage() {
   const { code } = useParams()
-  const { state, actions } = useDemo()
+  const resource = useResource(`wo-form:${code ?? 'nova'}`, async () => {
+    const [catalogs, full] = await Promise.all([fetchCatalogs(), code ? fetchWorkOrderByCode(code) : null])
+    return { catalogs, existing: full?.wo ?? null }
+  })
+  const back = code ? { to: `/os/${code}`, label: code } : { to: '/os', label: 'Ordens de serviço' }
+
+  if (resource.error && !resource.loading) {
+    return (
+      <div className="page">
+        <PageHeader title={code ? `Editar ${code}` : 'Nova OS'} back={back} />
+        <ErrorState message={resource.error} onRetry={resource.reload} />
+      </div>
+    )
+  }
+  if (!resource.data || resource.loading) {
+    return (
+      <div className="page">
+        <PageHeader title={code ? `Editar ${code}` : 'Nova OS'} back={back} />
+        <Skeleton height={420} />
+      </div>
+    )
+  }
+
+  const { catalogs, existing } = resource.data
+  if (code && !existing) {
+    return (
+      <div className="page">
+        <PageHeader title="OS não encontrada" back={{ to: '/os', label: 'Ordens de serviço' }} />
+        <EmptyState icon="search" title={`Não encontramos a ${code}`}>
+          Ela pode não existir ou pertencer a outro setor.
+        </EmptyState>
+      </div>
+    )
+  }
+  if (existing && (existing.status === 'concluida' || existing.status === 'cancelada')) {
+    return (
+      <div className="page">
+        <PageHeader title={`Editar ${existing.code}`} back={back} />
+        <EmptyState
+          icon="alert"
+          title="Esta OS não pode mais ser editada"
+          action={
+            <Link className="btn btn--secondary" to={`/os/${existing.code}`}>
+              Voltar para a OS
+            </Link>
+          }
+        >
+          OS concluídas ou canceladas ficam fechadas para edição.
+        </EmptyState>
+      </div>
+    )
+  }
+
+  return <WorkOrderForm key={existing ? `${existing.id}:${existing.version}` : 'nova'} catalogs={catalogs} existing={existing} onReload={resource.reload} />
+}
+
+function WorkOrderForm({
+  catalogs,
+  existing,
+  onReload,
+}: {
+  catalogs: Catalogs
+  existing: WorkOrderDetail | null
+  onReload: () => void
+}) {
   const notify = useToast()
   const navigate = useNavigate()
   const online = useOnline()
-  const existing = code ? state.workOrders.find((w) => w.code === code) : undefined
-  const editing = Boolean(code)
+  // Id gerado uma vez por formulário: se a rede cair depois do envio, tentar de novo não duplica a OS.
+  const createId = useRef<string>(crypto.randomUUID())
 
   const [values, setValues] = useState<WorkOrderInput>(() =>
     existing
@@ -47,7 +128,7 @@ export default function WorkOrderFormPage() {
           categoryId: existing.categoryId,
           sectorId: existing.sectorId,
           locationId: existing.locationId,
-          locationDetail: existing.locationDetail,
+          locationDetail: existing.locationDetail ?? '',
           priority: existing.priority,
           requiresSafety: existing.requiresSafety,
         }
@@ -55,16 +136,8 @@ export default function WorkOrderFormPage() {
   )
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState('')
+  const [conflict, setConflict] = useState(false)
   const [busy, setBusy] = useState(false)
-
-  if (editing && !existing) {
-    return (
-      <div className="page">
-        <PageHeader title="OS não encontrada" back={{ to: '/os', label: 'Ordens de serviço' }} />
-        <EmptyState icon="search" title={`Não encontramos a ${code}`} />
-      </div>
-    )
-  }
 
   const set = <K extends keyof WorkOrderInput>(key: K, value: WorkOrderInput[K]) => {
     setValues((v) => ({ ...v, [key]: value }))
@@ -84,24 +157,24 @@ export default function WorkOrderFormPage() {
     setFormError('')
     try {
       if (existing) {
-        await actions.updateWorkOrder(existing.id, values)
+        await updateWorkOrder(existing.id, existing.version, values)
         notify('Alterações salvas.', 'success')
         navigate(`/os/${existing.code}`)
       } else {
-        const newCode = await actions.createWorkOrder(values)
-        notify(`${newCode} aberta e enviada ao setor.`, 'success')
-        navigate(`/os/${newCode}`)
+        const created = await createWorkOrder(createId.current, values)
+        notify(`${created.code} aberta e enviada ao setor.`, 'success')
+        navigate(`/os/${created.code}`)
       }
     } catch (err) {
       // Mantém tudo o que foi digitado para tentar de novo.
-      setFormError(errorMessage(err))
-    } finally {
+      setConflict(isApiError(err, 'version_conflict'))
+      setFormError(apiErrorMessage(err))
       setBusy(false)
     }
   }
 
-  const activeOrCurrent = <T extends { id: string; active: boolean }>(list: T[], current: string) =>
-    list.filter((item) => item.active || item.id === current)
+  // Itens inativos não aparecem para novas escolhas, mas o valor atual de uma OS antiga continua visível.
+  const activeOrCurrent = (list: CatalogItem[], current: string) => list.filter((item) => item.active || item.id === current)
 
   const fieldProps = (key: keyof WorkOrderInput) => ({
     name: key,
@@ -125,7 +198,12 @@ export default function WorkOrderFormPage() {
       <form className="form panel" onSubmit={submit} noValidate>
         {formError ? (
           <p className="form-error" role="alert">
-            {formError}
+            {formError}{' '}
+            {conflict ? (
+              <button type="button" className="btn btn--secondary" onClick={onReload}>
+                Recarregar OS
+              </button>
+            ) : null}
           </p>
         ) : null}
         <label className="field">
@@ -133,6 +211,7 @@ export default function WorkOrderFormPage() {
           <input
             className="input"
             autoComplete="off"
+            maxLength={120}
             placeholder="Ex.: Tomada sem energia na recepção…"
             value={values.title}
             onChange={(e) => set('title', e.target.value)}
@@ -145,6 +224,7 @@ export default function WorkOrderFormPage() {
           <textarea
             className="textarea"
             rows={4}
+            maxLength={4000}
             value={values.description}
             onChange={(e) => set('description', e.target.value)}
             {...fieldProps('description')}
@@ -156,9 +236,9 @@ export default function WorkOrderFormPage() {
             <span className="label">Setor responsável</span>
             <select className="select" value={values.sectorId} onChange={(e) => set('sectorId', e.target.value)} {...fieldProps('sectorId')}>
               <option value="">Escolha…</option>
-              {activeOrCurrent(state.sectors, values.sectorId).map((s) => (
+              {activeOrCurrent(catalogs.sectors, values.sectorId).map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {s.active ? s.name : `${s.name} (inativo)`}
                 </option>
               ))}
             </select>
@@ -168,9 +248,9 @@ export default function WorkOrderFormPage() {
             <span className="label">Categoria</span>
             <select className="select" value={values.categoryId} onChange={(e) => set('categoryId', e.target.value)} {...fieldProps('categoryId')}>
               <option value="">Escolha…</option>
-              {activeOrCurrent(state.categories, values.categoryId).map((c) => (
+              {activeOrCurrent(catalogs.categories, values.categoryId).map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {c.active ? c.name : `${c.name} (inativa)`}
                 </option>
               ))}
             </select>
@@ -180,9 +260,9 @@ export default function WorkOrderFormPage() {
             <span className="label">Local</span>
             <select className="select" value={values.locationId} onChange={(e) => set('locationId', e.target.value)} {...fieldProps('locationId')}>
               <option value="">Escolha…</option>
-              {activeOrCurrent(state.locations, values.locationId).map((l) => (
+              {activeOrCurrent(catalogs.locations, values.locationId).map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.name}
+                  {l.active ? l.name : `${l.name} (inativo)`}
                 </option>
               ))}
             </select>
@@ -192,12 +272,14 @@ export default function WorkOrderFormPage() {
             <span className="label">Complemento do local (opcional)</span>
             <input
               className="input"
-              name="locationDetail"
               autoComplete="off"
+              maxLength={120}
               placeholder="Ex.: Sala 12, 2º andar…"
               value={values.locationDetail}
               onChange={(e) => set('locationDetail', e.target.value)}
+              {...fieldProps('locationDetail')}
             />
+            {fieldError('locationDetail')}
           </label>
         </div>
         <fieldset className="segmented">

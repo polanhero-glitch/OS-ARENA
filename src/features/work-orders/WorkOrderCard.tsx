@@ -1,12 +1,10 @@
 import { Link } from 'react-router'
-import type { WorkOrder } from '../../types/domain'
 import { formatAge } from '../../lib/format'
-import { useLookup } from '../../app/use-lookup'
 import { Icon } from '../../components/Icon'
 import { PriorityLabel, StatusBadge } from '../../components/ui'
+import type { WorkOrderSummary } from './api'
 
-export function WorkOrderCard({ wo, showSector = true }: { wo: WorkOrder; showSector?: boolean }) {
-  const lookup = useLookup()
+export function WorkOrderCard({ wo, showSector = true }: { wo: WorkOrderSummary; showSector?: boolean }) {
   return (
     <li>
       <Link to={`/os/${wo.code}`} className={`wo-card wo-card--${wo.status}`}>
@@ -20,12 +18,12 @@ export function WorkOrderCard({ wo, showSector = true }: { wo: WorkOrder; showSe
           {showSector ? (
             <span>
               <Icon name="layers" size={14} />
-              {lookup.sector(wo.sectorId)}
+              {wo.sectorName}
             </span>
           ) : null}
           <span>
             <Icon name="pin" size={14} />
-            {lookup.location(wo.locationId)}
+            {wo.locationName}
           </span>
           <span>
             <Icon name="clock" size={14} />

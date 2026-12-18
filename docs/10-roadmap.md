@@ -29,7 +29,7 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Base da aprovação:** relatório do Claude Code aceito pelo usuário; commit conferido na `main`. Não equivale a auditoria independente linha a linha.
 
 ## Etapa 4 — Núcleo das OS
-**Estado:** próxima etapa; prompt preparado em `prompts/etapa-4-nucleo-os.md`. Ainda não iniciada.
+**Estado:** entregue em 18/12/2026, **aguardando revisão/aprovação do usuário**. Evidências: 132 testes pgTAP, teste de concorrência com 60 criações paralelas sem duplicidade, E2E local no navegador, typecheck/oxlint/build aprovados. Detalhes e pendências em `docs/16-estado-atual.md`.
 - Persistência real das OS: criação por gestor, código único gerado no banco, listas, detalhes, busca e filtros.
 - Setor, prioridade, categoria e local; edição administrativa e cancelamento com justificativa.
 - Catálogos simples de categorias e locais, se necessários ao formulário, com acesso administrativo.

@@ -5,7 +5,7 @@ export type Role = 'gestor' | 'funcionario'
 
 export type Status = 'aberta' | 'em_andamento' | 'pausada' | 'concluida' | 'cancelada'
 
-export type Priority = 'urgente' | 'alta' | 'media' | 'baixa'
+export type Priority = 'urgente' | 'alta' | 'normal' | 'baixa'
 
 export type SafetyAnswer = 'sim' | 'nao_se_aplica' | null
 

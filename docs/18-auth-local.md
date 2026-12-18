@@ -39,7 +39,7 @@ Remove-Item Env:SUPABASE_SECRET_KEY
 - Se o perfil falhar, a conta Auth é apagada (sem órfãos).
 - Use apenas e-mails fictícios (`@exemplo.test`). Não cole a senha em issues, commits ou prints.
 
-Demais usuários são criados pelo gestor via Edge Function `admin-users` (JWT obrigatório; a função confere no banco se o chamador é gestor ativo). A tela de gestão real chega na Etapa 4.
+Demais usuários são criados pelo gestor via Edge Function `admin-users` (JWT obrigatório; a função confere no banco se o chamador é gestor ativo). A tela de usuários do app ainda usa dados de demonstração; sua integração com a função fica para etapa a definir.
 
 ## Modelo de permissões (resumo)
 - `public.sectors` e `public.profiles` com RLS ativo; papel e setor vêm de `profiles`, nunca de `user_metadata`.

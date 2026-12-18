@@ -47,4 +47,4 @@ Siga `docs/15-economia-de-tokens.md`: sessão nova por etapa, contexto seletivo,
 9. Parar para revisão/aprovação antes de avançar.
 
 ## Estado
-Etapas 0–3 concluídas/aprovadas. Próxima: Etapa 4 — núcleo das OS. Consultar `prompts/etapa-4-nucleo-os.md`.
+Etapas 0–3 aprovadas. Etapa 4 (núcleo das OS) entregue, aguardando revisão/aprovação. Não iniciar Etapa 5 sem aprovação explícita.
