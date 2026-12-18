@@ -9,14 +9,16 @@ Pronto = fluxo funciona, dados corretos e permissões ativas, com evidência. Be
 | Banco/RLS | pgTAP via `supabase test db` (Supabase local) | políticas, triggers, RPCs, geração de código |
 | Unidade | Vitest + Testing Library | schemas zod, formatação, componentes com lógica |
 | E2E | Playwright (viewport celular e desktop) contra Supabase local + seed fictício | fluxos principais |
-| Estático | `tsc --noEmit`, ESLint | todo commit |
+| Estático | TypeScript + **oxlint** | `npm run typecheck` e `npm run lint` em todo commit |
 | PWA | Lighthouse + checklist manual | antes do piloto |
+
+Oxlint foi adotado na Etapa 2 no lugar de ESLint por ser leve e já estar configurado no projeto. Não manter ESLint como requisito paralelo sem necessidade demonstrada. Reavaliar apenas se uma regra/plugin necessário não estiver coberto.
 
 ## RLS e regras (pgTAP) — obrigatórios
 Usuários de teste: gestor A, funcionário B (setor 1), funcionário C (setor 2), funcionário D inativo.
 - B não insere OS; não altera título/setor/prioridade; não cancela; não reabre.
 - B não lê OS, fotos, materiais, participantes ou eventos do setor 2.
-- B não altera `profiles.role`, `active` nem `user_sectors`.
+- B não altera `profiles.role`, `active` nem setor.
 - D não lê nem escreve nada.
 - `anon` não lê nenhuma tabela.
 - Transições inválidas falham (ex.: aberta→concluída; pausada→concluída; ação em OS final).
