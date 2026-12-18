@@ -2,7 +2,7 @@
 
 **Atualizado:** 18/12/2026  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapa 4 entregue, aguardando revisão/aprovação do usuário (não aprovada).  
+**Etapa atual:** Etapa 4 aprovada; Etapa 5 não iniciada.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -33,8 +33,8 @@ Implementado:
 - Nomes reais de setores/categorias/locais, dados de usuários, hospedagem e SMTP continuam fora do escopo; usar dados fictícios.
 - Repositório público por decisão do usuário: nunca inserir segredos, dados reais, fotos operacionais ou senhas temporárias.
 
-## Etapa 4 — entregue, aguardando revisão
-Executada em 18/12/2026. **Não aprovada**: a aprovação cabe ao usuário. Commit: ver histórico da `main` (mensagem `feat: etapa 4 — núcleo das OS`).
+## Etapa 4 — aprovada em 18/12/2026
+Commit: [`0748293`](https://github.com/polanhero-glitch/OS-ARENA/commit/07482931a3734794635b97663933484c824639b8), confirmado na `main` (branch idêntica ao commit). A aprovação considera o relatório do Claude Code, aceito pelo usuário, e uma revisão direcionada nesta conversa da migration, RPCs, RLS e fluxos principais. Não equivale a auditoria independente linha a linha de todo o repositório.
 
 Implementado:
 - Migration `20261218125222_etapa4_work_orders_core.sql`: `categories`, `locations`, `work_orders`, `work_order_events`, contador privado `private.work_order_counters`.
