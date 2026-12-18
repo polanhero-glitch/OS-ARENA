@@ -1,50 +1,55 @@
 # 13 — Decisões e pendências
 
-## Confirmadas (usuário)
-- Nome OS ARENA; 2 gestores e 6 funcionários.
-- Somente gestores abrem e distribuem OS, por setor; funcionários do setor executam.
-- Sem validação do gestor após conclusão; sem trilha complexa.
-- Histórico geral e histórico individual.
-- Foco em OS; localização avançada no futuro.
-- Segurança operacional simples na V1.
+## Decisões confirmadas pelo usuário
+- Nome OS ARENA; equipe inicial com 2 gestores e 6 funcionários.
+- Somente gestores abrem e distribuem OS por setor.
+- Funcionários executam OS do próprio setor.
+- Cada funcionário pertence a **um único setor**.
+- Funcionário consulta OS do próprio setor, inclusive concluídas/canceladas; histórico individual completo é próprio. Gestores consultam todos. Funcionários veem apenas nomes básicos de colegas para identificar participantes.
+- Gestores também podem executar OS de qualquer setor quando participarem.
+- Participantes: ator das ações operacionais entra automaticamente; gestor ou participante pode adicionar colega ativo do setor da OS.
+- Descrição do serviço executado é obrigatória para concluir (mínimo 10 caracteres).
+- OS concluída pode ser reaberta somente por gestor, com justificativa.
+- Cadastro por senha temporária gerada pelo gestor/servidor; troca obrigatória no primeiro acesso. Sem depender de SMTP para o cadastro inicial.
+- Sem validação do gestor após conclusão e sem trilha complexa de cada alteração.
+- Histórico geral e individual por funcionário.
+- Foco da V1 exclusivamente em OS; módulos maiores ficam para futuro/outros apps.
+- Segurança operacional simples na V1, ativada por OS quando necessária.
 - PWA instalável; economia de tokens; sessão nova por etapa.
+- Repositório GitHub permanece **público por decisão do usuário**, por enquanto.
 
-## Decisões técnicas da Etapa 1 (aguardando aprovação)
+## Decisões técnicas da Etapa 1 (especificadas; aprovadas em princípio, sujeitas à revisão)
 | # | Decisão | Doc |
 |---|---|---|
-| T-01 | Stack validada: React 19.3 + TS + Vite 8 + vite-plugin-pwa 2 + React Router + TanStack Query + react-hook-form/zod + Supabase | 07 |
-| T-02 | Chave publicável no frontend; chave secreta só em Edge Function; nada de `anon`/`service_role` legadas | 07 |
-| T-03 | Papel/setor/ativo lidos do banco por funções em schema `private`; sem Custom Access Token Hook | 07 |
-| T-04 | Vínculo usuário–setor N:N (suporta 1 ou vários) | 06 |
-| T-05 | Código `OS-AAAA-NNNN` por contador anual com upsert transacional + UNIQUE | 06 |
-| T-06 | Transições por RPCs `SECURITY INVOKER` + trigger guarda + `version` (concorrência) | 06 |
-| T-07 | Eventos mínimos gravados por trigger; sem auditoria de campos | 06 |
-| T-08 | Participantes automáticos por ação; histórico individual derivado deles | 06 |
-| T-09 | Bucket privado, 5 MB, jpeg/png/webp, 10 fotos/OS, URL assinada 1 h, compressão no cliente | 07 |
-| T-10 | PWA online-first: precache do shell, API em NetworkOnly, `registerType: 'prompt'` | 07 |
-| T-11 | Gestão de usuários por Edge Function `admin-users`; desativação = `active=false` + ban + sign-out | 07 |
+| T-01 | React + TS + Vite + PWA; Supabase | 07 |
+| T-02 | Chave publicável no frontend; secreta só no servidor | 07 |
+| T-03 | Papel/ativo/setor lidos do banco; sem autorização por user_metadata | 07 |
+| T-04 | Um único setor por funcionário via profiles.sector_id; gestor pode ficar sem setor | 06 |
+| T-05 | Código OS-AAAA-NNNN com contador anual transacional + UNIQUE | 06 |
+| T-06 | RPCs de transição com concorrência por version; trigger é o único incremento da versão | 06 |
+| T-07 | Eventos mínimos por trigger, sem auditoria de campos | 06 |
+| T-08 | Participantes automáticos por ação e inclusão manual por gestor/participante | 06 |
+| T-09 | Bucket privado; reserva pending antes do upload; limite robusto 5 MB e 10 fotos por OS | 06/07 |
+| T-10 | PWA online-first; cache apenas app shell, API NetworkOnly | 07 |
+| T-11 | Gestão de usuários via Edge Function; senha temporária e troca no primeiro acesso | 07 |
 | T-12 | Sem DELETE de OS, eventos e participantes | 06 |
-| T-13 | Testes: pgTAP (RLS), Vitest, Playwright, Supabase local | 11 |
-| T-14 | Realtime, push e offline fora da V1; refetch em foco/60 s | 07 |
+| T-13 | pgTAP, Vitest, Playwright e Supabase local | 11 |
+| T-14 | Realtime, push e offline completo fora da V1 | 07 |
 
-## Perguntas ao usuário (proposta entre parênteses)
-| # | Pergunta | Bloqueia |
+## Pendências restantes
+| # | Pergunta/definição | Bloqueia |
 |---|---|---|
-| P-01 | Nomes reais dos setores? | Seed (Etapa 2 pode usar fictícios) |
-| P-02 | Funcionário em vários setores? (sim, modelo já suporta) | Não |
-| P-03 | Funcionário vê OS concluídas de todo o setor e perfis dos colegas? (sim às OS; perfil de colega só nome) | RLS |
-| P-04 | Gestor pode executar (iniciar/concluir)? (sim) | RLS |
-| P-05 | Quem adiciona participantes? (qualquer participante da OS e gestor) | RLS |
-| P-06 | Lista inicial de categorias? (ex.: Elétrica, Hidráulica, Civil, Climatização, Limpeza, Outros) | Seed |
-| P-07 | Prioridades baixa/normal/alta/urgente? (sim) | Enum |
-| P-08 | Local: lista + complemento livre? (sim) e lista inicial | Seed |
-| P-09 | Itens do checklist de segurança e quem ativa (gestor por OS)? | Conteúdo |
-| P-10 | Descrição do serviço obrigatória para concluir? (sim, ≥10 caracteres) | Regra |
-| P-11 | Reabrir OS concluída? (sim, só gestor, com motivo) | Regra |
-| P-12 | Ocorrência sem OS | Fora da V1 |
-| P-13 | Modelos de celular/sistemas dos 8 usuários | Testes de piloto |
-| P-14 | Hospedagem, domínio e SMTP para e-mails | Piloto |
-| P-15 | Repositório: hoje está **público** no GitHub. Tornar privado? (recomendado) | Não, mas urgente |
-| P-16 | Criar conta por convite por e-mail ou por senha temporária definida pelo gestor? (senha temporária com troca no 1º acesso, evita SMTP no início) | Edge Function |
+| P-01 | Nomes reais dos setores | Seed; pode usar dados fictícios no início |
+| P-06 | Categorias iniciais (proposta: Elétrica, Hidráulica, Civil, Climatização, Limpeza, Outros) | Seed; pode iniciar com fictícias |
+| P-07 | Confirmar prioridades baixa/normal/alta/urgente | Enum; recomendação técnica é manter as quatro |
+| P-08 | Lista inicial de locais físicos | Seed; pode usar valores fictícios |
+| P-09 | Aprovar checklist de segurança (EPI, área isolada/sinalizada, energia bloqueada/sinalizada) | Conteúdo final da tela |
+| P-13 | Modelos de celular e sistema operacional dos oito usuários | Testes de piloto |
+| P-14 | Hospedagem, domínio e SMTP para recuperação por e-mail (não necessário para senha temporária inicial) | Piloto |
+| P-12 | Ocorrência sem OS | Fora da V1; não bloqueia |
 
-Não adivinhar respostas; propostas só valem após aprovação.
+## Observações
+- Repositório público é uma decisão deliberada temporária. Nunca commitar segredos, dados ou fotos reais.
+- Node: documentação do Vite 8 requer Node 20.19+ ou 22.12+; escolher versão LTS compatível na configuração do projeto.
+- Não transformar propostas de categorias/prioridades/locais em decisões do usuário sem confirmação.
+- Nenhuma pendência acima impede fechar arquitetura documental e iniciar a fundação com dados fictícios, desde que checklist de segurança não seja ativado até definição final.
