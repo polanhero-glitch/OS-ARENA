@@ -4,8 +4,9 @@
 **Branch:** `main`  
 **Autorização:** decisão expressa do usuário em 18/12/2026: “não precisa desse checklist”.  
 **Decisão registrada:** D-017 em `docs/14-registro-de-decisoes.md`; P-09 resolvida como não aplicável em `docs/13-decisoes-e-pendencias.md`.  
-**Estado:** ajuste técnico autorizado; Etapa 5 continua aguardando revisão até esta correção ser implementada e testada.  
-**Limites:** somente este ajuste de encerramento da Etapa 5; sem push, deploy, produção, piloto ou Etapa 6.
+**Estado:** tarefa final e única de implementação da Etapa 5; decisão D-017 autorizada pelo usuário. Etapa 5 aguarda somente esta correção técnica e a revisão final.  
+**Uso:** este arquivo é a especificação completa para uma única sessão nova do Claude Code. Não será necessário enviar outro prompt para continuar ou completar esta tarefa.  
+**Limites:** somente este ajuste de encerramento da Etapa 5; commit local na `main`; sem push, deploy, produção, piloto ou Etapa 6.
 
 ## 1. Decisão de produto — não reinterpretar
 
@@ -79,6 +80,8 @@ A documentação já registra D-017:
 Confira e corrija qualquer menção residual contraditória. Atualize `docs/16-estado-atual.md` com a migration corretiva, novos testes e qualquer limitação remanescente. P-09 deve aparecer como resolvida/não aplicável, não como bloqueio aberto.
 
 ## 5. Parada e entrega
+
+Esta é a última tarefa de implementação da Etapa 5. Execute tudo o que estiver listado neste documento na mesma sessão, sem interromper para pedir outro prompt, sem dividir em uma nova etapa e sem solicitar que o usuário repita a autorização. Só pare antes de concluir se encontrar uma divergência real que torne a correção insegura ou destrutiva; nesse caso, preserve o trabalho e explique exatamente o bloqueio.
 
 - Faça commit local na `main`, sem push.
 - Não faça deploy nem use projeto remoto/produção.
