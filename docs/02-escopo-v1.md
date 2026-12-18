@@ -12,7 +12,7 @@
 ### Ordens de serviço
 - Somente gestores criam, editam dados administrativos, mudam setor e cancelam.
 - Código `OS-AAAA-NNNN` gerado no banco, único e seguro sob concorrência; reinicia a cada ano no fuso `America/Sao_Paulo`.
-- Campos: título, descrição, categoria, setor, local, prioridade e indicação de exigência de segurança operacional.
+- Campos: título, descrição, categoria, setor, local e prioridade.
 - Data/hora e gestor de abertura preenchidos pelo servidor.
 - Até 10 fotos por OS; o limite deve ser garantido também no fluxo de reserva/Storage, não apenas na interface.
 
@@ -33,8 +33,8 @@
 - Eventos mínimos por OS (criada, iniciada, pausada, retomada, concluída, cancelada, reaberta, setor alterado); sem auditoria detalhada de campos.
 - Nenhuma OS é apagada; concluídas/canceladas permanecem consultáveis por gestores e pelo setor conforme as permissões.
 
-### Segurança operacional
-Bloco simples na OS, ativado pelo gestor quando a atividade exigir: riscos identificados, precauções adotadas e checklist curto (EPI adequado; área sinalizada/isolada; energia bloqueada e sinalizada — LOTO — respostas “sim” ou “não se aplica”). Quando ativado, é obrigatório para concluir. O app não substitui procedimentos, treinamentos, permissões de trabalho ou normas internas.
+### Segurança do trabalho
+O OS ARENA V1 não implementa checklist, formulário ou registro de segurança operacional. Avaliação de riscos, uso de EPI, sinalização/isolamento de área, bloqueio e etiquetagem de energia (LOTO), permissões de trabalho e demais procedimentos continuam sendo conduzidos pelos processos oficiais da empresa, fora do aplicativo. O app não substitui procedimentos, treinamentos, permissões de trabalho ou normas internas.
 
 ## Status e transições
 
