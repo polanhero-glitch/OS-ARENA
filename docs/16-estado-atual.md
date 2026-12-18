@@ -2,7 +2,7 @@
 
 **Atualizado:** 18/12/2026  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapas 0–5 aprovadas; Etapa 6 é a próxima, ainda não autorizada para implementação.  
+**Etapa atual:** Etapas 0–5 aprovadas; Etapa 6 autorizada para preparação técnica local/pré-piloto em 18/12/2026. Piloto, projeto remoto, hospedagem, domínio, SMTP, produção e deploy continuam sem autorização.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -102,7 +102,7 @@ Implementado:
 - `npm audit`: 4 alertas moderados (minimatch via workbox-build), sem correção aplicada.
 - CORS precisa ser revalidado quando houver ambiente hospedado.
 
-**Próxima etapa:** Etapa 6 — PWA, qualidade e piloto. **Não iniciada e sem autorização de implementação.** Piloto, projeto remoto, hospedagem, SMTP, produção e deploy continuam dependentes de autorização explícita.
+**Etapa 6 — PWA, qualidade e preparação para piloto:** autorização concedida em 18/12/2026 apenas para trabalho técnico local/pré-piloto, conforme [`prompts/etapa-6-pwa-qualidade-piloto.md`](../prompts/etapa-6-pwa-qualidade-piloto.md). Implementação ainda não iniciada. P-13 (modelos dos aparelhos) e P-14 (infraestrutura) seguem pendentes. Piloto com usuários reais, projeto Supabase remoto, hospedagem, domínio, SMTP, produção e deploy exigem autorização específica.
 
 **Fora da Etapa 5:** notificações, Realtime, offline/sincronização e estoque permanecem fora do escopo V1. Checklist/registro de segurança foi explicitamente excluído da V1.
 
