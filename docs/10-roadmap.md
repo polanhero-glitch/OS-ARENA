@@ -38,7 +38,7 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Limite:** não implementar execução (iniciar/pausar/retomar/concluir), fotos, materiais, participantes ou Storage — pertencem à Etapa 5.
 
 ## Etapa 5 — Execução e históricos
-**Estado:** **implementada em 18/12/2026; ajuste final D-017 aplicado; aguardando revisão**. Em 18/12/2026 o usuário decidiu excluir checklist/formulário/registro de segurança da V1 (P-09 resolvida como não aplicável; D-017); `requires_safety`, `safety_checklist_pending` e `safety_requirement_locked` foram removidos por migration nova. Evidências após o ajuste: 240 testes pgTAP, teste HTTP de Storage 31/31, testes de concorrência, `db lint`, E2E local, typecheck/oxlint/build aprovados. Detalhes em `docs/16-estado-atual.md`.
+**Estado:** **aprovada em 18/12/2026**, commit `c86405b6b85274d4e00fd69408fb4ce1bf074dcd` confirmado e sincronizado na `main`. Aprovação baseada no relatório e testes apresentados, sem auditoria independente linha a linha de todo o repositório. Em 18/12/2026 o usuário decidiu excluir checklist/formulário/registro de segurança da V1 (P-09 resolvida como não aplicável; D-017); `requires_safety`, `safety_checklist_pending` e `safety_requirement_locked` foram removidos por migration nova. Evidências após o ajuste: 240 testes pgTAP, teste HTTP de Storage 31/31, testes de concorrência, `db lint`, E2E local, typecheck/oxlint/build aprovados. Detalhes em `docs/16-estado-atual.md`.
 - Iniciar/pausar/retomar/concluir; cancelamento permanece exclusivo do gestor; reabrir concluída somente gestor com justificativa.
 - Diagnóstico, observações, resumo obrigatório do serviço executado e preservação de cada ciclo de conclusão.
 - Participantes automáticos por ação e inclusão manual por gestor/participante; histórico individual por participação.
@@ -47,6 +47,7 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Aceite:** transições e autorização no banco; conclusão direta; reabertura preservando ciclos; participantes/históricos sem vazamento; materiais/fotos com limites e permissões testados; E2E e build aprovados.
 
 ## Etapa 6 — PWA, qualidade e piloto
+**Estado:** próxima etapa; **não autorizada/iniciada**. Exige planejamento e aprovação explícita antes da implementação.
 - Manifest, ícones e service worker; testes Android/iOS reais.
 - Testes unitários e E2E, revisão de segurança/RLS/Storage.
 - Piloto com os oito usuários e correções.
