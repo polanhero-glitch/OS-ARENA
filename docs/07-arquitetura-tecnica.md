@@ -1,62 +1,59 @@
 # 07 — Arquitetura técnica
 
-## Stack validada (docs oficiais, 17/12/2026)
+## Stack validada
 | Camada | Escolha | Observação |
 |---|---|---|
-| UI | React 19.3 + TypeScript (strict) | SPA, sem SSR/Next.js |
-| Build | Vite 8 | conferir requisito de Node LTS ao criar o projeto |
-| PWA | vite-plugin-pwa 2 (Workbox) | `registerType: 'prompt'` (não recarregar no meio de um formulário) |
-| Rotas | React Router (modo biblioteca) | lazy por rota |
-| Dados do servidor | TanStack Query + supabase-js | cache, deduplicação, refetch ao focar |
-| Formulários | react-hook-form + zod | mesmos limites do banco |
-| Backend | Supabase: Auth, Postgres, Storage, 1 Edge Function | Realtime fora da V1 |
+| UI | React 19.3 + TypeScript strict | SPA, sem SSR/Next.js |
+| Build | Vite 8 | Node.js 20.19+ ou 22.12+; escolher versão LTS compatível e fixar |
+| PWA | vite-plugin-pwa 2 (Workbox) | `registerType: 'prompt'` |
+| Rotas | React Router | lazy por rota |
+| Dados | TanStack Query + supabase-js | cache, deduplicação e refetch ao focar |
+| Formulários | react-hook-form + zod | limites alinhados ao banco |
+| Backend | Supabase Auth, Postgres, Storage e Edge Function | Realtime fora da V1 |
 
-Versões exatas fixadas (lockfile) na Etapa 2. Nenhuma dependência instalada nesta etapa.
+Versões exatas serão fixadas no lockfile da Etapa 2. Nenhuma dependência foi instalada na Etapa 1.
 
 ## Visão lógica
-PWA (React/Vite, hospedagem estática HTTPS) → supabase-js com **chave publicável** `sb_publishable_…` → Data API (PostgREST) com RLS · RPCs de transição · Storage (bucket privado) · Edge Function `admin-users` (usa chave secreta `sb_secret_…`, nunca no frontend).
+PWA → supabase-js com chave publicável `sb_publishable_…` → Data API/PostgREST com RLS, RPCs e Storage privado. Edge Function `admin-users` usa chave secreta somente no servidor.
 
-Pontos validados:
-- As chaves legadas `anon`/`service_role` serão descontinuadas no início de 2027: usar somente publicável/secreta.
-- Tabelas novas **não são expostas automaticamente** na Data API (regra de 2026): cada tabela/RPC precisa de `GRANT` explícito a `authenticated` + RLS. `anon` não recebe nenhum grant.
-- URLs assinadas do Storage exigem expiração (dez/2026); usar `createSignedUrl` com 1 h.
+- Chave pública pode estar no frontend; não é segredo, e o acesso é limitado por grants/RLS.
+- Chave secreta nunca vai ao frontend, Git ou logs.
+- Tabelas/RPCs precisam de GRANT explícito a `authenticated` e RLS apropriada; `anon` sem acesso.
+- Não usar `user_metadata` para autorização.
+- Funções `SECURITY DEFINER` restritas e justificadas, com schema `private`, `search_path=''`, verificação do ator e EXECUTE revogado de PUBLIC/anon.
 
 ## Autorização
-- Papel/setor/ativo lidos de `profiles`/`user_sectors` por funções auxiliares no schema `private` (não exposto): `private.is_active()`, `private.is_manager()`, `private.can_access_wo(wo_id)`, `private.in_sector(sector_id)`. São `SECURITY DEFINER`, `stable`, `search_path=''`, usam `(select auth.uid())`, `EXECUTE` revogado de `PUBLIC`/`anon` e concedido só a `authenticated`.
-- **Não** usar Custom Access Token Hook na V1: claims no JWT ficam desatualizadas até o refresh, e desativação/mudança de setor precisa valer na hora. Com 8 usuários, a consulta por política é barata (índices nas PKs).
+- Perfil confiável em `profiles`; setor em `profiles.sector_id` (um único setor por funcionário).
+- `private.is_active()`, `private.is_manager()`, `private.can_access_wo(wo_id)` e `private.in_sector(sector_id)`.
+- Gestor ativo pode consultar e executar OS de qualquer setor.
+- Funcionário ativo acessa OS apenas quando `work_orders.sector_id = profiles.sector_id`.
+- Funcionário consulta apenas o próprio perfil/histórico. Para seleção de participantes, disponibilizar RPC/projeção mínima que retorne somente ID e nome de colegas ativos elegíveis; não liberar SELECT geral de profiles.
+- Sem Custom Access Token Hook: mudanças de setor/atividade devem valer imediatamente.
 
 ## Gestão de usuários
-Edge Function `admin-users` (Deno): valida JWT, confirma que o chamador é gestor ativo, e executa `create`, `update` (nome, papel, setores), `deactivate` (profile `active=false` + ban no Auth + sign-out global), `reactivate`. Criação: convite por e-mail ou senha temporária **[P-16]**. Envio de e-mail em produção exige SMTP próprio (o SMTP padrão do Supabase é limitado e só para testes) — decidir junto com hospedagem **[P-14]**.
+Edge Function `admin-users` (Deno) valida JWT e confirma gestor ativo; operações create/update/deactivate/reactivate. Criação inicial usa senha temporária gerada no servidor e exige troca no primeiro login (`must_change_password=true`). Gestor pode emitir nova senha temporária em caso de perda; não depender de SMTP na V1. Edge Function nunca retorna nem registra segredo permanente. Usuário não acessa rotas do app até trocar a senha.
+
+### Bootstrap inicial
+Antes de existir gestor, executar procedimento único pelo responsável do projeto em ambiente confiável (Dashboard/CLI/script local protegido com segredo carregado por variável de ambiente). Criar primeira conta Auth e seu profile com papel gestor. Depois, o primeiro gestor cria o segundo gestor pela Edge Function. Sem endpoint público de bootstrap e sem segredo em arquivos versionados. O procedimento exato será documentado na etapa de configuração Supabase.
 
 ## Storage
-Bucket privado `os-fotos`, `file_size_limit` 5 MB, `allowed_mime_types` jpeg/png/webp. Caminho `{work_order_id}/{attachment_id}.{ext}`. Políticas em `storage.objects` usam `private.can_access_wo(((storage.foldername(name))[1])::uuid)` para select/insert e autoria/gestor para delete; sem update (sem upsert). Ordem: upload → insert em `work_order_attachments`; se o insert falhar, o cliente remove o arquivo.
+Bucket privado `os-fotos`, máximo 5 MB, JPEG/PNG/WebP. Reserva de metadado `pending` antes do upload; trigger serializa a contagem (máximo 10 por OS) bloqueando a OS pai; Storage INSERT só aceita caminho com reserva correspondente; após sucesso status vira `ready`; leitura somente ready. Falhas limpam reserva/objeto de forma consistente. URLs assinadas com expiração de 1 h. Não permitir upsert.
 
 ## PWA (online-first)
-- Manifest: name "OS ARENA", short_name, `display: standalone`, `start_url: /`, ícones 192/512 + maskable, `theme_color`; meta tags Apple para iOS.
-- Service Worker: precache só do app shell; requisições ao Supabase em **NetworkOnly** (dados sensíveis e sempre atuais; nada de cache de API ou fotos); fallback de navegação para `index.html`.
-- Aviso "nova versão" com botão Atualizar; detecção `online/offline`.
-- Atualização de dados: refetch ao focar janela e a cada 60 s nas listas ativas.
+Manifest próprio, `display: standalone`, ícones 192/512 + maskable e metatags Apple. Service Worker precacheia apenas app shell; chamadas Supabase em NetworkOnly (nada de cache de dados ou fotos). Atualização com aviso/botão; detecção offline. Dados dependem de internet.
 
 ## Estrutura do futuro projeto
 ```
 src/
-  app/            # roteador, providers, layout, guarda de rota
-  features/
-    auth/  work-orders/  users/  sectors/  catalog/  profile/
-  components/     # UI genérica
-  lib/            # supabase client, query client, datas, erros
-  types/database.ts  # gerado por `supabase gen types`
+  app/
+  features/ auth/ work-orders/ users/ sectors/ catalog/ profile/
+  components/
+  lib/
+  types/database.ts
 supabase/
-  migrations/  tests/ (pgTAP)  functions/admin-users/  seed.sql (dados fictícios)
-e2e/              # Playwright
+  migrations/ tests/ functions/admin-users/ seed.sql
+e2e/
 ```
-Imports diretos (sem barrel files); código pesado (compressão de imagem) carregado sob demanda — regras do React Best Practices compatíveis com Vite.
 
-## Ambientes
-Desenvolvimento com Supabase local (CLI/Docker); projeto remoto de piloto somente com autorização. `.env.local` com URL e chave publicável, fora do Git; `.env.example` sem valores.
-
-## Hospedagem
-Qualquer hospedagem estática com HTTPS (Vercel, Netlify, Cloudflare Pages) atende. Decisão e conta **[P-14]**. Risco: projetos Supabase gratuitos podem ser pausados por inatividade — verificar plano antes do piloto.
-
-## Não fazer
-Sem produção, serviços pagos, domínio ou deploy sem autorização. Sem microserviços, Realtime, push ou offline na V1.
+## Ambiente e hospedagem
+Desenvolvimento com Supabase local/CLI/Docker. Projeto remoto de piloto somente com autorização. `.env.local` fora do Git; `.env.example` sem valores. Hospedagem estática HTTPS a escolher depois; Vercel, Netlify e Cloudflare Pages são candidatas. Sem produção, serviços pagos, domínio ou deploy sem autorização.
