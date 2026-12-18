@@ -56,7 +56,7 @@ O lint oficial é **oxlint**. Não usar o protótipo como sistema operacional re
 
 ## Próximo passo
 
-Etapa 4 — núcleo administrativo das OS: aprovada. A Etapa 5 (execução e históricos) ainda não foi iniciada e exige autorização explícita. Não configurar produção nem publicar o app sem autorização explícita.
+Etapa 4 — núcleo administrativo das OS: aprovada. Etapa 5 — execução e históricos: especificada em `prompts/etapa-5-execucao-historicos.md`, mas ainda não iniciada; exige autorização explícita. A pendência P-09 do checklist de segurança permanece aberta. Não configurar produção nem publicar o app sem autorização explícita.
 
 ## Privacidade
 
