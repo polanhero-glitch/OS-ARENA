@@ -81,7 +81,7 @@ Audite o comportamento real do build e do navegador. Preserve a política online
 - Revisar RLS/GRANTs, Auth, Edge Function `admin-users`, Storage privado, URLs assinadas, logs e build frontend.
 - Confirmar que nenhuma chave secreta/service_role, dados reais, nomes/e-mails reais, senhas temporárias ou fotos operacionais estão no repositório ou nos artefatos públicos.
 - Não alterar políticas de negócio aprovadas sem justificar e testar.
-- O repositório é público por decisão atual do usuário; antes do piloto deve haver uma decisão explícita de manter público ou torná-lo privado. Não altere sua visibilidade nesta etapa.
+- O repositório é público por decisão atual do usuário; antes do piloto deve haver uma decisão explícita de manter público ou torná-lo privado. Não altere sua visibilidade nesta etapa. **Atualização (18/12/2026):** decisão tomada — repositório permanece público por decisão do proprietário; continua proibido versionar segredos, credenciais, dados reais ou senhas temporárias.
 - Rever CORS em código/configuração e deixar a validação no host real como pendência até existir ambiente hospedado.
 
 ## 5. Gates que NÃO estão autorizados nesta tarefa
@@ -93,7 +93,7 @@ Preparar matriz e instruções, mas não afirmar aprovação em Android/iOS fís
 Hospedagem, domínio, SMTP e eventual projeto Supabase remoto continuam sem decisão. Não criar contas, projetos, bancos remotos, buckets, domínios, DNS, SMTP, secrets nem serviços pagos. Preparar comparação de opções e custos apenas quando solicitado/necessário, sem contratar ou configurar.
 
 ### Piloto com os oito usuários
-Não criar contas reais nem convidar funcionários. Não importar dados reais, não enviar fotos operacionais e não colocar o sistema em uso. Um piloto requer autorização específica, definição de ambiente hospedado, decisão sobre privacidade do repositório, dispositivos, responsáveis, suporte, backup/restore e plano de reversão.
+Não criar contas reais nem convidar funcionários. Não importar dados reais, não enviar fotos operacionais e não colocar o sistema em uso. Um piloto requer autorização específica, definição de ambiente hospedado, dispositivos, responsáveis, suporte, backup/restore e plano de reversão.
 
 ### Produção e deploy
 Expressamente fora da autorização atual. Não publicar preview, hosting, domínio ou deploy automático. Nenhuma credencial remota.

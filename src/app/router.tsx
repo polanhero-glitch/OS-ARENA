@@ -1,22 +1,46 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react'
 import { createBrowserRouter, Link, Outlet } from 'react-router'
 import { AppLayout } from './AppLayout'
 import { AuthGate } from './AuthGate'
 import { useProfile } from './auth'
 import { EmptyState, Skeleton } from '../components/ui'
 
-const LoginPage = lazy(() => import('../features/auth/LoginPage'))
-const ChangePasswordPage = lazy(() => import('../features/auth/ChangePasswordPage'))
-const ForgotPasswordPage = lazy(() => import('../features/auth/ForgotPasswordPage'))
-const HomePage = lazy(() => import('../features/work-orders/HomePage'))
-const WorkOrdersListPage = lazy(() => import('../features/work-orders/WorkOrdersListPage'))
-const WorkOrderDetailPage = lazy(() => import('../features/work-orders/WorkOrderDetailPage'))
-const WorkOrderFormPage = lazy(() => import('../features/work-orders/WorkOrderFormPage'))
-const ProfilePage = lazy(() => import('../features/profile/ProfilePage'))
-const UsersPage = lazy(() => import('../features/users/UsersPage'))
-const UserDetailPage = lazy(() => import('../features/users/UserDetailPage'))
-const CatalogPage = lazy(() => import('../features/catalog/CatalogPage'))
-const MorePage = lazy(() => import('../features/catalog/MorePage'))
+const RELOAD_KEY = 'os-arena:chunk-reload'
+
+/**
+ * Carrega uma tela sob demanda. Se o arquivo da tela não vier (versão nova publicada, SW atualizado
+ * em outra aba ou rede instável), recarrega a página uma vez para buscar o build atual; se falhar de
+ * novo, o erro segue para o errorElement da rota.
+ */
+function lazyPage<P extends object>(load: () => Promise<{ default: ComponentType<P> }>) {
+  return lazy(async () => {
+    try {
+      const mod = await load()
+      sessionStorage.removeItem(RELOAD_KEY)
+      return mod
+    } catch (error) {
+      if (!sessionStorage.getItem(RELOAD_KEY)) {
+        sessionStorage.setItem(RELOAD_KEY, '1')
+        window.location.reload()
+        return new Promise<never>(() => {})
+      }
+      throw error
+    }
+  })
+}
+
+const LoginPage = lazyPage(() => import('../features/auth/LoginPage'))
+const ChangePasswordPage = lazyPage(() => import('../features/auth/ChangePasswordPage'))
+const ForgotPasswordPage = lazyPage(() => import('../features/auth/ForgotPasswordPage'))
+const HomePage = lazyPage(() => import('../features/work-orders/HomePage'))
+const WorkOrdersListPage = lazyPage(() => import('../features/work-orders/WorkOrdersListPage'))
+const WorkOrderDetailPage = lazyPage(() => import('../features/work-orders/WorkOrderDetailPage'))
+const WorkOrderFormPage = lazyPage(() => import('../features/work-orders/WorkOrderFormPage'))
+const ProfilePage = lazyPage(() => import('../features/profile/ProfilePage'))
+const UsersPage = lazyPage(() => import('../features/users/UsersPage'))
+const UserDetailPage = lazyPage(() => import('../features/users/UserDetailPage'))
+const CatalogPage = lazyPage(() => import('../features/catalog/CatalogPage'))
+const MorePage = lazyPage(() => import('../features/catalog/MorePage'))
 
 function PageFallback() {
   return (
@@ -53,12 +77,39 @@ function NotFound() {
   )
 }
 
+/** Falha ao abrir uma tela (arquivo da versão antiga ou sem rede): mensagem clara e recarregar. */
+function RouteError() {
+  return (
+    <div className="page" role="alert">
+      <EmptyState
+        icon="alert"
+        title="Não foi possível abrir esta tela"
+        action={
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => {
+              sessionStorage.removeItem(RELOAD_KEY)
+              window.location.reload()
+            }}
+          >
+            Recarregar
+          </button>
+        }
+      >
+        Pode haver uma versão nova do app ou falha de conexão. Recarregue para continuar.
+      </EmptyState>
+    </div>
+  )
+}
+
 export const router = createBrowserRouter([
-  { path: '/login', element: <Lazy><LoginPage /></Lazy> },
-  { path: '/trocar-senha', element: <AuthGate allowPasswordChange><Lazy><ChangePasswordPage /></Lazy></AuthGate> },
-  { path: '/esqueci-senha', element: <Lazy><ForgotPasswordPage /></Lazy> },
+  { path: '/login', element: <Lazy><LoginPage /></Lazy>, errorElement: <RouteError /> },
+  { path: '/trocar-senha', element: <AuthGate allowPasswordChange><Lazy><ChangePasswordPage /></Lazy></AuthGate>, errorElement: <RouteError /> },
+  { path: '/esqueci-senha', element: <Lazy><ForgotPasswordPage /></Lazy>, errorElement: <RouteError /> },
   {
     element: <AppLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <Lazy><HomePage /></Lazy> },
       { path: 'os', element: <Lazy><WorkOrdersListPage /></Lazy> },

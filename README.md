@@ -61,4 +61,4 @@ Etapas 0–5: aprovadas. A Etapa 5 foi publicada na `main` pelo commit `c86405b6
 
 ## Privacidade
 
-O repositório permanece público por decisão do usuário. Não incluir nomes reais de funcionários, credenciais, senhas temporárias, dados operacionais reais, fotos internas, segredos ou arquivos `.env`. Reavaliar a visibilidade antes do piloto.
+O repositório permanece público por decisão do proprietário (decisão tomada; não é pendência). Essa decisão não autoriza publicar dados sensíveis: nunca incluir nomes reais de funcionários, credenciais, chaves, tokens, senhas temporárias, dados operacionais reais, fotos internas, segredos ou arquivos `.env`. Usar somente dados fictícios.
