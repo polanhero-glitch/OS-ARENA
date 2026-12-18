@@ -2,8 +2,8 @@
 
 **Repositório:** \`polanhero-glitch/OS-ARENA\`  
 **Branch:** \`main\`  
-**Estado:** especificação preparada; autorização explícita concedida pelo usuário em **18/12/2026**; implementação ainda não iniciada.  
-**Pré-condição:** iniciar após confirmar e sincronizar `origin/main`, ler as instruções obrigatórias e respeitar o gate específico da pendência P-09.  
+**Estado:** implementação realizada e publicada; decisões posteriores de 18/12/2026 excluíram o checklist/registro de segurança da V1. Consulte `prompts/ajuste-final-etapa-5-sem-checklist-seguranca.md` para a correção final autorizada.  
+**Pré-condição:** qualquer ajuste deve iniciar após confirmar e sincronizar `origin/main`, ler as instruções obrigatórias e seguir a decisão D-017, que substitui o escopo de segurança original.  
 **Parada obrigatória:** concluir apenas esta etapa, atualizar documentação, fazer commit na \`main\` e parar. Não iniciar Etapa 6, piloto ou deploy.
 
 ## 1. Preparação e fonte da verdade
@@ -96,15 +96,11 @@ A interface deve continuar coerente com o sistema visual aprovado da Etapa 2/4, 
 - Tratar falhas parciais: não mostrar sucesso falso, remover objeto/reserva órfã quando possível e documentar rotina segura de limpeza de reservas antigas. Limites devem ser garantidos no Storage e banco, não só no componente.
 - No celular, permitir câmera/galeria por input de arquivo compatível; não implementar upload offline. Fotos não entram no cache do Service Worker.
 
-### 3.7 Segurança operacional — decisão pendente P-09
+### 3.7 Segurança operacional — decisão D-017 (substitui o texto original)
 
-O campo \`requires_safety\` já existe, mas a pendência P-09 em \`docs/13-decisoes-e-pendencias.md\` ainda exige aprovação do usuário sobre o checklist final. A proposta documental é: riscos identificados, precauções adotadas e respostas para EPI adequado, área sinalizada/isolada e energia bloqueada/sinalizada (LOTO), com resposta \`sim\` ou \`nao_se_aplica\`.
+Em 18/12/2026, o usuário decidiu explicitamente que checklist, formulário e registro de segurança operacional **não fazem parte da V1**. Portanto, o aplicativo não deve coletar respostas de EPI/LOTO/isolamento, não deve exibir campo `requires_safety` e não deve bloquear a conclusão por esse motivo. Procedimentos oficiais de segurança do trabalho continuam fora do aplicativo; o app não os substitui.
 
-- **Não trate essa proposta como aprovada e não escolha silenciosamente rótulos, perguntas ou regras.**
-- Antes de implementar a interface e a validação de segurança, apresente ao usuário a proposta exata e peça aprovação explícita.
-- Se ainda não houver aprovação, não invente um checklist alternativo nem permita concluir uma OS com \`requires_safety = true\` sem registro. Isole este item como bloqueio de aceite; as demais funcionalidades podem avançar sem declarar a Etapa 5 concluída.
-- O registro aprovado deve ser validado no banco na mesma RPC de conclusão. Respostas \`nao_se_aplica\` devem ser explícitas, não equivaler a campo esquecido.
-- O app é registro auxiliar e não substitui procedimentos, treinamentos, permissões de trabalho, bloqueio físico ou normas internas.
+A implementação anterior criou bloqueios provisórios (`safety_checklist_pending` e `safety_requirement_locked`). Eles devem ser removidos por migration nova, sem editar migrations antigas. Consulte `prompts/ajuste-final-etapa-5-sem-checklist-seguranca.md` para a migração e a limpeza integral do legado.
 
 ## 4. Histórico e consultas
 
@@ -147,7 +143,7 @@ O campo \`requires_safety\` já existe, mas a pendência P-09 em \`docs/13-decis
 - Matriz gestor, funcionário do setor, funcionário de outro setor, usuário inativo, usuário com troca de senha pendente e \`anon\`.
 - Transições válidas e inválidas; cancelar não reabre; somente gestor reabre concluída com motivo; funcionário não reabre.
 - Concluir sem resumo (menos de 10 caracteres) falha; concluir aberta/pausada falha.
-- Segurança obrigatória não pode ser ignorada quando P-09 estiver aprovado; enquanto pendente, não simular aprovação.
+- A V1 não tem checklist ou registro de segurança (D-017); teste que a conclusão não é bloqueada por lógica legada de P-09 e que o campo correspondente não pode ser enviado/exposto pelo frontend.
 - Concorrência com duas transições usando a mesma versão: apenas uma vence; outra recebe conflito; versão incrementa uma vez.
 - Atores operacionais tornam-se participantes atomicamente; duplicidade é impossível; usuário inativo/outro setor não pode ser adicionado.
 - Permissões para adicionar participantes (gestor ou participante); nomes básicos apenas; sem vazamento de perfis.
@@ -195,7 +191,7 @@ A Etapa 5 só poderá ser declarada concluída quando:
 2. diagnóstico, observações, conclusão direta e reabertura preservarem todos os ciclos;
 3. participantes automáticos/manuais e histórico individual funcionarem sem vazamento;
 4. materiais e fotos estiverem persistidos e protegidos por RLS/Storage, respeitando os limites;
-5. a decisão P-09 estiver aprovada e aplicada corretamente, ou a etapa for explicitamente registrada como parcialmente bloqueada;
+5. o escopo de checklist/registro de segurança estiver removido conforme D-017, sem bloqueios residuais no banco, API, frontend ou demonstração;
 6. E2E, TypeScript, oxlint, build e testes locais limpos passarem;
 7. documentação, modelo de dados, roadmap e estado atual refletirem o que foi realmente implementado.
 
