@@ -47,4 +47,4 @@ Siga `docs/15-economia-de-tokens.md`: sessão nova por etapa, contexto seletivo,
 9. Parar para revisão/aprovação antes de avançar.
 
 ## Estado
-Etapas 0–3 aprovadas. Etapa 4 (núcleo das OS) entregue, aguardando revisão/aprovação. Não iniciar Etapa 5 sem aprovação explícita.
+Etapas 0–4 aprovadas. Etapa 5 (execução e históricos) ainda não iniciada. Não iniciar implementação da Etapa 5 sem autorização explícita.
