@@ -47,7 +47,7 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Aceite:** transições e autorização no banco; conclusão direta; reabertura preservando ciclos; participantes/históricos sem vazamento; materiais/fotos com limites e permissões testados; E2E e build aprovados.
 
 ## Etapa 6 — PWA, qualidade e piloto
-**Estado:** próxima etapa; **não autorizada/iniciada**. Exige planejamento e aprovação explícita antes da implementação.
+**Estado:** preparação técnica local/pré-piloto **autorizada em 18/12/2026; implementação ainda não iniciada**. Especificação: `prompts/etapa-6-pwa-qualidade-piloto.md`. Piloto, projeto remoto, hospedagem, domínio, SMTP, produção e deploy exigem autorização específica.
 - Manifest, ícones e service worker; testes Android/iOS reais.
 - Testes unitários e E2E, revisão de segurança/RLS/Storage.
 - Piloto com os oito usuários e correções.
