@@ -25,11 +25,11 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 - Edge Function `admin-users` e bootstrap local do primeiro gestor.
 - Evidências relatadas: 68 testes pgTAP, 21 testes da Edge Function, 32 verificações E2E locais; typecheck, oxlint e build aprovados.
 - Sem projeto remoto, deploy, Storage ou implementação de OS.
-- Pendências mantidas: quatro alertas moderados `npm audit`; revalidar CORS em ambiente hospedado; avaliar tipos gerados na Etapa 4.
+- Pendências mantidas: quatro alertas moderados `npm audit`; revalidar CORS em ambiente hospedado. Tipos gerados foram adotados na Etapa 4.
 **Base da aprovação:** relatório do Claude Code aceito pelo usuário; commit conferido na `main`. Não equivale a auditoria independente linha a linha.
 
 ## Etapa 4 — Núcleo das OS
-**Estado:** entregue em 18/12/2026, **aguardando revisão/aprovação do usuário**. Evidências: 132 testes pgTAP, teste de concorrência com 60 criações paralelas sem duplicidade, E2E local no navegador, typecheck/oxlint/build aprovados. Detalhes e pendências em `docs/16-estado-atual.md`.
+**Estado:** **aprovada em 18/12/2026**, commit `07482931a3734794635b97663933484c824639b8` confirmado na `main`. Evidências relatadas: 132 testes pgTAP, 60 criações paralelas sem duplicidade, E2E local no navegador, typecheck/oxlint/build aprovados. Revisão direcionada do SQL/RPC/RLS e fluxos principais realizada; não equivale a auditoria independente linha a linha. Detalhes e pendências em `docs/16-estado-atual.md`.
 - Persistência real das OS: criação por gestor, código único gerado no banco, listas, detalhes, busca e filtros.
 - Setor, prioridade, categoria e local; edição administrativa e cancelamento com justificativa.
 - Catálogos simples de categorias e locais, se necessários ao formulário, com acesso administrativo.
