@@ -3,7 +3,7 @@
 **Aplicativo de Ordens de Serviço da equipe de manutenção.**  
 **Versão do plano:** 2.0  
 **Última atualização:** 18/12/2026  
-**Estado:** Etapas 0–4 aprovadas; Etapa 5 não iniciada.
+**Estado:** Etapas 0–4 aprovadas; Etapa 5 autorizada em 18/12/2026, implementação ainda não iniciada.
 
 > Este repositório é a fonte de verdade do projeto. Leia primeiro `CLAUDE.md` e `docs/16-estado-atual.md`. Não dependa do histórico do chat para reconstruir decisões.
 
@@ -56,7 +56,7 @@ O lint oficial é **oxlint**. Não usar o protótipo como sistema operacional re
 
 ## Próximo passo
 
-Etapa 4 — núcleo administrativo das OS: aprovada. Etapa 5 — execução e históricos: especificada em `prompts/etapa-5-execucao-historicos.md`, mas ainda não iniciada; exige autorização explícita. A pendência P-09 do checklist de segurança permanece aberta. Não configurar produção nem publicar o app sem autorização explícita.
+Etapa 4 — núcleo administrativo das OS: aprovada. Etapa 5 — execução e históricos: especificada e autorizada em 18/12/2026; implementação ainda não iniciada. A pendência P-09 do checklist de segurança permanece aberta e exige aprovação específica. Etapa 6, piloto, produção e deploy não estão autorizados.
 
 ## Privacidade
 
