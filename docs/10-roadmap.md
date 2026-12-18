@@ -7,82 +7,56 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 
 ## Etapa 1 — Especificação técnica e arquitetura
 **Estado:** concluída (documental, 17/12/2026).
-- Validar React + TypeScript + Vite + PWA + Supabase.
-- Definir telas, navegação, campos e regras de status.
-- Fechar modelo relacional, constraints, geração de código de OS e RLS.
-- Definir gestão de contas, setores, localização, categorias, prioridade e participantes.
-- Especificar segurança operacional leve por OS.
-- Definir testes, pastas e dependências.
-**Aceite:** documentação coerente e implementável; nenhuma tela/funcionalidade construída.
+- Arquitetura React + TypeScript + Vite + PWA + Supabase.
+- Telas, navegação, modelo relacional, código de OS, RLS, usuários, setores, categorias, locais e segurança operacional especificados.
+**Aceite:** documentação coerente e implementável.
 
 ## Etapa 2 — Fundação e sistema visual
 **Estado:** **aprovada** em 17/12/2026.
-- Criado projeto Vite/React/TS, estrutura e padrões.
-- Definida identidade visual, tokens e componentes.
-- Construído protótipo navegável com dados fictícios para gestor e funcionário.
-- Ajustes responsivos e auditoria de interface relatados; sem teste em aparelho físico.
-- Typecheck, oxlint e build relatados como aprovados.
-**Limites:** sem backend, autenticação real, banco, dados persistentes no servidor ou deploy.
-**Observação:** quatro alertas moderados de auditoria de dependências foram reportados em `workbox-build/minimatch`; devem ser reavaliados com saída completa do `npm audit` e correção segura antes do piloto. Não fazer downgrade de dependências sem análise.
+- Projeto Vite/React/TS, estrutura, identidade visual e protótipo navegável de gestor e funcionário.
+- Dados fictícios em sessionStorage; sem backend na ocasião.
+- Typecheck, oxlint, build e auditoria de interface relatados como aprovados; sem teste em aparelho físico.
+- Quatro alertas moderados de dependências transitivas `minimatch/glob` via `workbox-build` permanecem para reavaliação; não fazer downgrade automático.
 
 ## Etapa 3 — Banco, autenticação e permissões
-**Estado:** executada localmente em 18/12/2026; aguardando revisão. Aprovação ainda não concedida.
-- Prompt: [`prompts/etapa-3-banco-auth-permissoes.md`](../prompts/etapa-3-banco-auth-permissoes.md).
-- Preparar Supabase local/CLI/Docker; não criar projeto remoto nem fazer deploy.
-- Versionar migrations para setores e perfis.
-- Implementar Auth mínimo, sessão real e troca obrigatória de senha.
-- Implementar RLS/GRANTs e testes pgTAP por papel/setor.
-- Documentar bootstrap seguro do primeiro gestor; nenhuma rota pública de bootstrap.
-- Reavaliar `npm audit` sem downgrade automático.
-- Não implementar OS, Storage ou funcionalidades da Etapa 4.
-**Aceite:** ambiente local reproduzível; funcionário não cria perfil privilegiado nem eleva permissões; usuário inativo perde acesso; testes RLS comprovam isolamento; nenhuma chave privilegiada no frontend/Git.
-**Parada:** ao concluir, atualizar estado e parar para revisão/aprovação explícita do usuário.
+**Estado:** **aprovada em 18/12/2026**, com base no relatório de execução do Claude Code e no commit publicado `8b75446bfb7d9d855d0c0fb15cefee85ef72e405`.
+- Supabase local, migrations de setores/perfis, RLS/GRANTs e helpers privados.
+- Auth real no frontend: login, sessão, logout e troca obrigatória de senha.
+- Edge Function `admin-users` e bootstrap local do primeiro gestor.
+- Evidências relatadas: 68 testes pgTAP, 21 testes da Edge Function, 32 verificações E2E locais; typecheck, oxlint e build aprovados.
+- Sem projeto remoto, deploy, Storage ou implementação de OS.
+- Pendências mantidas: quatro alertas moderados `npm audit`; revalidar CORS em ambiente hospedado; avaliar tipos gerados na Etapa 4.
+**Base da aprovação:** relatório do Claude Code aceito pelo usuário; commit conferido na `main`. Não equivale a auditoria independente linha a linha.
 
 ## Etapa 4 — Núcleo das OS
-- Criar OS por gestor e código único gerado no banco.
-- Listas, detalhes, busca/filtros.
-- Atribuir setor, prioridade e localização.
-- Editar/cancelar conforme regras.
-**Aceite:** criação concorrente sem código duplicado; regras de acesso comprovadas; histórico geral básico.
+**Estado:** próxima etapa; prompt preparado em `prompts/etapa-4-nucleo-os.md`. Ainda não iniciada.
+- Persistência real das OS: criação por gestor, código único gerado no banco, listas, detalhes, busca e filtros.
+- Setor, prioridade, categoria e local; edição administrativa e cancelamento com justificativa.
+- Catálogos simples de categorias e locais, se necessários ao formulário, com acesso administrativo.
+- RLS, RPCs, constraints, eventos mínimos e testes de isolamento.
+**Aceite:** criação concorrente sem código duplicado; regras de acesso comprovadas no banco; lista/detalhe refletem dados reais; histórico básico de eventos.
+**Limite:** não implementar execução (iniciar/pausar/retomar/concluir), fotos, materiais, participantes ou Storage — pertencem à Etapa 5.
 
 ## Etapa 5 — Execução e históricos
 - Iniciar/pausar/retomar/concluir.
-- Diagnóstico e descrição da execução.
-- Upload de fotos.
-- Materiais usados por OS.
-- Participantes e histórico individual.
-- Segurança operacional simples aprovada.
-**Aceite:** registros vinculados corretamente; conclusão direta; upload e permissões testados.
+- Diagnóstico e descrição do serviço executado.
+- Upload de fotos, materiais, participantes e histórico individual.
+- Segurança operacional simples quando aprovada.
+**Aceite:** transições e registros consistentes; conclusão direta; upload e permissões testados.
 
 ## Etapa 6 — PWA, qualidade e piloto
-- Manifest, ícones e service worker.
-- Testes em Android/iOS reais.
-- Testes unitários e E2E pertinentes.
-- Revisão de segurança, RLS e Storage.
+- Manifest, ícones e service worker; testes Android/iOS reais.
+- Testes unitários e E2E, revisão de segurança/RLS/Storage.
 - Piloto com os oito usuários e correções.
 - Definir hospedagem e publicar somente com autorização.
-**Aceite:** instalação comprovada, fluxos críticos aprovados, conectividade tratada, segurança revisada e equipe usando sem suporte constante.
+**Aceite:** instalação comprovada, fluxos críticos aprovados, conectividade tratada e segurança revisada.
 
 ## Backlog futuro — não incluído na V1
 
 ### Possível V2
-- Funcionários comunicam ocorrência ao gestor sem criar OS.
-- Notificações push.
-- Offline parcial/completo, fila e resolução de conflitos.
-- Cadastro de equipamentos e histórico por equipamento.
-- QR Codes.
-- Planos de manutenção preventiva.
-- Controle de estoque independente.
-- Relatórios e indicadores.
-- Localização hierárquica/mapa.
-- Manuais e documentos técnicos.
+Ocorrências sem OS, notificações push, offline e sincronização, equipamentos, QR Codes, preventiva, estoque independente, relatórios, mapa/localização hierárquica e manuais.
 
 ### Possível V3
-- Fornecedores/terceirizados.
-- Calendário e programação avançada.
-- Aprovações especiais, somente se operação exigir.
-- Integrações corporativas.
-- Indicadores de falhas recorrentes/preditivos.
-- IA quando houver caso de uso real.
+Fornecedores, calendário avançado, aprovações especiais, integrações, indicadores preditivos e IA quando houver caso de uso real.
 
-Algumas funções podem virar outros aplicativos; não presumir que tudo deve entrar no OS ARENA. Backlog não equivale a aprovação.
+Backlog não equivale a aprovação. Não presumir que todos os módulos devem entrar no OS ARENA.
