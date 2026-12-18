@@ -1,0 +1,3 @@
+# Prompt reutilizável — nova sessão do OS ARENA
+
+Leia `CLAUDE.md`, `docs/16-estado-atual.md` e somente os documentos necessários para a etapa que eu indicar. Siga `docs/15-economia-de-tokens.md`. Execute exclusivamente a etapa solicitada, sem avançar para a seguinte. Consulte apenas as Agent Skills pertinentes e seus `SKILL.md` reais. Preserve as decisões confirmadas. Ao terminar, atualize o estado resumido e informe, de forma objetiva, os arquivos alterados, testes/evidências, pendências e próximo passo. Pare para aprovação.
