@@ -2,7 +2,7 @@
 
 **Atualizado:** 18/12/2026  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapa 4 aprovada; Etapa 5 não iniciada.  
+**Etapa atual:** Etapas 0–4 aprovadas; Etapa 5 autorizada em 18/12/2026, implementação ainda não iniciada.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
