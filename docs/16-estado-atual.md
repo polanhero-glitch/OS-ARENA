@@ -66,8 +66,8 @@ Implementado:
 
 **Fora da Etapa 4 (não iniciado):** iniciar/pausar/retomar/concluir, diagnóstico, fotos/Storage, materiais, participantes, histórico individual, notificações, Realtime e offline — Etapa 5+.
 
-## Próxima etapa — Etapa 5 preparada, não iniciada
-Prompt: [`prompts/etapa-5-execucao-historicos.md`](../prompts/etapa-5-execucao-historicos.md). Escopo: transições operacionais, relatórios de execução, participantes, materiais, fotos privadas e históricos. **Não executar sem autorização explícita.** A pendência P-09 (aprovação do checklist de segurança) permanece aberta e é um gate de aceite; a proposta não pode ser tratada como decisão aprovada.
+## Etapa 5 — autorizada, ainda não iniciada
+Prompt: [`prompts/etapa-5-execucao-historicos.md`](../prompts/etapa-5-execucao-historicos.md). Escopo: transições operacionais, relatórios de execução, participantes, materiais, fotos privadas e históricos. **Autorização explícita concedida pelo usuário em 18/12/2026.** A implementação pode começar após sincronização da `main`, respeitando o gate P-09. A pendência P-09 (aprovação do checklist de segurança) permanece aberta e é um gate de aceite; a proposta não pode ser tratada como decisão aprovada.
 
 ## Regras permanentes
 - Confirmar e sincronizar o repositório antes de trabalhar.
