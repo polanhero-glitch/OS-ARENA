@@ -1,70 +1,61 @@
 # 06 — Modelo de dados
 
-Especificação para as migrations da Etapa 2 (Supabase Postgres). Convenções: identificadores minúsculos `snake_case`; PK `uuid default gen_random_uuid()`; `created_at/updated_at timestamptz default now()`; textos com `check (char_length(...))`; FKs `on delete restrict` (nada histórico é apagado) e todas indexadas.
+Especificação para migrations da V1. Convenções: identificadores `snake_case`; PK `uuid default gen_random_uuid()`; timestamps `timestamptz default now()`; FKs com `on delete restrict` para preservar histórico.
 
 ## Tipos
 - `app_role`: `gestor`, `funcionario`
 - `wo_status`: `aberta`, `em_andamento`, `pausada`, `concluida`, `cancelada`
-- `wo_priority`: `baixa`, `normal`, `alta`, `urgente` **[P-07]**
+- `wo_priority`: `baixa`, `normal`, `alta`, `urgente`
 - `wo_event_type`: `criada`, `iniciada`, `pausada`, `retomada`, `concluida`, `cancelada`, `reaberta`, `setor_alterado`
 - `safety_answer`: `sim`, `nao_se_aplica`
 
-## Tabelas (schema `public`)
+## Tabelas principais
 
-**profiles** — 1:1 com `auth.users`
-`id uuid PK → auth.users(id)`, `full_name text not null (2–80)`, `role app_role not null default 'funcionario'`, `active bool not null default true`, timestamps. E-mail fica em `auth.users` (exposto ao gestor pela Edge Function).
+**profiles** — 1:1 com `auth.users`:
+`id uuid PK → auth.users(id)`, `full_name text not null (2–80)`, `role app_role not null`, `sector_id uuid null → sectors(id)`, `active bool not null default true`, `must_change_password bool not null default true`, timestamps.
+Regra: funcionário precisa ter exatamente um `sector_id`; gestor pode ter setor nulo. Uma coluna FK impede múltiplos setores por funcionário. O backend valida que o setor do funcionário está ativo.
 
-**sectors** — `id`, `name text unique not null (2–60)`, `active bool default true`, timestamps. **[P-01]** nomes reais.
+**sectors** — `id`, `name text unique not null (2–60)`, `active bool default true`, timestamps.
 
-**user_sectors** — `user_id → profiles`, `sector_id → sectors`, PK (`user_id`,`sector_id`); índice em `sector_id`.
+**categories** — `id`, `name text unique not null`, `active bool`.
 
-**categories** — `id`, `name text unique not null`, `active bool`. **[P-06]**
+**locations** — `id`, `name text unique not null`, `active bool`.
 
-**locations** — `id`, `name text unique not null`, `active bool`. **[P-08]**
+**work_order_counters** — `year int PK`, `last_value int not null`; sem acesso do cliente.
 
-**work_order_counters** — `year int PK`, `last_value int not null`. Sem acesso do cliente.
+**work_orders** — `id uuid PK` (UUID fornecido no envio para idempotência); `code text unique not null` (gerado no banco); título/descrição; categoria/setor/local; prioridade; status; indicador e campos de segurança; diagnóstico/observações/resumo da execução; autor/data de abertura; início, conclusão, cancelamento e justificativa; `version int not null default 1`.
+Checks de estado exigem completed_by/completed_at/execution_summary quando concluída e cancel_reason/canceled_by/canceled_at quando cancelada. Índices para setor/status, status/prioridade/data e FKs.
 
-**work_orders**
-| Coluna | Regra |
-|---|---|
-| `id uuid PK` | aceita UUID enviado pelo cliente (idempotência) |
-| `code text unique not null` | gerado por trigger, formato `OS-AAAA-NNNN` |
-| `title`, `description` | 3–120; ≤4000 |
-| `category_id`, `sector_id`, `location_id` | FKs; location opcional |
-| `location_detail text` | ≤200 |
-| `priority wo_priority not null default 'normal'` | |
-| `status wo_status not null default 'aberta'` | só muda por RPC |
-| `safety_required bool default false` | |
-| `safety_risks`, `safety_precautions text` | ≤1000 |
-| `safety_ppe`, `safety_area_isolated`, `safety_energy_locked safety_answer` | nulos até responder |
-| `diagnosis`, `observations`, `execution_summary text` | ≤4000 |
-| `opened_by → profiles`, `opened_at` | servidor |
-| `started_at`, `completed_by`, `completed_at`, `canceled_by`, `canceled_at`, `cancel_reason` | servidor |
-| `version int not null default 1` | incrementado a cada update (concorrência) |
+**work_order_participants** — `work_order_id`, `user_id`, PK composta; origem `acao|manual`, quem adicionou e data. Índice por usuário/data para histórico individual.
 
-Checks: `status='concluida'` ⇒ `completed_at`/`completed_by`/`execution_summary` não nulos; `status='cancelada'` ⇒ `canceled_*` e `cancel_reason` não nulos.
-Índices: `(sector_id, status)`, `(status, priority, opened_at desc)`, `opened_at desc`, FKs; `pg_trgm` em `title` só se a busca ficar lenta (não na V1).
+**work_order_events** — ID identity, OS, tipo, ator, nota curta, data. Inserção automática por trigger; sem update/delete.
 
-**work_order_participants** — `work_order_id`, `user_id`, PK composta; `source text check in ('acao','manual')`, `added_by → profiles`, `added_at`. Índice `(user_id, added_at desc)` para o histórico individual.
+**work_order_materials** — OS, descrição, unidade, quantidade positiva, autor e timestamps. Não existe saldo de estoque.
 
-**work_order_events** — `id bigint identity PK`, `work_order_id`, `type wo_event_type`, `actor_id → profiles`, `note text ≤300`, `created_at`. Índice `(work_order_id, created_at)`. Somente inserção por trigger; sem update/delete.
+**work_order_attachments** — OS, caminho único, MIME permitido, tamanho, legenda, autor, data e estado `pending|ready`. Máximo 5 MB por arquivo e 10 por OS.
 
-**work_order_materials** — `id`, `work_order_id`, `description (1–120)`, `unit text check in (...)`, `quantity numeric(12,3) check > 0`, `created_by`, timestamps.
+## Código OS
+Trigger `BEFORE INSERT` gera `OS-AAAA-NNNN` no fuso `America/Sao_Paulo` usando contador anual em tabela restrita, upsert transacional e UNIQUE. Linha do contador serializa inserções concorrentes. Cliente nunca envia o código. Acima de 9999, número expande sem truncar.
 
-**work_order_attachments** — `id`, `work_order_id`, `storage_path text unique` (`{work_order_id}/{id}.{ext}`), `mime_type check in ('image/jpeg','image/png','image/webp')`, `size_bytes int check ≤ 5242880`, `caption ≤140`, `created_by`, `created_at`. Trigger limita 10 por OS.
+## Transições e concorrência
+RPCs `wo_start`, `wo_pause`, `wo_resume`, `wo_complete`, `wo_cancel`, `wo_reopen`, com ID e versão esperada. Cada RPC faz UPDATE condicionado a `id`, `version` e status de origem, mas **não incrementa `version` diretamente**. Um único trigger BEFORE UPDATE define `NEW.version = OLD.version + 1`, exatamente uma vez por update. Se nenhuma linha for atualizada, retornar conflito ou falta de permissão. O trigger também valida transição, ator, colunas permitidas e pré-requisitos; não duplicar incremento.
 
-## Geração do código
-Trigger `BEFORE INSERT` em `work_orders` (função em schema `private`):
-1. `y := extract(year from now() at time zone 'America/Sao_Paulo')`.
-2. `insert into work_order_counters(year,last_value) values (y,1) on conflict (year) do update set last_value = work_order_counters.last_value + 1 returning last_value` — a linha do ano fica bloqueada até o commit, serializando inserções concorrentes; rollback devolve o número (sem lacunas).
-3. `code := 'OS-' || y || '-' || lpad(n::text, 4, '0')` (acima de 9999 cresce para 5 dígitos).
-Garantia final: `UNIQUE(code)`. O cliente nunca envia `code`.
+Gestores ativos podem agir em qualquer setor; funcionários ativos somente no próprio setor. Reabrir é exclusivo de gestor e exige motivo. Cada ação operacional registra o participante e evento na mesma transação.
 
-## Transições (RPCs)
-Funções `public.wo_start`, `wo_pause(note)`, `wo_resume`, `wo_complete`, `wo_cancel(reason)`, `wo_reopen(reason)`, todas `(p_id uuid, p_version int)`, `SECURITY INVOKER`, `set search_path = ''`. Cada uma:
-- `update work_orders set status=…, version=version+1 … where id=p_id and version=p_version and status in (origens válidas)` — RLS decide se o usuário pode; 0 linhas ⇒ erro `conflito_ou_sem_permissao`.
-- registra participante (`source='acao'`) quando aplicável.
-Trigger `BEFORE UPDATE` (guarda): valida transição, papel e pré-requisitos de conclusão; impede funcionário de alterar colunas administrativas; preenche `*_at`/`*_by` com `now()`/`auth.uid()`; incrementa `version` em qualquer update. Trigger `AFTER UPDATE/INSERT` (`SECURITY DEFINER`, schema `private`) grava `work_order_events`.
+## Participantes
+Atores de ações operacionais são adicionados automaticamente. Gestor ou participante registrado pode adicionar funcionário ativo do setor da OS. Histórico individual deriva desta tabela.
+
+## Fotos — limite robusto de 10 por OS
+Não confiar apenas em contador no frontend ou trigger executado depois do upload. Fluxo:
+1. Criar reserva/metadado `pending` na tabela `work_order_attachments`.
+2. Trigger BEFORE INSERT bloqueia a linha pai de `work_orders` (`FOR UPDATE`) e conta reservas + anexos ativos, serializando reservas concorrentes; rejeita a 11ª.
+3. Storage INSERT policy exige uma reserva `pending` cujo caminho corresponda exatamente ao objeto e cuja OS seja acessível ao usuário.
+4. Após upload confirmado, atualizar a reserva para `ready`; somente `ready` pode ser lido.
+5. Em falha, remover a reserva pendente e qualquer objeto parcial. Prever limpeza de reservas órfãs.
+6. Não permitir upsert/substituição de caminho. Remoção deve limpar objeto e metadado de forma consistente.
+
+## Bootstrap do primeiro gestor
+O sistema não pode depender de um gestor pré-existente para criar o primeiro gestor. Definir um procedimento único de bootstrap, executado pelo responsável do projeto em ambiente confiável (Dashboard/CLI/script local protegido), usando segredo apenas fora do frontend e fora do Git. Criar primeira conta Auth + profile gestor; depois o primeiro gestor pode criar a segunda conta pela Edge Function. Não criar endpoint público de bootstrap nem deixar segredo em seed/repositório.
 
 ## Retenção
-Sem DELETE em `work_orders`, `events`, `participants` (nenhuma política). Desativar usuário preserva tudo. Storage sem rotina de limpeza na V1.
+Sem DELETE em OS, eventos e participantes. Desativar usuário preserva registros históricos.
