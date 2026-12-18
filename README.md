@@ -3,7 +3,7 @@
 **Aplicativo de Ordens de Serviço da equipe de manutenção.**  
 **Versão do plano:** 2.0  
 **Última atualização:** 18/12/2026  
-**Estado:** Etapas 0–5 aprovadas; Etapa 6 ainda não iniciada nem autorizada.
+**Estado:** Etapas 0–5 aprovadas; preparação técnica local/pré-piloto da Etapa 6 autorizada em 18/12/2026; implementação ainda não iniciada.
 
 > Este repositório é a fonte de verdade do projeto. Leia primeiro `CLAUDE.md` e `docs/16-estado-atual.md`. Não dependa do histórico do chat para reconstruir decisões.
 
@@ -56,7 +56,7 @@ O lint oficial é **oxlint**. Não usar o protótipo como sistema operacional re
 
 ## Próximo passo
 
-Etapas 0–5: aprovadas. A Etapa 5 foi publicada na `main` pelo commit `c86405b6b85274d4e00fd69408fb4ce1bf074dcd`. Por decisão D-017, checklist/formulário/registro de segurança não fazem parte da V1 e P-09 foi resolvida como não aplicável. Próximo passo: planejar a Etapa 6, ainda sem autorização para implementação, piloto, produção ou deploy.
+Etapas 0–5: aprovadas. A Etapa 5 foi publicada na `main` pelo commit `c86405b6b85274d4e00fd69408fb4ce1bf074dcd`. Por decisão D-017, checklist/formulário/registro de segurança não fazem parte da V1 e P-09 foi resolvida como não aplicável. Próximo passo: executar a preparação técnica local da Etapa 6 conforme `prompts/etapa-6-pwa-qualidade-piloto.md`. Piloto, produção e deploy continuam sem autorização.
 
 ## Privacidade
 
