@@ -1,85 +1,96 @@
-import { Link, Navigate, useNavigate } from 'react-router'
-import { useDemo } from '../../app/demo-store'
-import { useLookup } from '../../app/use-lookup'
-import { Avatar } from '../../components/ui'
+import { useState, type FormEvent } from 'react'
+import { Link, Navigate } from 'react-router'
+import { useAuth } from '../../app/auth'
+import { SubmitButton } from '../../components/ui'
+import { AuthScreen } from './AuthScreen'
 
 export default function LoginPage() {
-  const { state, currentUser, actions } = useDemo()
-  const lookup = useLookup()
-  const navigate = useNavigate()
+  const { state, signIn } = useAuth()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  if (currentUser) return <Navigate to="/" replace />
+  // Com sessão ativa, o AuthGate decide entre área interna, troca de senha ou bloqueio.
+  if (state.status !== 'signed_out' && state.status !== 'unconfigured') return <Navigate to="/" replace />
 
-  const enter = (id: string) => {
-    actions.login(id)
-    navigate('/', { replace: true })
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!email.trim() || !password) {
+      setError('Informe e-mail e senha.')
+      return
+    }
+    setBusy(true)
+    setError(null)
+    const message = await signIn(email, password)
+    setBusy(false)
+    if (message) setError(message)
   }
-  const managers = state.users.filter((u) => u.role === 'gestor' && u.active)
-  const staff = state.users.filter((u) => u.role === 'funcionario' && u.active)
 
   return (
-    <main className="login">
-      <div className="login__card">
-        <div className="brand">
-          <img src="/favicon.svg" alt="" width={48} height={48} />
-          <div>
-            <h1 className="brand__name">OS ARENA</h1>
-            <p className="brand__tag">Ordens de serviço da manutenção</p>
-          </div>
-        </div>
-
-        <p className="banner banner--warn">
-          Protótipo de demonstração. Não há login real: escolha um perfil fictício para navegar.
+    <AuthScreen>
+      {state.status === 'unconfigured' ? <SetupNotice /> : null}
+      {state.status === 'signed_out' && state.notice ? (
+        <p className="banner banner--warn" role="status">
+          {state.notice}
         </p>
-
-        <form className="form" onSubmit={(event) => event.preventDefault()} aria-describedby="login-off">
-          <div className="field">
-            <label className="label" htmlFor="email">
-              E-mail
-            </label>
-            <input id="email" className="input" type="email" autoComplete="off" spellCheck={false} disabled placeholder="seu.nome@empresa…" />
-          </div>
-          <div className="field">
-            <label className="label" htmlFor="senha">
-              Senha
-            </label>
-            <input id="senha" className="input" type="password" autoComplete="off" disabled />
-          </div>
-          <p id="login-off" className="hint">
-            O login com e-mail e senha chega na Etapa 3. <Link to="/esqueci-senha">Esqueci minha senha</Link>
+      ) : null}
+      <form className="form" onSubmit={submit} noValidate>
+        <div className="field">
+          <label className="label" htmlFor="email">
+            E-mail
+          </label>
+          <input
+            id="email"
+            className="input"
+            type="email"
+            autoComplete="username"
+            spellCheck={false}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={state.status === 'unconfigured'}
+          />
+        </div>
+        <div className="field">
+          <label className="label" htmlFor="senha">
+            Senha
+          </label>
+          <input
+            id="senha"
+            className="input"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={state.status === 'unconfigured'}
+          />
+        </div>
+        {error ? (
+          <p className="form-error" role="alert">
+            {error}
           </p>
-        </form>
+        ) : null}
+        <SubmitButton busy={busy} busyLabel="Entrando…" disabled={state.status === 'unconfigured'}>
+          Entrar
+        </SubmitButton>
+        <p className="hint">
+          <Link to="/esqueci-senha">Esqueci minha senha</Link>
+        </p>
+      </form>
+    </AuthScreen>
+  )
+}
 
-        <section className="demo-users" aria-labelledby="g-title">
-          <h2 id="g-title" className="divider-label">
-            Entrar como gestor
-          </h2>
-          {managers.map((u) => (
-            <button key={u.id} type="button" className="demo-user" onClick={() => enter(u.id)}>
-              <Avatar name={u.name} />
-              <span>
-                <strong>{u.name}</strong>
-                <small>Abre e distribui OS</small>
-              </span>
-            </button>
-          ))}
-        </section>
-
-        <section className="demo-users" aria-labelledby="f-title">
-          <h2 id="f-title" className="divider-label">
-            Entrar como funcionário
-          </h2>
-          {staff.map((u) => (
-            <button key={u.id} type="button" className="demo-user" onClick={() => enter(u.id)}>
-              <Avatar name={u.name} />
-              <span>
-                <strong>{u.name}</strong>
-                <small>Setor {lookup.sector(u.sectorId)}</small>
-              </span>
-            </button>
-          ))}
-        </section>
-      </div>
-    </main>
+/** Orientação de desenvolvimento quando as variáveis do Supabase local não existem. */
+function SetupNotice() {
+  return (
+    <div className="banner banner--warn" role="status" style={{ display: 'block' }}>
+      <p>Supabase não configurado neste ambiente.</p>
+      <p style={{ fontWeight: 400, marginTop: 6 }}>
+        Copie <code>.env.example</code> para <code>.env.local</code>, preencha <code>VITE_SUPABASE_URL</code> e{' '}
+        <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> com a saída de <code>npx supabase status</code> e reinicie o
+        servidor. Veja <code>docs/18-auth-local.md</code>.
+      </p>
+    </div>
   )
 }

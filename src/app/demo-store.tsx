@@ -1,12 +1,13 @@
-// Estado do protótipo: dados fictícios em memória, salvos só na aba (sessionStorage).
+// Dados fictícios de OS e cadastros, em memória e salvos só na aba (sessionStorage).
 // Simula latência e falha de "servidor" para exibir estados de carregamento e erro.
-// Nada aqui é segurança: na Etapa 3 as regras irão para o banco (RLS/RPC).
+// A identidade NÃO vem daqui: o usuário atual é o perfil autenticado (Supabase Auth + RLS),
+// recebido por prop. OS e cadastros reais chegam na Etapa 4; nada aqui é segurança.
 import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { CatalogItem, Material, Priority, Role, Safety, User, WoEvent, WorkOrder } from '../types/domain'
 import * as seed from '../lib/mock-data'
 import { MIN_SUMMARY, NEXT_STATUS, canRun, type WoAction } from '../lib/permissions'
 
-const STORAGE_KEY = 'os-arena-demo:v1'
+const STORAGE_KEY = 'os-arena-demo:v2'
 const LATENCY_MS = 550
 export const MAX_PHOTOS = 10
 
@@ -18,7 +19,6 @@ interface DemoState {
   categories: CatalogItem[]
   locations: CatalogItem[]
   workOrders: WorkOrder[]
-  currentUserId: string | null
   seq: number
   simulateFailure: boolean
 }
@@ -48,7 +48,6 @@ function initialState(): DemoState {
     categories: seed.categories,
     locations: seed.locations,
     workOrders,
-    currentUserId: null,
     seq: workOrders.length,
     simulateFailure: false,
   }
@@ -70,22 +69,35 @@ const now = () => new Date().toISOString()
 
 export class DemoError extends Error {}
 
-function useDemoState() {
-  const [state, setState] = useState<DemoState>(loadState)
-  const stateRef = useRef(state)
+function useDemoState(authUser: User, authSectorName: string | null) {
+  const [stored, setState] = useState<DemoState>(loadState)
+  const stateRef = useRef(stored)
+  const userRef = useRef(authUser)
+  useEffect(() => {
+    userRef.current = authUser
+  }, [authUser])
 
   useEffect(() => {
-    stateRef.current = state
+    stateRef.current = stored
     // Fotos usam URLs temporárias do navegador e não sobrevivem a um recarregamento.
-    const persisted = { ...state, workOrders: state.workOrders.map((wo) => ({ ...wo, photos: [] })) }
+    const persisted = { ...stored, workOrders: stored.workOrders.map((wo) => ({ ...wo, photos: [] })) }
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(persisted))
     } catch {
       // armazenamento cheio ou bloqueado: o protótipo segue só em memória
     }
-  }, [state])
+  }, [stored])
 
-  const currentUser = state.users.find((u) => u.id === state.currentUserId) ?? null
+  // O usuário autenticado entra nas listas só para exibir nomes (histórico, participantes).
+  const currentUser = authUser
+  const state: DemoState = {
+    ...stored,
+    users: stored.users.some((u) => u.id === authUser.id) ? stored.users : [...stored.users, authUser],
+    sectors:
+      authUser.sectorId && !stored.sectors.some((sec) => sec.id === authUser.sectorId)
+        ? [...stored.sectors, { id: authUser.sectorId, name: authSectorName ?? '—', active: true }]
+        : stored.sectors,
+  }
 
   /** Aplica uma alteração depois da latência simulada; falha se "Simular falha" estiver ligado. */
   const commit = useCallback(async <T,>(mutate: (s: DemoState) => { next: DemoState; result: T }): Promise<T> => {
@@ -98,11 +110,7 @@ function useDemoState() {
     return result
   }, [])
 
-  const actorId = () => {
-    const id = stateRef.current.currentUserId
-    if (!id) throw new DemoError('Sessão de demonstração encerrada.')
-    return id
-  }
+  const actorId = () => userRef.current.id
 
   const updateWo = (s: DemoState, id: string, fn: (wo: WorkOrder) => WorkOrder): DemoState => ({
     ...s,
@@ -110,18 +118,13 @@ function useDemoState() {
   })
 
   const withParticipant = (wo: WorkOrder, userId: string, users: User[]) => {
-    const user = users.find((u) => u.id === userId)
+    const user = users.find((u) => u.id === userId) ?? (userId === userRef.current.id ? userRef.current : undefined)
     return user && !wo.participantIds.includes(userId) ? { ...wo, participantIds: [...wo.participantIds, userId] } : wo
   }
 
   const actions = {
-    login: (userId: string) => setState((s) => ({ ...s, currentUserId: userId })),
-    logout: () => setState((s) => ({ ...s, currentUserId: null })),
     setSimulateFailure: (on: boolean) => setState((s) => ({ ...s, simulateFailure: on })),
-    reset: () => {
-      const currentUserId = stateRef.current.currentUserId
-      setState({ ...initialState(), currentUserId })
-    },
+    reset: () => setState(initialState()),
 
     createWorkOrder: (input: WorkOrderInput) =>
       commit((s) => {
@@ -268,7 +271,7 @@ function useDemoState() {
 
     updateUser: (userId: string, patch: Partial<Pick<User, 'sectorId' | 'active'>>) =>
       commit((s) => {
-        if (userId === s.currentUserId && patch.active === false) throw new DemoError('Você não pode desativar o próprio usuário.')
+        if (userId === userRef.current.id && patch.active === false) throw new DemoError('Você não pode desativar o próprio usuário.')
         return { next: { ...s, users: s.users.map((u) => (u.id === userId ? { ...u, ...patch } : u)) }, result: undefined }
       }),
   }
@@ -280,8 +283,8 @@ type DemoContextValue = ReturnType<typeof useDemoState>
 
 const DemoContext = createContext<DemoContextValue | null>(null)
 
-export function DemoProvider({ children }: { children: ReactNode }) {
-  const value = useDemoState()
+export function DemoProvider({ user, sectorName, children }: { user: User; sectorName: string | null; children: ReactNode }) {
+  const value = useDemoState(user, sectorName)
   return <DemoContext value={value}>{children}</DemoContext>
 }
 
@@ -291,11 +294,9 @@ export function useDemo() {
   return ctx
 }
 
-/** Usuário logado no protótipo; as rotas internas só renderizam com alguém logado. */
+/** Usuário autenticado (perfil do banco), no formato usado pelas telas do protótipo. */
 export function useCurrentUser() {
-  const { currentUser } = useDemo()
-  if (!currentUser) throw new Error('Nenhum usuário de demonstração ativo')
-  return currentUser
+  return useDemo().currentUser
 }
 
 export function errorMessage(err: unknown) {

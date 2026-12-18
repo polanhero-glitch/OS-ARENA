@@ -1,5 +1,6 @@
-import { Link, useNavigate } from 'react-router'
-import { useCurrentUser, useDemo } from '../../app/demo-store'
+import { Link } from 'react-router'
+import { useCurrentUser } from '../../app/demo-store'
+import { useAuth } from '../../app/auth'
 import { Icon, type IconName } from '../../components/Icon'
 import { PageHeader } from '../../components/ui'
 
@@ -13,8 +14,7 @@ const ITEMS: { to: string; label: string; icon: IconName; managerOnly?: boolean 
 
 export default function MorePage() {
   const me = useCurrentUser()
-  const { actions } = useDemo()
-  const navigate = useNavigate()
+  const { signOut } = useAuth()
   const items = ITEMS.filter((i) => !i.managerOnly || me.role === 'gestor')
 
   return (
@@ -31,15 +31,9 @@ export default function MorePage() {
             </li>
           ))}
           <li>
-            <button
-              type="button"
-              onClick={() => {
-                actions.logout()
-                navigate('/login', { replace: true })
-              }}
-            >
+            <button type="button" onClick={() => signOut()}>
               <Icon name="logout" />
-              Sair do protótipo
+              Sair
             </button>
           </li>
         </ul>

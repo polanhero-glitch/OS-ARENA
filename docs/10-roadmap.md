@@ -26,7 +26,7 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Observação:** quatro alertas moderados de auditoria de dependências foram reportados em `workbox-build/minimatch`; devem ser reavaliados com saída completa do `npm audit` e correção segura antes do piloto. Não fazer downgrade de dependências sem análise.
 
 ## Etapa 3 — Banco, autenticação e permissões
-**Estado:** liberada; prompt preparado; execução ainda não iniciada e aprovação ainda não concedida.
+**Estado:** executada localmente em 18/12/2026; aguardando revisão. Aprovação ainda não concedida.
 - Prompt: [`prompts/etapa-3-banco-auth-permissoes.md`](../prompts/etapa-3-banco-auth-permissoes.md).
 - Preparar Supabase local/CLI/Docker; não criar projeto remoto nem fazer deploy.
 - Versionar migrations para setores e perfis.

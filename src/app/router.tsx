@@ -1,10 +1,12 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { createBrowserRouter, Link, Outlet } from 'react-router'
 import { AppLayout } from './AppLayout'
-import { useCurrentUser } from './demo-store'
+import { AuthGate } from './AuthGate'
+import { useProfile } from './auth'
 import { EmptyState, Skeleton } from '../components/ui'
 
 const LoginPage = lazy(() => import('../features/auth/LoginPage'))
+const ChangePasswordPage = lazy(() => import('../features/auth/ChangePasswordPage'))
 const ForgotPasswordPage = lazy(() => import('../features/auth/ForgotPasswordPage'))
 const HomePage = lazy(() => import('../features/work-orders/HomePage'))
 const WorkOrdersListPage = lazy(() => import('../features/work-orders/WorkOrdersListPage'))
@@ -29,9 +31,9 @@ function Lazy({ children }: { children: ReactNode }) {
   return <Suspense fallback={<PageFallback />}>{children}</Suspense>
 }
 
-/** Esconde telas de gestão na interface. Não é segurança: a regra real virá do banco (RLS). */
+/** Esconde telas de gestão na interface. Não é segurança: a regra real está no banco (RLS/RPC). */
 function ManagerOnly() {
-  const user = useCurrentUser()
+  const user = useProfile()
   return user.role === 'gestor' ? (
     <Outlet />
   ) : (
@@ -53,6 +55,7 @@ function NotFound() {
 
 export const router = createBrowserRouter([
   { path: '/login', element: <Lazy><LoginPage /></Lazy> },
+  { path: '/trocar-senha', element: <AuthGate allowPasswordChange><Lazy><ChangePasswordPage /></Lazy></AuthGate> },
   { path: '/esqueci-senha', element: <Lazy><ForgotPasswordPage /></Lazy> },
   {
     element: <AppLayout />,

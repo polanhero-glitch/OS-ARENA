@@ -1,6 +1,9 @@
-import { NavLink, Navigate, Outlet, useNavigate } from 'react-router'
-import { useDemo } from './demo-store'
-import { useLookup } from './use-lookup'
+import { useMemo } from 'react'
+import { NavLink, Outlet } from 'react-router'
+import { DemoProvider, useDemo } from './demo-store'
+import { useAuth, useProfile } from './auth'
+import { AuthGate } from './AuthGate'
+import type { User } from '../types/domain'
 import { useOnline } from '../lib/hooks'
 import { Icon, type IconName } from '../components/Icon'
 import { Avatar, OfflineNotice } from '../components/ui'
@@ -58,43 +61,14 @@ function NavItemLink({ item }: { item: NavItem }) {
   )
 }
 
+/** Ferramentas do protótipo, só em desenvolvimento com VITE_DEMO_MODE=true. Não troca identidade. */
 function DemoBar() {
-  const { state, currentUser, actions } = useDemo()
-  const lookup = useLookup()
-  const navigate = useNavigate()
-  const managers = state.users.filter((u) => u.role === 'gestor')
-  const staff = state.users.filter((u) => u.role === 'funcionario')
-
+  const { state, actions } = useDemo()
   return (
     <div className="demo-bar">
       <p className="demo-bar__text">
-        <strong>Protótipo com dados fictícios.</strong> Trocar de perfil aqui não é controle de segurança.
+        <strong>Modo protótipo (dev).</strong> OS e cadastros abaixo são fictícios e ficam só nesta aba.
       </p>
-      <label>
-        Ver como
-        <select
-          value={currentUser?.id ?? ''}
-          onChange={(event) => {
-            actions.login(event.target.value)
-            navigate('/')
-          }}
-        >
-          <optgroup label="Gestores">
-            {managers.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Funcionários">
-            {staff.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name} ({lookup.sector(u.sectorId)})
-              </option>
-            ))}
-          </optgroup>
-        </select>
-      </label>
       <label>
         <input
           type="checkbox"
@@ -107,12 +81,34 @@ function DemoBar() {
   )
 }
 
-export function AppLayout() {
-  const { currentUser, actions } = useDemo()
-  const lookup = useLookup()
-  const online = useOnline()
+const SHOW_DEMO_BAR = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true'
 
-  if (!currentUser) return <Navigate to="/login" replace />
+export function AppLayout() {
+  return (
+    <AuthGate>
+      <AuthenticatedApp />
+    </AuthGate>
+  )
+}
+
+function AuthenticatedApp() {
+  const profile = useProfile()
+  const user = useMemo<User>(
+    () => ({ id: profile.id, name: profile.name, email: profile.email, role: profile.role, sectorId: profile.sectorId, active: profile.active }),
+    [profile],
+  )
+  return (
+    <DemoProvider user={user} sectorName={profile.sectorName}>
+      <Shell />
+    </DemoProvider>
+  )
+}
+
+ function Shell() {
+  const { currentUser } = useDemo()
+  const { signOut } = useAuth()
+  const profile = useProfile()
+  const online = useOnline()
 
   const isManager = currentUser.role === 'gestor'
   const sidebar = isManager ? MANAGER_SIDEBAR : [{ items: STAFF_NAV }]
@@ -123,7 +119,7 @@ export function AppLayout() {
       <a className="skip-link" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <DemoBar />
+      {SHOW_DEMO_BAR ? <DemoBar /> : null}
       <div className="layout">
         <nav className="sidebar" aria-label="Navegação principal">
           <div className="sidebar__brand">
@@ -143,10 +139,10 @@ export function AppLayout() {
               <Avatar name={currentUser.name} />
               <div style={{ minWidth: 0 }}>
                 {currentUser.name}
-                <small>{isManager ? 'Gestor' : `Funcionário de ${lookup.sector(currentUser.sectorId)}`}</small>
+                <small>{isManager ? 'Gestor' : `Funcionário de ${profile.sectorName ?? '—'}`}</small>
               </div>
             </div>
-            <button type="button" className="btn btn--ghost btn--sm" style={{ color: 'inherit', marginTop: 8 }} onClick={actions.logout}>
+            <button type="button" className="btn btn--ghost btn--sm" style={{ color: 'inherit', marginTop: 8 }} onClick={() => signOut()}>
               <Icon name="logout" size={18} />
               Sair
             </button>
@@ -158,6 +154,11 @@ export function AppLayout() {
               <OfflineNotice online={online} />
             </div>
           )}
+          <div className="page" style={{ marginBottom: 16 }}>
+            <p className="banner banner--info" role="note">
+              Login e perfil já são reais. OS e cadastros ainda são dados fictícios desta aba (chegam na Etapa 4).
+            </p>
+          </div>
           <Outlet />
         </main>
       </div>

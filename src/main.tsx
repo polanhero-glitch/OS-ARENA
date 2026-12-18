@@ -4,16 +4,16 @@ import { RouterProvider } from 'react-router/dom'
 import '@fontsource-variable/archivo/wdth.css'
 import './styles/tokens.css'
 import './styles/app.css'
-import { DemoProvider } from './app/demo-store'
+import { AuthProvider } from './app/AuthProvider'
 import { ToastProvider } from './app/toast'
 import { router } from './app/router'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastProvider>
-      <DemoProvider>
+      <AuthProvider>
         <RouterProvider router={router} />
-      </DemoProvider>
+      </AuthProvider>
     </ToastProvider>
   </StrictMode>,
 )

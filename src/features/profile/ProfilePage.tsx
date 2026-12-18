@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import type { Status, User } from '../../types/domain'
 import { useCurrentUser, useDemo } from '../../app/demo-store'
 import { useLookup } from '../../app/use-lookup'
@@ -104,6 +105,16 @@ export default function ProfilePage() {
             </span>
             <span className="muted">{user.email}</span>
           </div>
+        </div>
+      </section>
+      <section className="panel" aria-labelledby="senha-title">
+        <h2 id="senha-title" className="panel__title">
+          Senha
+        </h2>
+        <div className="btn-row">
+          <Link className="btn btn--secondary" to="/trocar-senha">
+            Trocar minha senha
+          </Link>
         </div>
       </section>
       <IndividualHistory person={user} />
