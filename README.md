@@ -3,7 +3,7 @@
 **Aplicativo de Ordens de Serviço da equipe de manutenção.**  
 **Versão do plano:** 2.0  
 **Última atualização:** 18/12/2026  
-**Estado:** Etapas 0–4 aprovadas; Etapa 5 implementada, com ajuste final D-017 aplicado (checklist de segurança excluído da V1 por decisão do usuário); aguardando revisão.
+**Estado:** Etapas 0–5 aprovadas; Etapa 6 ainda não iniciada nem autorizada.
 
 > Este repositório é a fonte de verdade do projeto. Leia primeiro `CLAUDE.md` e `docs/16-estado-atual.md`. Não dependa do histórico do chat para reconstruir decisões.
 
@@ -56,7 +56,7 @@ O lint oficial é **oxlint**. Não usar o protótipo como sistema operacional re
 
 ## Próximo passo
 
-Etapa 4 — núcleo administrativo das OS: aprovada. Etapa 5 — execução e históricos: implementada, ajuste final D-017 aplicado, aguardando revisão. Por decisão do usuário em 18/12/2026, checklist/formulário/registro de segurança não fazem parte da V1; P-09 foi resolvida como não aplicável (D-017), e o código legado `requires_safety` foi removido por migration nova. Etapa 6, piloto, produção e deploy não estão autorizados.
+Etapas 0–5: aprovadas. A Etapa 5 foi publicada na `main` pelo commit `c86405b6b85274d4e00fd69408fb4ce1bf074dcd`. Por decisão D-017, checklist/formulário/registro de segurança não fazem parte da V1 e P-09 foi resolvida como não aplicável. Próximo passo: planejar a Etapa 6, ainda sem autorização para implementação, piloto, produção ou deploy.
 
 ## Privacidade
 
