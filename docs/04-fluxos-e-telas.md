@@ -1,36 +1,35 @@
 # 04 — Fluxos e telas
 
-## Navegação do gestor
-1. Login.
-2. Início/painel simples: resumo de OS abertas, em andamento, pausadas e concluídas (não dashboard analítico).
-3. Lista geral de OS com pesquisa e filtros.
-4. Criar OS: título, descrição, categoria, setor, local, prioridade, anexos.
-5. Detalhe da OS: dados, status, execução, materiais, fotos e participantes.
-6. Gerenciar setores.
-7. Gerenciar usuários/perfis.
-8. Perfil do funcionário e histórico individual.
+## Navegação
+- **Celular:** barra inferior fixa (máx. 4 itens). **Desktop (≥1024 px):** barra lateral com os mesmos itens.
+- Gestor: **Início · OS · Nova OS · Mais** (Mais = Setores, Usuários, Categorias, Locais, Meu perfil, Sair).
+- Funcionário: **Início · OS · Meu perfil**.
+- Rotas: `/login`, `/esqueci-senha`, `/redefinir-senha`, `/` (início), `/os`, `/os/nova`, `/os/:code`, `/os/:code/editar`, `/perfil`, `/usuarios`, `/usuarios/:id`, `/setores`, `/categorias`, `/locais`. Rotas de gestor protegidas na interface e no banco.
 
-## Navegação do funcionário
-1. Login.
-2. Início: OS do(s) seu(s) setor(es), com prioridade e status.
-3. Detalhe da OS.
-4. Ações: iniciar, pausar, retomar e concluir.
-5. Registro de diagnóstico/observações.
-6. Fotos/anexos.
-7. Materiais usados.
-8. Participantes, quando necessário.
-9. Perfil e histórico de serviços realizados.
+## Telas
+| Tela | Conteúdo | Ações |
+|---|---|---|
+| Login | e-mail, senha | Entrar; esqueci a senha |
+| Início (gestor) | contadores Aberta/Em andamento/Pausada/Concluídas hoje; urgentes/altas não iniciadas | Nova OS; abrir lista filtrada |
+| Início (funcionário) | OS ativas dos seus setores por prioridade; "minhas em andamento" no topo | Abrir OS |
+| Lista de OS | cartões: código, título, setor, local, prioridade, status, idade | busca, filtros (chips), paginação "carregar mais" |
+| Nova/Editar OS | título, descrição, categoria, setor, local + complemento, prioridade, exige segurança, fotos | Salvar; cancelar edição |
+| Detalhe da OS | cabeçalho (código, status, prioridade, setor, local); seções: Descrição · Execução (diagnóstico, observações, serviço executado) · Segurança (se exigida) · Materiais · Fotos · Participantes · Linha do tempo | ação principal conforme status (abaixo); Editar/Cancelar/Reabrir (gestor) |
+| Concluir | resumo do serviço (obrigatório), revisão de segurança e materiais | Confirmar conclusão |
+| Perfil | nome, setores, totais por status, OS em que participou | filtro por período/status |
+| Usuários (gestor) | lista com papel, setores, ativo | Criar, editar, desativar/reativar |
+| Setores / Categorias / Locais (gestor) | lista simples | Criar, renomear, ativar/desativar |
+
+## Ação principal por status
+- Aberta → **Iniciar** · Em andamento → **Concluir** (secundária: Pausar) · Pausada → **Retomar** · Concluída/Cancelada → nenhuma (gestor: Reabrir se aprovado).
+- Ação fixa no rodapé da tela no celular; confirmação curta para Concluir, Cancelar e Reabrir.
+
+## Fluxos
+1. **Criar:** gestor preenche → Salvar (botão travado) → servidor devolve código → detalhe da OS. Falha: formulário mantém dados.
+2. **Executar:** funcionário abre OS Aberta → Iniciar (vira participante) → registra diagnóstico/fotos/materiais (salvamento por seção) → Pausar/Retomar → Concluir.
+3. **Conflito:** se outro usuário mudou o status, a ação falha com "Esta OS foi atualizada por outra pessoa" e a tela recarrega.
+4. **Fotos:** escolher câmera/galeria → compressão → upload com progresso → registro no banco → miniatura. Falha mostra "tentar novamente" sem perder demais dados.
+5. **Offline:** faixa "Sem conexão — alterações não serão salvas"; botões de gravação desabilitados.
 
 ## Princípios de interface
-- Mobile-first, toque confortável, texto legível e contraste forte.
-- Formularios curtos e agrupados.
-- Ação principal visível conforme status.
-- Não mostrar ao funcionário a ação de criar OS.
-- Não exigir atribuição de técnico no formulário do gestor.
-- Evitar navegação profunda, modais excessivos e telas congestionadas.
-
-## Fluxo principal da OS
-Gestor cria → escolhe setor e prioridade → OS fica Aberta → funcionário autorizado inicia → pode pausar/retomar → registra execução e materiais/fotos → conclui → OS fica no histórico geral e no histórico de participantes.
-
-## A definir
-Campos obrigatórios, filtros iniciais, layout exato, navegação inferior/superior, permissões de leitura do histórico e possibilidade de reabertura serão fechados na Etapa 1.
+Mobile-first; alvos de toque ≥44 px; contraste AA; formulários curtos por seção; sem modais aninhados; funcionário não vê ações de gestor. Direção visual fica para a etapa de interface (Frontend Design / Web Design Guidelines).

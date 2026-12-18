@@ -1,41 +1,53 @@
 # 11 — Qualidade e testes
 
 ## Princípio
-Só considerar pronto quando o fluxo funciona, os dados estão corretos e as permissões estão ativas. Beleza visual isolada não é evidência.
+Pronto = fluxo funciona, dados corretos e permissões ativas, com evidência. Beleza isolada não é evidência.
 
-## Testes de gestor
-Login/logout; criar OS; código automático; setor/local/prioridade; editar/cancelar; lista e filtros; consultar histórico e perfis.
+## Camadas
+| Camada | Ferramenta | Escopo |
+|---|---|---|
+| Banco/RLS | pgTAP via `supabase test db` (Supabase local) | políticas, triggers, RPCs, geração de código |
+| Unidade | Vitest + Testing Library | schemas zod, formatação, componentes com lógica |
+| E2E | Playwright (viewport celular e desktop) contra Supabase local + seed fictício | fluxos principais |
+| Estático | `tsc --noEmit`, ESLint | todo commit |
+| PWA | Lighthouse + checklist manual | antes do piloto |
 
-## Testes de funcionário
-Login/logout; consultar OS permitida; não abrir OS; iniciar/pausar/retomar; diagnóstico; foto; material; participantes; concluir diretamente; consultar próprio histórico.
-
-## Autorização
-- Funcionário não cria OS nem via API.
-- Não altera papel nem setor por conta própria.
-- Não acessa setor/OS sem permissão.
-- Não cancela OS, salvo decisão posterior.
-- Gestor consulta todas.
-- Arquivos herdam permissão da OS.
-- Conta desativada perde acesso.
+## RLS e regras (pgTAP) — obrigatórios
+Usuários de teste: gestor A, funcionário B (setor 1), funcionário C (setor 2), funcionário D inativo.
+- B não insere OS; não altera título/setor/prioridade; não cancela; não reabre.
+- B não lê OS, fotos, materiais, participantes ou eventos do setor 2.
+- B não altera `profiles.role`, `active` nem `user_sectors`.
+- D não lê nem escreve nada.
+- `anon` não lê nenhuma tabela.
+- Transições inválidas falham (ex.: aberta→concluída; pausada→concluída; ação em OS final).
+- Concluir sem `execution_summary` ou sem segurança (quando exigida) falha.
+- RPC com `version` antiga retorna conflito.
+- Nenhum DELETE em work_orders/events/participants.
+- Storage: B não baixa nem envia em pasta de OS do setor 2; arquivo > 5 MB ou MIME inválido rejeitado.
 
 ## Integridade
-- Código não duplica sob concorrência.
-- Falha de upload não perde dados nem mostra sucesso falso.
-- OS concluída/cancelada permanece no histórico.
-- Participações históricas sobrevivem à desativação do usuário.
-- Material/participante não referencia OS inexistente.
+- 50 inserções concorrentes geram códigos únicos e sequenciais; virada de ano reinicia em 0001.
+- Reenvio do mesmo UUID não duplica OS.
+- Falha de upload não deixa registro órfão nem sucesso falso.
+- Participações e OS sobrevivem à desativação do usuário.
 
-## PWA/dispositivos
-Instalação Android e iOS quando suportada; modo standalone; câmera/galeria; teclado, safe areas, responsividade, perda/retorno da rede e atualização do Service Worker.
+## E2E (Playwright)
+1. Gestor cria OS → código exibido → aparece na lista do setor.
+2. Funcionário inicia, pausa, retoma, registra diagnóstico, material e foto, conclui → OS no histórico geral e no perfil.
+3. Funcionário de outro setor não vê a OS.
+4. Gestor cancela com justificativa; funcionário não vê botão nem consegue via API.
+5. Offline: faixa exibida e gravação bloqueada.
+6. Gestor desativa usuário → sessão do usuário perde acesso.
 
-## Auditorias
-- React Best Practices: aplicar regras compatíveis com Vite.
-- Web Design Guidelines: interface e responsividade.
-- Frontend Design: direção visual.
-- Supabase + Postgres Best Practices: banco, Auth, RLS, Storage.
-- PWA Development: após revisar origem e conteúdo.
-- Vitest/Playwright: instalar/usar em fase apropriada.
-- Claude Code `/code-review` e `/security-review` quando disponíveis, sem duplicar ferramentas sem motivo.
+## PWA/dispositivos (manual)
+Instalação Android/Chrome e iOS/Safari; standalone; câmera/galeria; teclado e safe areas; perda/retorno de rede; aviso de nova versão. Aparelhos reais **[P-13]**.
+
+## Auditorias por etapa
+- Supabase + Postgres Best Practices: cada migration (advisors).
+- React Best Practices: regras compatíveis com Vite (sem regras de servidor/Next).
+- PWA Development: manifest, SW e checklist pré-lançamento.
+- Frontend Design / Web Design Guidelines: etapa de interface.
+- `/code-review` e `/security-review` antes do piloto.
 
 ## Evidência por etapa
-Listar arquivos alterados, testes e resultados, capturas/demonstrações quando aplicável, limitações, pendências, skills efetivamente consultadas e critérios atendidos/não atendidos.
+Arquivos alterados, testes e resultados, capturas quando aplicável, limitações, pendências, skills consultadas, critérios atendidos/não atendidos.

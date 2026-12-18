@@ -1,26 +1,29 @@
 # 03 — Requisitos funcionais
 
-Os itens marcados “a definir” devem ser fechados na Etapa 1.
+Especificados na Etapa 1. **[P-nn]** = pendência do usuário (doc 13). Modelo em doc 06; permissões em doc 05.
 
-- **RF-01 Autenticação:** login individual, logout, recuperação/tratamento de sessão; sem cadastro público.
-- **RF-02 Papéis:** gestor/funcionário; papel e privilégios vêm de fonte confiável no backend.
-- **RF-03 Setores:** gestores cadastram, editam, ativam/desativam; funcionários são associados a setores; OS referencia um setor responsável.
-- **RF-04 Criar OS:** somente gestor; ID interno e código legível únicos; autor/data/hora automáticos; salvar começa em Aberta; prevenir duplicidade por clique/requisição repetida.
-- **RF-05 Consultar OS:** gestor consulta todas; funcionário consulta ordens conforme setor/permissões; filtros simples por código, status, setor, prioridade e período.
-- **RF-06 Distribuir:** selecionar setor; não exigir técnico individual; mudança de setor restrita a gestor.
-- **RF-07 Execução:** funcionário autorizado inicia, pausa, retoma, registra diagnóstico, observações, materiais e fotos; conclusão direta; registrar executor e horário; participantes conforme regra final.
-- **RF-08 Conclusão:** descrição do que foi feito recomendada/possivelmente obrigatória; sem aprovação pós-conclusão; regra de reabertura a definir.
-- **RF-09 Cancelamento:** gestor pode cancelar; justificativa recomendada; OS cancelada permanece no histórico.
-- **RF-10 Histórico geral:** lista pesquisável e filtrável de OS.
-- **RF-11 Perfil do funcionário:** apresentar dados básicos e histórico das OS de que participou; evitar ranking/avaliação não solicitada.
-- **RF-12 Anexos:** upload seguro e vinculado à OS; validar formato/tamanho; permissões compatíveis com a ordem.
-- **RF-13 Materiais:** descrição, unidade e quantidade dentro da OS, sem saldo, fornecedores ou baixa de estoque.
-- **RF-14 Segurança operacional:** campos/checklist simples relacionados à atividade, com obrigatoriedade a definir.
-- **RF-15 Responsividade/PWA:** instalação na tela inicial; interface em celular e desktop; detecção de falha de conexão.
-- **RF-16 Integridade:** códigos únicos no banco, validação de entrada, controle concorrente e preservação do histórico.
+- **RF-01 Autenticação:** login e-mail/senha; logout; "esqueci a senha" por e-mail; sessão persistente no dispositivo; usuário inativo é bloqueado (Auth ban + RLS). Sem cadastro público.
+- **RF-02 Papéis:** `profiles.role` ∈ {gestor, funcionario}; lido do banco nas políticas RLS, nunca de `user_metadata`.
+- **RF-03 Setores:** gestor cria, renomeia, ativa/desativa (sem exclusão se houver OS). Gestor vincula funcionários a 1..N setores **[P-02]**. Setor inativo não aparece para novas OS.
+- **RF-04 Criar OS:** somente gestor. Obrigatórios: título (3–120), setor ativo, prioridade (padrão `normal`), categoria. Opcionais: descrição (≤4000), local, complemento de local (≤200), exige segurança. Servidor gera `code`, `opened_by`, `opened_at`, status `aberta`. O cliente envia `id` UUID gerado no envio: reenvio do mesmo formulário não duplica.
+- **RF-05 Consultar OS:** gestor vê todas; funcionário vê OS dos seus setores, inclusive concluídas/canceladas **[P-03]**. Lista paginada (25), ordenada por prioridade e data; busca por código/título; filtros status, setor, prioridade, categoria, período.
+- **RF-06 Distribuir/editar:** gestor altera dados administrativos e setor enquanto a OS não for final; mudança de setor gera evento.
+- **RF-07 Execução:** iniciar, pausar (motivo opcional ≤300), retomar; editar diagnóstico, observações, materiais e fotos enquanto em andamento/pausada. Quem executa a ação vira participante.
+- **RF-08 Conclusão:** a partir de Em andamento. Exige descrição do serviço executado (≥10 caracteres) **[P-10]** e, se a OS exigir segurança, riscos, precauções e checklist respondido. Registra `completed_by`/`completed_at`. Sem aprovação posterior.
+- **RF-09 Cancelamento:** gestor, de qualquer status não final, com justificativa (≥5). Permanece no histórico.
+- **RF-10 Reabertura:** gestor, Concluída → Em andamento, com motivo **[P-11]**. Mantém dados e evento.
+- **RF-11 Histórico geral:** lista do RF-05 incluindo finais; detalhe mostra linha do tempo de eventos.
+- **RF-12 Perfil/histórico individual:** nome, setores, total de OS por status e lista das OS em que participou. Sem ranking ou avaliação. Funcionário vê o próprio; perfis de colegas **[P-03]**.
+- **RF-13 Participantes:** inclusão automática por ação; inclusão manual de colega ativo de setor da OS por participante ou gestor **[P-05]**; remoção só de inclusões manuais, por quem incluiu ou gestor, enquanto não final.
+- **RF-14 Fotos:** JPEG/PNG/WebP (HEIC convertido no cliente quando o navegador entregar), compressão no cliente para ≤1600 px; limite 5 MB por arquivo, 10 por OS; legenda opcional. Autor remove a própria foto enquanto a OS não for final; gestor sempre.
+- **RF-15 Materiais:** descrição (≤120), unidade (lista: un, m, kg, L, cx, rolo, outro), quantidade > 0 (até 3 casas). Edição enquanto não final.
+- **RF-16 Segurança operacional:** ver doc 02; checklist com respostas `sim`/`nao_se_aplica` **[P-09]**.
+- **RF-17 Usuários:** gestor cria conta (nome, e-mail, papel, setores), edita, desativa/reativa **[P-16]**. Não é possível desativar a si mesmo nem remover o último gestor ativo.
+- **RF-18 PWA:** instalável (Android/desktop; iOS via "Adicionar à Tela de Início"); aviso de offline; aviso de nova versão disponível.
+- **RF-19 Integridade:** transições e regras no banco; controle de concorrência (ação sobre estado desatualizado retorna erro e a tela recarrega).
 
 ## Regras transversais
-- Exibir estados vazios, carregando, sucesso e erro.
-- Não mostrar sucesso antes de confirmar persistência.
-- Evitar duplo envio de formulário.
-- Não permitir que o frontend seja a única barreira de autorização.
+- Estados vazio, carregando, sucesso e erro em todas as telas.
+- Sucesso só após confirmação do servidor; botão desabilitado durante envio.
+- Mensagens de erro em português, sem detalhes técnicos.
+- Datas exibidas em America/Sao_Paulo; armazenadas em `timestamptz`.
