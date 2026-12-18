@@ -47,4 +47,4 @@ Siga `docs/15-economia-de-tokens.md`: sessão nova por etapa, contexto seletivo,
 9. Parar para revisão/aprovação antes de avançar.
 
 ## Estado
-Etapas 0–4 aprovadas. Etapa 5 (execução e históricos) está especificada em `prompts/etapa-5-execucao-historicos.md`, mas ainda não iniciada. Não iniciar sua implementação sem autorização explícita. A decisão P-09 do checklist de segurança continua pendente.
+Etapas 0–4 aprovadas. Etapa 5 (execução e históricos) está especificada em `prompts/etapa-5-execucao-historicos.md` e foi **autorizada pelo usuário em 18/12/2026**; a implementação ainda não começou. Iniciar em sessão nova, após sincronizar `origin/main`, seguindo o prompt da etapa e `docs/15-economia-de-tokens.md`. A decisão P-09 do checklist de segurança continua pendente e exige aprovação específica.
