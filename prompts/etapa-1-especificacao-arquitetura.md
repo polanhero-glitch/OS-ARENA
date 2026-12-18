@@ -1,24 +1,27 @@
 # Etapa 1 — Especificação técnica e arquitetura
 
-Leia `CLAUDE.md`, `docs/16-estado-atual.md`, `docs/02-escopo-v1.md`, `docs/13-decisoes-e-pendencias.md` e os documentos relevantes. Siga a política de economia de tokens em `docs/15-economia-de-tokens.md`.
+Leia `CLAUDE.md`, `docs/16-estado-atual.md`, `docs/02-escopo-v1.md`, `docs/13-decisoes-e-pendencias.md` e somente os documentos adicionais necessários. Siga `docs/15-economia-de-tokens.md`.
 
 ## Objetivo
-Transformar o plano de produto em especificação técnica implementável, sem começar a programação.
+Fechar uma especificação técnica implementável para o OS ARENA. Esta etapa é documental: **não programar**.
 
-## Investigar e decidir tecnicamente
+## Trabalho
 - Validar React + TypeScript + Vite + PWA + Supabase com documentação oficial atual.
-- Definir telas, navegação, campos e validações.
-- Definir matriz de permissões e comportamento por setor.
+- Definir telas, navegação, campos, validações e fluxos.
+- Fechar permissões e acesso por setor.
 - Modelar tabelas, relações, constraints, índices e RLS.
-- Definir geração segura do código da OS no banco.
-- Definir Auth, fluxo de criação/desativação de usuários e Storage.
-- Definir estados/transições e regras de execução.
-- Definir campos e checklist de segurança operacional proporcionais.
-- Definir estratégia de testes e estrutura do projeto.
-- Identificar decisões que realmente precisam de resposta do usuário.
+- Definir geração segura do código único da OS no banco.
+- Definir Auth, gestão de usuários, Storage e regras para fotos.
+- Fechar status/transições, execução, participantes e histórico individual.
+- Especificar segurança operacional simples e proporcional.
+- Definir testes e estrutura técnica do futuro projeto.
+- Separar decisões já confirmadas de dúvidas que realmente precisam do usuário.
+
+## Skills
+As seis skills selecionadas já foram baixadas pelo usuário. Não reinstale nem pesquise outras. Consulte apenas as instruções reais (SKILL.md) pertinentes à Etapa 1 — principalmente Supabase, Postgres, React Best Practices e PWA Development. Use Frontend Design/Web Design Guidelines apenas se forem realmente necessárias agora; podem ser reservadas para a etapa visual. Aplique somente regras compatíveis com React + Vite, não Next.js.
 
 ## Entregáveis
-Atualizar/criar:
+Atualizar os documentos existentes:
 - `docs/02-escopo-v1.md`
 - `docs/03-requisitos-funcionais.md`
 - `docs/04-fluxos-e-telas.md`
@@ -31,12 +34,12 @@ Atualizar/criar:
 - `docs/16-estado-atual.md`
 
 ## Restrições
-- Não criar telas, componentes ou funcionalidades.
-- Não criar banco de produção nem configurar serviços pagos.
-- Não instalar dependências sem necessidade.
-- Não alterar decisões confirmadas silenciosamente.
+- Não criar telas, componentes, banco, migrations ou funcionalidades.
+- Não configurar serviços pagos nem produção.
+- Não instalar dependências ou skills.
+- Não alterar decisões confirmadas sem registrar motivo e pedir aprovação.
 - Não avançar para a Etapa 2.
-- Não despejar no chat o conteúdo integral dos documentos.
+- Não repetir no chat o conteúdo dos documentos.
 
-## Aprovação
-Entregar resumo curto das decisões técnicas, arquivos alterados, riscos e perguntas bloqueadoras. Aguardar revisão/aprovação do usuário.
+## Encerramento
+Atualize o estado resumido. Informe apenas: decisões técnicas principais, arquivos alterados, skills efetivamente consultadas, riscos/bloqueios e perguntas que exigem resposta do usuário. Pare e aguarde aprovação.
