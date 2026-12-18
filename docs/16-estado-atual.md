@@ -2,7 +2,7 @@
 
 **Atualizado:** 18/12/2026  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapas 0–4 aprovadas; Etapa 5 implementada; ajuste final D-017 (retirada do checklist de segurança, excluído da V1 por decisão do usuário em 18/12/2026) aplicado em 18/12/2026; aguardando revisão final.  
+**Etapa atual:** Etapas 0–5 aprovadas; Etapa 6 é a próxima, ainda não autorizada para implementação.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -66,8 +66,9 @@ Implementado:
 
 **Fora da Etapa 4 (não iniciado):** iniciar/pausar/retomar/concluir, diagnóstico, fotos/Storage, materiais, participantes, histórico individual (implementados na Etapa 5); notificações, Realtime e offline seguem fora do escopo.
 
-## Etapa 5 — implementada, ajuste final D-017 aplicado, aguardando revisão
-Prompt: [`prompts/etapa-5-execucao-historicos.md`](../prompts/etapa-5-execucao-historicos.md). Autorizada em 18/12/2026; implementada em 18/12/2026 somente com Supabase local e dados fictícios. **Ainda não está aprovada.** Em 18/12/2026 o usuário decidiu que checklist/formulário/registro de segurança não fazem parte da V1 (D-017; P-09 resolvida como não aplicável). O ajuste final foi aplicado no mesmo dia: campo `requires_safety`, bloqueio `safety_checklist_pending`, trava `safety_requirement_locked` e controles de interface removidos, sem mecanismo substituto.
+## Etapa 5 — aprovada em 18/12/2026
+Commit final: [`c86405b`](https://github.com/polanhero-glitch/OS-ARENA/commit/c86405b6b85274d4e00fd69408fb4ce1bf074dcd), confirmado na `main` e sincronizado com `origin/main`. Aprovação baseada no relatório da sessão de implementação, evidências/testes apresentados e confirmação do commit publicado; não equivale a auditoria independente linha a linha de todo o repositório.
+Prompt: [`prompts/etapa-5-execucao-historicos.md`](../prompts/etapa-5-execucao-historicos.md). Implementada somente com Supabase local e dados fictícios. A decisão D-017 excluiu checklist/formulário/registro de segurança da V1; P-09 resolvida como não aplicável.  Em 18/12/2026 o usuário decidiu que checklist/formulário/registro de segurança não fazem parte da V1 (D-017; P-09 resolvida como não aplicável). O ajuste final foi aplicado no mesmo dia: campo `requires_safety`, bloqueio `safety_checklist_pending`, trava `safety_requirement_locked` e controles de interface removidos, sem mecanismo substituto.
 
 Implementado:
 - Migration nova `20261218133843_etapa5_execution_history.sql` (migrations anteriores não editadas).
@@ -101,7 +102,9 @@ Implementado:
 - `npm audit`: 4 alertas moderados (minimatch via workbox-build), sem correção aplicada.
 - CORS precisa ser revalidado quando houver ambiente hospedado.
 
-**Fora da Etapa 5 (não iniciado):** Etapa 6, notificações, Realtime, offline/sincronização, estoque, projeto remoto, hospedagem, SMTP e deploy. Checklist/registro de segurança foi explicitamente excluído da V1.
+**Próxima etapa:** Etapa 6 — PWA, qualidade e piloto. **Não iniciada e sem autorização de implementação.** Piloto, projeto remoto, hospedagem, SMTP, produção e deploy continuam dependentes de autorização explícita.
+
+**Fora da Etapa 5:** notificações, Realtime, offline/sincronização e estoque permanecem fora do escopo V1. Checklist/registro de segurança foi explicitamente excluído da V1.
 
 ## Regras permanentes
 - Confirmar e sincronizar o repositório antes de trabalhar.
