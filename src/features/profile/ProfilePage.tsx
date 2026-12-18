@@ -1,22 +1,89 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useProfile } from '../../app/auth'
-import { Avatar, EmptyState, PageHeader } from '../../components/ui'
+import { formatDateTime } from '../../lib/format'
+import { Avatar, EmptyState, ErrorState, PageHeader, Skeleton, StatusBadge } from '../../components/ui'
+import { fetchIndividualHistory, fetchPeople, useResource } from '../work-orders/api'
 
 /**
- * Histórico individual: OS em que a pessoa participou da execução.
- * A participação só passa a existir com a execução das OS (Etapa 5); até lá, a seção fica vazia,
- * sem dados fictícios misturados aos reais.
+ * Histórico individual: OS em que a pessoa participou da execução (automática ou manualmente).
+ * O banco decide o que aparece: funcionário só vê o próprio histórico; gestor pode consultar qualquer pessoa.
+ * Uma OS que mudou de setor continua listada, mas só abre se a pessoa ainda tiver acesso a ela.
  */
-export function IndividualHistory(_props: { person: { id: string; name: string } }) {
+export function IndividualHistory({ person, manager }: { person: { id: string; name: string }; manager: boolean }) {
+  const [userId, setUserId] = useState(person.id)
+  const people = useResource(`people:${manager}`, () => (manager ? fetchPeople() : Promise.resolve([])))
+  const history = useResource(`history:${userId}`, () => fetchIndividualHistory(userId))
+  const rows = history.data ?? []
+
   return (
-    <section className="detail__col" aria-labelledby="history-title">
-      <h2 id="history-title" className="section-title">
+    <section className="panel" aria-labelledby="history-title">
+      <h2 id="history-title" className="panel__title">
         Histórico individual
       </h2>
-      <EmptyState icon="clock" title="Histórico ainda indisponível">
-        O histórico individual será montado a partir da execução das OS (iniciar, pausar, retomar e concluir), prevista para a
-        próxima etapa.
-      </EmptyState>
+      {manager ? (
+        <label className="field">
+          <span className="label">Pessoa</span>
+          <select className="input" value={userId} onChange={(e) => setUserId(e.target.value)}>
+            <option value={person.id}>{person.name} (eu)</option>
+            {(people.data ?? [])
+              .filter((p) => p.id !== person.id)
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                  {p.active ? '' : ' (inativo)'}
+                </option>
+              ))}
+          </select>
+        </label>
+      ) : null}
+      {history.error && !history.data ? (
+        <ErrorState message={history.error} onRetry={history.reload} />
+      ) : history.loading && !history.data ? (
+        <Skeleton height={64} count={3} />
+      ) : rows.length === 0 ? (
+        <EmptyState icon="clock" title="Nenhuma participação registrada">
+          Quem inicia, pausa, retoma, registra execução, material ou foto, ou conclui uma OS passa a constar aqui.
+        </EmptyState>
+      ) : (
+        <ul className="rows" aria-busy={history.loading}>
+          {rows.map((r) => {
+            const body = (
+              <>
+                <div className="row__main">
+                  <strong>
+                    {r.code} · {r.title}
+                  </strong>
+                  <small>
+                    {r.sectorName} · {r.origin === 'manual' ? 'adicionado manualmente' : 'participou'} em{' '}
+                    <time dateTime={r.joinedAt}>{formatDateTime(r.joinedAt)}</time>
+                    {r.lastCompletedAt ? (
+                      <>
+                        {' '}
+                        · concluída em <time dateTime={r.lastCompletedAt}>{formatDateTime(r.lastCompletedAt)}</time>
+                      </>
+                    ) : null}
+                  </small>
+                </div>
+                <StatusBadge status={r.status} />
+              </>
+            )
+            return (
+              <li key={r.workOrderId}>
+                {r.canOpen ? (
+                  <Link className="row row-link" to={`/os/${r.code}`}>
+                    {body}
+                  </Link>
+                ) : (
+                  <div className="row" title="OS de outro setor: sem acesso aos detalhes">
+                    {body}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </section>
   )
 }
@@ -50,7 +117,7 @@ export default function ProfilePage() {
           </Link>
         </div>
       </section>
-      <IndividualHistory person={user} />
+      <IndividualHistory person={user} manager={user.role === 'gestor'} />
     </div>
   )
 }

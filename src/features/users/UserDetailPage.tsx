@@ -3,7 +3,6 @@ import { useParams } from 'react-router'
 import { errorMessage, useCurrentUser, useDemo } from '../../app/demo-store'
 import { useToast } from '../../app/toast'
 import { Avatar, EmptyState, PageHeader, SubmitButton } from '../../components/ui'
-import { IndividualHistory } from '../profile/ProfilePage'
 
 export default function UserDetailPage() {
   const { id } = useParams()
@@ -97,7 +96,6 @@ export default function UserDetailPage() {
           </div>
         ) : null}
       </section>
-      <IndividualHistory person={person} />
     </div>
   )
 }

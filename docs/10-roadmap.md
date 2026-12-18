@@ -38,7 +38,7 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Limite:** não implementar execução (iniciar/pausar/retomar/concluir), fotos, materiais, participantes ou Storage — pertencem à Etapa 5.
 
 ## Etapa 5 — Execução e históricos
-**Estado:** especificada em `prompts/etapa-5-execucao-historicos.md` e **autorizada pelo usuário em 18/12/2026**; implementação ainda não iniciada. O Claude Code pode iniciar após sincronizar `origin/main` e cumprir os gates desta etapa.
+**Estado:** **implementada em 18/12/2026, aguardando revisão**; aceite parcialmente bloqueado pela pendência P-09 (conclusão de OS com `requires_safety` bloqueada no banco e na interface até a aprovação do checklist). Evidências: 212 testes pgTAP, teste HTTP de Storage 31/31, testes de concorrência, E2E local no navegador, typecheck/oxlint/build aprovados. Detalhes e riscos em `docs/16-estado-atual.md`.
 - Iniciar/pausar/retomar/concluir; cancelamento permanece exclusivo do gestor; reabrir concluída somente gestor com justificativa.
 - Diagnóstico, observações, resumo obrigatório do serviço executado e preservação de cada ciclo de conclusão.
 - Participantes automáticos por ação e inclusão manual por gestor/participante; histórico individual por participação.

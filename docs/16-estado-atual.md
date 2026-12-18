@@ -2,7 +2,7 @@
 
 **Atualizado:** 18/12/2026  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapas 0–4 aprovadas; Etapa 5 autorizada em 18/12/2026, implementação ainda não iniciada.  
+**Etapa atual:** Etapas 0–4 aprovadas; Etapa 5 implementada em 18/12/2026, aguardando revisão, com aceite parcialmente bloqueado pela pendência P-09.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -60,14 +60,44 @@ Implementado:
 - Tela de usuários ainda usa dados de demonstração; integração com a Edge Function `admin-users` não fez parte do escopo da Etapa 4.
 - Funcionário vê categoria/local inativo como "—" (lê só itens ativos).
 - Corrida em criação idempotente pode consumir um número do contador; lacunas na sequência são aceitas, duplicidade não.
-- Histórico individual e "Concluídas hoje" dependem da Etapa 5.
+- Histórico individual e "Concluídas hoje" dependiam da Etapa 5 (implementados nela).
 - `npm audit`: 4 alertas moderados (`minimatch` via `workbox-build`); a única correção é `--force` com quebra de `vite-plugin-pwa` — não aplicada.
 - CORS a revalidar em ambiente hospedado.
 
-**Fora da Etapa 4 (não iniciado):** iniciar/pausar/retomar/concluir, diagnóstico, fotos/Storage, materiais, participantes, histórico individual, notificações, Realtime e offline — Etapa 5+.
+**Fora da Etapa 4 (não iniciado):** iniciar/pausar/retomar/concluir, diagnóstico, fotos/Storage, materiais, participantes, histórico individual (implementados na Etapa 5); notificações, Realtime e offline seguem fora do escopo.
 
-## Etapa 5 — autorizada, ainda não iniciada
-Prompt: [`prompts/etapa-5-execucao-historicos.md`](../prompts/etapa-5-execucao-historicos.md). Escopo: transições operacionais, relatórios de execução, participantes, materiais, fotos privadas e históricos. **Autorização explícita concedida pelo usuário em 18/12/2026.** A implementação pode começar após sincronização da `main`, respeitando o gate P-09. A pendência P-09 (aprovação do checklist de segurança) permanece aberta e é um gate de aceite; a proposta não pode ser tratada como decisão aprovada.
+## Etapa 5 — implementada, aguardando revisão; aceite parcialmente bloqueado por P-09
+Prompt: [`prompts/etapa-5-execucao-historicos.md`](../prompts/etapa-5-execucao-historicos.md). Autorizada em 18/12/2026; implementada em 18/12/2026 somente com Supabase local e dados fictícios. **Não está concluída/aprovada:** a pendência P-09 continua aberta e a conclusão de OS com `requires_safety = true` fica bloqueada até sua aprovação.
+
+Implementado:
+- Migration nova `20261218133843_etapa5_execution_history.sql` (migrations anteriores não editadas).
+- `work_orders`: diagnóstico, observações, motivo de pausa, dados de reabertura e contador de conclusões; trigger de guarda das transições (`aberta→em_andamento→pausada⇄em_andamento→concluida`, `concluida→em_andamento` só por gestor, cancelamento só por gestor). Eventos `iniciada`, `pausada`, `retomada`, `concluida`, `reaberta`.
+- `work_order_completions`: relatório de conclusão imutável por ciclo (resumo 10–4000 caracteres); reabertura preserva ciclos anteriores.
+- `work_order_participants`: inclusão automática por ação (iniciar, pausar, retomar, salvar execução, material, foto, concluir) e manual por gestor/participante, somente pessoas ativas do setor da OS ou gestores.
+- `work_order_materials`: registro informativo (sem estoque), quantidade > 0 e unidade.
+- `work_order_photos` + bucket privado `os-fotos` (5 MB; JPEG/PNG/WebP): reserva `pending` com `FOR UPDATE` na OS, máximo 10 fotos (prontas + reservas válidas de 30 min), upload só no caminho reservado, sem UPDATE/upsert, confirmação valida tamanho/MIME do objeto, leitura por URL assinada, remoção lógica.
+- RPCs (SECURITY INVOKER → implementação privada): `wo_start`, `wo_pause`, `wo_resume`, `wo_complete`, `wo_reopen`, `wo_save_execution`, `wo_participant_candidates`, `wo_add_participant`, `wo_add_material`, `wo_photo_reserve`, `wo_photo_confirm`, `wo_photo_remove`, `wo_individual_history`, `wo_count_concluded_today` (data civil America/Sao_Paulo). Controle de versão otimista em todas as escritas.
+- Frontend integrado às telas existentes: barra de ações no detalhe, folhas de pausa/conclusão/reabertura/cancelamento, painéis de execução, relatórios, participantes, materiais e fotos (câmera/galeria por `input file`, sem upload offline e sem cache de fotos no Service Worker), histórico individual real em "Meu perfil" (gestor escolhe a pessoa) e "Concluídas hoje" no início do gestor.
+- P-09: conclusão de OS com `requires_safety` bloqueada no banco (`safety_checklist_pending`) e na interface (aviso fixo + envio desabilitado). Nenhuma pergunta ou tela de checklist foi criada.
+
+### Testes executados (Supabase local, dados fictícios)
+- `supabase db reset` limpo + `supabase test db`: 5 arquivos, **212 testes pgTAP** aprovados (80 novos em `05_execution.test.sql`).
+- `scripts/test-photo-storage.mjs` (HTTP real contra Storage/REST locais): 31/31 — isolamento por setor, anônimo e URL pública negados, upsert negado, upload fora da reserva negado, MIME/tamanho inválidos negados no bucket e no banco, limite de 10 fotos, permissões de remoção.
+- `scripts/test-wo-execution-concurrency.sh`: conclusão concorrente gera um único relatório/evento; 15 reservas simultâneas resultam em no máximo 10 fotos.
+- `scripts/test-wo-concurrency.sh 60` (regressão da Etapa 4): aprovado.
+- `supabase db lint`: sem achados em `public` e `private` (único erro é interno do esquema `extensions` do Supabase).
+- E2E no navegador (usuários fictícios locais, removidos com `db reset`): gestor abre OS (desktop) → funcionário no celular 375 px inicia, salva diagnóstico/observações, envia foto pela galeria, registra material, pausa com motivo, retoma e conclui com resumo → OS no histórico individual → gestor vê "Concluídas hoje", reabre com motivo → OS com `requires_safety` exibe bloqueio P-09 → lista geral com filtro de status.
+- `npm run typecheck`, `oxlint` e `npm run build`: aprovados (aviso existente de chunk > 500 kB).
+
+### Pendências e riscos
+- **P-09 aberta:** conteúdo do checklist e regra final de conclusão segura não definidos; OS com `requires_safety` não podem ser concluídas.
+- Gestor ainda pode desmarcar `requires_safety` via `wo_update` (comportamento da Etapa 4); revisar junto com P-09.
+- Reservas de foto expiradas viram `removed` logicamente, mas o objeto órfão no Storage só é apagado por rotina com `service_role` + API de Storage (não agendada).
+- Se a exclusão do objeto falhar após a remoção lógica, o arquivo permanece inacessível (sem política de leitura), mas ocupa espaço.
+- Diagnóstico e observações são mantidos na reabertura (editáveis no novo ciclo); relatórios anteriores ficam imutáveis.
+- Tela de usuários continua sem integração com `admin-users` (fora do escopo).
+
+**Fora da Etapa 5 (não iniciado):** Etapa 6, checklist de segurança, notificações, Realtime, offline/sincronização, estoque, projeto remoto, hospedagem, SMTP e deploy.
 
 ## Regras permanentes
 - Confirmar e sincronizar o repositório antes de trabalhar.

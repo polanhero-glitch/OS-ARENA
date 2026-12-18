@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useProfile } from '../../app/auth'
 import { useToast } from '../../app/toast'
@@ -10,12 +10,31 @@ import { EmptyState, ErrorState, PageHeader, PriorityLabel, Skeleton, StatusBadg
 import {
   apiErrorMessage,
   cancelWorkOrder,
+  completeWorkOrder,
   fetchWorkOrderByCode,
-  isApiError,
+  isStale,
+  pauseWorkOrder,
+  reopenWorkOrder,
+  resumeWorkOrder,
+  startWorkOrder,
   useResource,
   type WorkOrderDetail,
   type WorkOrderEvent,
 } from './api'
+import {
+  CompletionsPanel,
+  ExecutionPanel,
+  MaterialsPanel,
+  ParticipantsPanel,
+  PhotosPanel,
+  TextSheet,
+} from './ExecutionPanels'
+
+type SheetKind = 'cancel' | 'pause' | 'complete' | 'reopen' | null
+
+/** Checklist de segurança (P-09) ainda não aprovado: a conclusão fica bloqueada no banco e aqui. */
+const SAFETY_BLOCKED =
+  'Esta OS exige checklist de segurança, que ainda está em definição (P-09). A conclusão fica bloqueada até a aprovação do checklist.'
 
 const REASON_MIN = 3
 const REASON_MAX = 500
@@ -59,7 +78,7 @@ function CancelSheet({
       onDone()
     } catch (err) {
       notify(apiErrorMessage(err), 'error')
-      if (isApiError(err, 'version_conflict') || isApiError(err, 'work_order_final')) onDone()
+      if (isStale(err)) onDone()
     } finally {
       setBusy(false)
     }
@@ -132,7 +151,9 @@ export default function WorkOrderDetailPage() {
   const { code = '' } = useParams()
   const profile = useProfile()
   const online = useOnline()
-  const [canceling, setCanceling] = useState(false)
+  const notify = useToast()
+  const [sheet, setSheet] = useState<SheetKind>(null)
+  const [acting, setActing] = useState(false)
   const res = useResource(`wo:${code}`, () => fetchWorkOrderByCode(code))
   const full = res.data && res.data.wo.code === code ? res.data : res.data === null ? null : undefined
 
@@ -173,10 +194,85 @@ export default function WorkOrderDetailPage() {
     )
   }
 
-  const { wo, events, names } = full
+  const { wo, events, names, completions, participants, materials, photos } = full
   const manager = profile.role === 'gestor'
   const isFinal = wo.status === 'concluida' || wo.status === 'cancelada'
   const canManage = manager && !isFinal
+  const working = wo.status === 'em_andamento' || wo.status === 'pausada'
+  // Registros (participantes, materiais, fotos): nunca em cancelada; em concluída só gestor.
+  const canRecord = wo.status !== 'cancelada' && (manager || wo.status !== 'concluida')
+
+  /** Ação de transição sem texto (iniciar, retomar). */
+  const quick = async (action: () => Promise<unknown>, done: string) => {
+    setActing(true)
+    try {
+      await action()
+      notify(done, 'success')
+      res.reload()
+    } catch (err) {
+      notify(apiErrorMessage(err), 'error')
+      if (isStale(err)) res.reload()
+    } finally {
+      setActing(false)
+    }
+  }
+
+  /** Ação de transição com texto (sheets). Retorna true quando terminou (sucesso ou tela desatualizada). */
+  const withText = async (action: () => Promise<unknown>, done: string) => {
+    try {
+      await action()
+      notify(done, 'success')
+      setSheet(null)
+      res.reload()
+      return true
+    } catch (err) {
+      notify(apiErrorMessage(err), 'error')
+      if (isStale(err)) {
+        setSheet(null)
+        res.reload()
+        return true
+      }
+      return false
+    }
+  }
+
+  const disabled = !online || acting
+  const actions: ReactNode[] = []
+  if (wo.status === 'aberta') {
+    actions.push(
+      <button key="start" type="button" className="btn btn--primary" disabled={disabled} aria-busy={acting}
+        onClick={() => void quick(() => startWorkOrder(wo.id, wo.version), 'Execução iniciada.')}>
+        Iniciar execução
+      </button>,
+    )
+  }
+  if (wo.status === 'em_andamento') {
+    actions.push(
+      <button key="pause" type="button" className="btn btn--secondary" disabled={disabled} onClick={() => setSheet('pause')}>
+        Pausar
+      </button>,
+      <button key="complete" type="button" className="btn btn--primary" disabled={disabled} onClick={() => setSheet('complete')}>
+        <Icon name="check" size={18} />
+        Concluir
+      </button>,
+    )
+  }
+  if (wo.status === 'pausada') {
+    actions.push(
+      <button key="resume" type="button" className="btn btn--primary" disabled={disabled} aria-busy={acting}
+        onClick={() => void quick(() => resumeWorkOrder(wo.id, wo.version), 'Execução retomada.')}>
+        Retomar execução
+      </button>,
+    )
+  }
+  if (wo.status === 'concluida' && manager) {
+    actions.push(
+      <button key="reopen" type="button" className="btn btn--secondary" disabled={disabled} onClick={() => setSheet('reopen')}>
+        <Icon name="refresh" size={18} />
+        Reabrir OS
+      </button>,
+    )
+  }
 
   return (
     <div className="page detail">
@@ -211,10 +307,28 @@ export default function WorkOrderDetailPage() {
           </p>
           <h2 className="ticket__title">{wo.title}</h2>
           <p className="text-block">{wo.description}</p>
-          {wo.requiresSafety ? (
+          {wo.requiresSafety && !isFinal ? (
             <p className="banner banner--warn">
               <Icon name="alert" />
-              Exige registro de segurança ao concluir.
+              {SAFETY_BLOCKED}
+            </p>
+          ) : null}
+          {wo.status === 'pausada' && wo.pauseReason ? (
+            <p className="banner banner--info">
+              <Icon name="clock" />
+              <span>
+                <strong>Motivo da pausa:</strong> <span className="text-block">{wo.pauseReason}</span>
+              </span>
+            </p>
+          ) : null}
+          {wo.reopenReason && wo.reopenedAt && wo.status !== 'concluida' ? (
+            <p className="banner banner--info">
+              <Icon name="refresh" />
+              <span>
+                <strong>Reaberta</strong> por {(wo.reopenedBy && names[wo.reopenedBy]) || '—'} em{' '}
+                <time dateTime={wo.reopenedAt}>{formatDateTime(wo.reopenedAt)}</time>:{' '}
+                <span className="text-block">{wo.reopenReason}</span>
+              </span>
             </p>
           ) : null}
           {wo.status === 'cancelada' && wo.cancelReason ? (
@@ -271,24 +385,101 @@ export default function WorkOrderDetailPage() {
 
       <div className="detail__cols">
         <div className="detail__col">
+          <ExecutionPanel
+            key={`${wo.id}:${wo.version}`}
+            wo={wo}
+            editable={working}
+            onSaved={res.reload}
+            onStale={res.reload}
+          />
+          <CompletionsPanel completions={completions} names={names} />
+          <PhotosPanel
+            wo={wo}
+            photos={photos}
+            names={names}
+            userId={profile.id}
+            manager={manager}
+            canUpload={canRecord}
+            canRemoveOwn={!isFinal}
+            onChanged={res.reload}
+          />
+          <MaterialsPanel wo={wo} materials={materials} names={names} canAdd={canRecord} onChanged={res.reload} />
+        </div>
+        <div className="detail__col">
+          <ParticipantsPanel
+            wo={wo}
+            participants={participants}
+            names={names}
+            canAdd={canRecord}
+            onChanged={res.reload}
+          />
           <Timeline events={events} names={names} />
           {canManage ? (
-            <button type="button" className="btn btn--danger-outline" disabled={!online} onClick={() => setCanceling(true)}>
+            <button type="button" className="btn btn--danger-outline" disabled={!online} onClick={() => setSheet('cancel')}>
               Cancelar OS
             </button>
           ) : null}
         </div>
       </div>
 
+      {actions.length > 0 ? (
+        <>
+          <div className="action-bar-spacer" aria-hidden="true" />
+          <div className="action-bar" role="group" aria-label="Ações da OS">
+            {actions}
+          </div>
+        </>
+      ) : null}
+
       {canManage ? (
         <CancelSheet
-          open={canceling}
+          open={sheet === 'cancel'}
           wo={wo}
-          onClose={() => setCanceling(false)}
+          onClose={() => setSheet(null)}
           onDone={() => {
-            setCanceling(false)
+            setSheet(null)
             res.reload()
           }}
+        />
+      ) : null}
+      <TextSheet
+        open={sheet === 'pause'}
+        title="Pausar execução"
+        intro={`A ${wo.code} fica pausada até alguém retomar.`}
+        label="Motivo da pausa"
+        min={0}
+        max={REASON_MAX}
+        optional
+        submitLabel="Pausar"
+        busyLabel="Pausando…"
+        onClose={() => setSheet(null)}
+        onSubmit={(text) => withText(() => pauseWorkOrder(wo.id, wo.version, text), 'Execução pausada.')}
+      />
+      <TextSheet
+        open={sheet === 'complete'}
+        title="Concluir OS"
+        intro="O relatório de conclusão fica registrado e não pode ser editado depois."
+        label="Relatório de conclusão"
+        min={10}
+        max={4000}
+        submitLabel="Concluir OS"
+        busyLabel="Concluindo…"
+        blocked={wo.requiresSafety ? SAFETY_BLOCKED : undefined}
+        onClose={() => setSheet(null)}
+        onSubmit={(text) => withText(() => completeWorkOrder(wo.id, wo.version, text), 'OS concluída.')}
+      />
+      {manager ? (
+        <TextSheet
+          open={sheet === 'reopen'}
+          title="Reabrir OS"
+          intro={`A ${wo.code} volta para em andamento. O relatório anterior é mantido no histórico.`}
+          label="Motivo da reabertura"
+          min={REASON_MIN}
+          max={REASON_MAX}
+          submitLabel="Reabrir OS"
+          busyLabel="Reabrindo…"
+          onClose={() => setSheet(null)}
+          onSubmit={(text) => withText(() => reopenWorkOrder(wo.id, wo.version, text), 'OS reaberta.')}
         />
       ) : null}
     </div>

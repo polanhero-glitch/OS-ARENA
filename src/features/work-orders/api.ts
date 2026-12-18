@@ -32,6 +32,44 @@ export interface WorkOrderDetail extends WorkOrderSummary {
   canceledAt: string | null
   updatedAt: string
   version: number
+  diagnosis: string | null
+  observations: string | null
+  pauseReason: string | null
+  reopenReason: string | null
+  reopenedBy: string | null
+  reopenedAt: string | null
+  completionCount: number
+}
+
+export interface Completion {
+  id: number
+  cycle: number
+  summary: string
+  completedBy: string
+  completedAt: string
+}
+
+export interface Participant {
+  userId: string
+  origin: 'acao' | 'manual'
+  addedBy: string
+  createdAt: string
+}
+
+export interface MaterialEntry {
+  id: string
+  description: string
+  unit: string
+  quantity: number
+  createdBy: string
+  createdAt: string
+}
+
+export interface PhotoEntry {
+  id: string
+  storagePath: string
+  createdBy: string
+  createdAt: string
 }
 
 export interface WorkOrderEvent {
@@ -90,6 +128,29 @@ const MESSAGES: Record<string, string> = {
   unique: 'Já existe um item com esse nome.',
   forbidden: 'Você não tem permissão para esta ação.',
   invalid: 'Dados inválidos. Revise os campos e tente novamente.',
+  actor_not_allowed: 'Você não pode alterar esta OS.',
+  execution_not_editable: 'Diagnóstico e observações só podem ser salvos com a OS em andamento ou pausada.',
+  execution_text_too_long: 'Diagnóstico e observações aceitam até 4000 caracteres cada.',
+  safety_checklist_pending:
+    'Esta OS exige registro de segurança. A conclusão fica bloqueada até a regra do checklist (P-09) ser aprovada.',
+  summary_required: 'Descreva o serviço executado (mínimo de 10 caracteres).',
+  summary_too_long: 'O resumo aceita até 4000 caracteres.',
+  completion_report_required: 'Informe o relatório de conclusão.',
+  reopen_reason_required: 'Informe o motivo da reabertura (mínimo de 3 caracteres).',
+  reopen_reason_too_long: 'O motivo aceita até 500 caracteres.',
+  pause_reason_too_long: 'O motivo da pausa aceita até 500 caracteres.',
+  participant_required: 'Somente quem já participa da OS pode adicionar participantes.',
+  participant_not_eligible: 'Esta pessoa não pode participar: precisa ser funcionário ativo do setor da OS.',
+  participant_exists: 'Esta pessoa já participa da OS.',
+  material_invalid: 'Informe descrição (2 a 200 caracteres) e unidade (até 20 caracteres).',
+  material_quantity_invalid: 'Quantidade deve ser maior que zero e no máximo 999.999.',
+  photo_limit_reached: 'Limite de 10 fotos por OS atingido.',
+  photo_type_invalid: 'Formato não aceito. Envie JPEG, PNG ou WebP.',
+  photo_too_large: 'A foto passa de 5 MB. Reduza o tamanho e tente de novo.',
+  photo_upload_missing: 'O envio da foto não foi concluído. Tente de novo.',
+  photo_not_found: 'Foto não encontrada.',
+  photo_not_owner: 'Você só pode remover as fotos que enviou, enquanto a OS não for final.',
+  upload_failed: 'Não foi possível enviar a foto. Verifique a conexão e tente de novo.',
 }
 
 export class ApiError extends Error {
@@ -121,6 +182,10 @@ export function apiErrorMessage(err: unknown) {
 }
 
 export const isApiError = (err: unknown, code: string) => err instanceof ApiError && err.code === code
+
+/** Erros que indicam que a tela está desatualizada: recarregar mostra o estado real. */
+export const isStale = (err: unknown) =>
+  ['version_conflict', 'work_order_final', 'invalid_transition', 'execution_not_editable'].some((code) => isApiError(err, code))
 
 function db() {
   if (!supabase) throw new ApiError('not_configured')
@@ -307,20 +372,9 @@ export async function countWorkOrders(status: Status) {
   }
 }
 
-/** OS concluídas hoje (São Paulo), pela data do evento de conclusão. */
-export async function countConcludedToday() {
-  try {
-    const { count, error } = await db()
-      .from('work_order_events')
-      .select('id', { count: 'exact', head: true })
-      .eq('type', 'concluida')
-      .gte('created_at', startOfDaySP(todaySP()))
-    if (error) throw toApiError(error)
-    return count ?? 0
-  } catch (err) {
-    if (err instanceof ApiError) throw err
-    throw new ApiError('network')
-  }
+/** OS concluídas hoje (dia civil de São Paulo), pela conclusão do ciclo atual. Calculado no banco. */
+export function countConcludedToday() {
+  return run(() => db().rpc('wo_count_concluded_today'))
 }
 
 /** OS ativas (não finais), da maior prioridade para a menor e, dentro dela, da mais antiga. */
@@ -334,7 +388,7 @@ export async function fetchActiveWorkOrders(options: { statuses: Status[]; prior
 }
 
 const DETAIL_COLUMNS =
-  'id, code, title, description, status, priority, sector_id, category_id, location_id, location_detail, requires_safety, created_by, created_at, updated_at, cancel_reason, canceled_by, canceled_at, version, sector:sectors(name), category:categories(name), location:locations(name)'
+  'id, code, title, description, status, priority, sector_id, category_id, location_id, location_detail, requires_safety, created_by, created_at, updated_at, cancel_reason, canceled_by, canceled_at, version, diagnosis, observations, pause_reason, reopen_reason, reopened_by, reopened_at, completion_count, sector:sectors(name), category:categories(name), location:locations(name)'
 
 interface DetailRow extends SummaryRow {
   description: string
@@ -346,13 +400,24 @@ interface DetailRow extends SummaryRow {
   canceled_by: string | null
   canceled_at: string | null
   version: number
+  diagnosis: string | null
+  observations: string | null
+  pause_reason: string | null
+  reopen_reason: string | null
+  reopened_by: string | null
+  reopened_at: string | null
+  completion_count: number
   category: { name: string } | null
 }
 
 export interface WorkOrderFull {
   wo: WorkOrderDetail
   events: WorkOrderEvent[]
-  /** Nomes do autor, de quem cancelou e dos atores dos eventos, por id. */
+  completions: Completion[]
+  participants: Participant[]
+  materials: MaterialEntry[]
+  photos: PhotoEntry[]
+  /** Nomes de autor, atores, participantes, autores de relatórios, materiais e fotos, por id. */
   names: Record<string, string>
 }
 
@@ -361,16 +426,46 @@ export async function fetchWorkOrderByCode(code: string): Promise<WorkOrderFull 
   const row = await run(() => db().from('work_orders').select(DETAIL_COLUMNS).eq('code', code).maybeSingle())
   if (!row) return null
   const r = row as unknown as DetailRow
-  const [events, actors] = await Promise.all([
+  const id = r.id
+  const [events, actors, completions, participants, materials, photos] = await Promise.all([
     runList(() =>
       db()
         .from('work_order_events')
         .select('id, type, actor_id, note, created_at')
-        .eq('work_order_id', r.id)
+        .eq('work_order_id', id)
         .order('created_at', { ascending: true })
         .order('id', { ascending: true }),
     ),
-    runList(() => db().rpc('wo_actor_names', { p_work_order_id: r.id })),
+    runList(() => db().rpc('wo_actor_names', { p_work_order_id: id })),
+    runList(() =>
+      db()
+        .from('work_order_completions')
+        .select('id, cycle, summary, completed_by, completed_at')
+        .eq('work_order_id', id)
+        .order('cycle', { ascending: false }),
+    ),
+    runList(() =>
+      db()
+        .from('work_order_participants')
+        .select('user_id, origin, added_by, created_at')
+        .eq('work_order_id', id)
+        .order('created_at', { ascending: true }),
+    ),
+    runList(() =>
+      db()
+        .from('work_order_materials')
+        .select('id, description, unit, quantity, created_by, created_at')
+        .eq('work_order_id', id)
+        .order('created_at', { ascending: true }),
+    ),
+    runList(() =>
+      db()
+        .from('work_order_photos')
+        .select('id, storage_path, created_by, created_at')
+        .eq('work_order_id', id)
+        .eq('status', 'ready')
+        .order('created_at', { ascending: true }),
+    ),
   ])
   return {
     wo: {
@@ -385,8 +480,37 @@ export async function fetchWorkOrderByCode(code: string): Promise<WorkOrderFull 
       canceledAt: r.canceled_at,
       updatedAt: r.updated_at,
       version: r.version,
+      diagnosis: r.diagnosis,
+      observations: r.observations,
+      pauseReason: r.pause_reason,
+      reopenReason: r.reopen_reason,
+      reopenedBy: r.reopened_by,
+      reopenedAt: r.reopened_at,
+      completionCount: r.completion_count,
     },
     events: events.map((e) => ({ id: String(e.id), type: e.type, actorId: e.actor_id, note: e.note, createdAt: e.created_at })),
+    completions: completions.map((c) => ({
+      id: c.id,
+      cycle: c.cycle,
+      summary: c.summary,
+      completedBy: c.completed_by,
+      completedAt: c.completed_at,
+    })),
+    participants: participants.map((p) => ({
+      userId: p.user_id,
+      origin: p.origin === 'manual' ? 'manual' : 'acao',
+      addedBy: p.added_by,
+      createdAt: p.created_at,
+    })),
+    materials: materials.map((m) => ({
+      id: m.id,
+      description: m.description,
+      unit: m.unit,
+      quantity: Number(m.quantity),
+      createdBy: m.created_by,
+      createdAt: m.created_at,
+    })),
+    photos: photos.map((p) => ({ id: p.id, storagePath: p.storage_path, createdBy: p.created_by, createdAt: p.created_at })),
     names: Object.fromEntries(actors.map((a) => [a.id, a.full_name])),
   }
 }
@@ -441,6 +565,143 @@ export async function cancelWorkOrder(id: string, expectedVersion: number, reaso
   const rows = await runList(() => db().rpc('wo_cancel', { p_id: id, p_expected_version: expectedVersion, p_reason: reason.trim() }))
   if (!rows[0]) throw new ApiError('update_failed')
   return rows[0]
+}
+
+// ---------------------------------------------------------------------------
+// Execução (Etapa 5): transições, dados de execução, participantes, materiais e fotos
+// ---------------------------------------------------------------------------
+
+async function firstRow<T>(call: () => PromiseLike<{ data: T[] | null; error: DbError | null }>) {
+  const rows = await runList(call)
+  if (!rows[0]) throw new ApiError('update_failed')
+  return rows[0]
+}
+
+export const startWorkOrder = (id: string, version: number) =>
+  firstRow(() => db().rpc('wo_start', { p_id: id, p_expected_version: version }))
+
+export const pauseWorkOrder = (id: string, version: number, reason: string) =>
+  firstRow(() => db().rpc('wo_pause', { p_id: id, p_expected_version: version, p_reason: optional(reason) ?? undefined }))
+
+export const resumeWorkOrder = (id: string, version: number) =>
+  firstRow(() => db().rpc('wo_resume', { p_id: id, p_expected_version: version }))
+
+export const completeWorkOrder = (id: string, version: number, summary: string) =>
+  firstRow(() => db().rpc('wo_complete', { p_id: id, p_expected_version: version, p_summary: summary.trim() }))
+
+export const reopenWorkOrder = (id: string, version: number, reason: string) =>
+  firstRow(() => db().rpc('wo_reopen', { p_id: id, p_expected_version: version, p_reason: reason.trim() }))
+
+export const saveExecution = (id: string, version: number, diagnosis: string, observations: string) =>
+  firstRow(() =>
+    db().rpc('wo_save_execution', {
+      p_id: id,
+      p_expected_version: version,
+      // O banco aceita null (campo vazio); o tipo gerado não marca como anulável.
+      p_diagnosis: optional(diagnosis) as string,
+      p_observations: optional(observations) as string,
+    }),
+  )
+
+export const fetchParticipantCandidates = (workOrderId: string) =>
+  runList(() => db().rpc('wo_participant_candidates', { p_work_order_id: workOrderId }))
+
+export async function addParticipant(workOrderId: string, userId: string) {
+  await run(() => db().rpc('wo_add_participant', { p_work_order_id: workOrderId, p_user_id: userId }))
+}
+
+export async function addMaterial(workOrderId: string, description: string, unit: string, quantity: number) {
+  await run(() =>
+    db().rpc('wo_add_material', {
+      p_work_order_id: workOrderId,
+      p_description: description.trim(),
+      p_unit: unit.trim(),
+      p_quantity: quantity,
+    }),
+  )
+}
+
+export const PHOTO_BUCKET = 'os-fotos'
+export const PHOTO_MAX_BYTES = 5 * 1024 * 1024
+export const PHOTO_MAX_COUNT = 10
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+/**
+ * Envia uma foto: reserva no banco (que aplica limite, tipo e tamanho), envia ao Storage no caminho
+ * reservado (sem sobrescrever) e confirma. Se o envio falhar, a reserva é cancelada.
+ */
+export async function uploadPhoto(workOrderId: string, file: File) {
+  if (!PHOTO_TYPES.includes(file.type)) throw new ApiError('photo_type_invalid')
+  if (file.size > PHOTO_MAX_BYTES) throw new ApiError('photo_too_large')
+  const reservation = await firstRow(() =>
+    db().rpc('wo_photo_reserve', { p_work_order_id: workOrderId, p_mime_type: file.type, p_size_bytes: file.size }),
+  )
+  try {
+    const { error } = await db()
+      .storage.from(PHOTO_BUCKET)
+      .upload(reservation.storage_path, file, { contentType: file.type, upsert: false, cacheControl: '3600' })
+    if (error) throw new ApiError('upload_failed')
+    await run(() => db().rpc('wo_photo_confirm', { p_photo_id: reservation.id }))
+  } catch (err) {
+    // Libera a vaga: apaga o objeto (se chegou a subir) e cancela a reserva pendente. Falhas aqui
+    // são toleradas; reservas esquecidas expiram no servidor.
+    await db().storage.from(PHOTO_BUCKET).remove([reservation.storage_path]).catch(() => undefined)
+    await Promise.resolve(db().rpc('wo_photo_remove', { p_photo_id: reservation.id })).catch(() => undefined)
+    if (err instanceof ApiError) throw err
+    throw new ApiError('upload_failed')
+  }
+}
+
+/** Remove a foto: marca como removida no banco (regras de autoria/setor) e apaga o objeto. */
+export async function removePhoto(photoId: string) {
+  const path = await run(() => db().rpc('wo_photo_remove', { p_photo_id: photoId }))
+  // O registro já está removido; se o objeto não puder ser apagado agora, ele fica inacessível
+  // (leitura exige foto "ready") e pode ser limpo depois.
+  if (path) await db().storage.from(PHOTO_BUCKET).remove([path]).catch(() => undefined)
+}
+
+/** URLs assinadas (1 hora) para exibir as fotos; o bucket é privado. */
+export async function signPhotoUrls(paths: string[]) {
+  if (paths.length === 0) return {}
+  const data = await run(() => db().storage.from(PHOTO_BUCKET).createSignedUrls(paths, 3600))
+  return Object.fromEntries((data ?? []).filter((d) => d.signedUrl).map((d) => [d.path ?? '', d.signedUrl]))
+}
+
+// ---------------------------------------------------------------------------
+// Histórico individual
+// ---------------------------------------------------------------------------
+
+export interface HistoryEntry {
+  workOrderId: string
+  code: string
+  title: string
+  status: Status
+  sectorName: string
+  origin: 'acao' | 'manual'
+  joinedAt: string
+  lastCompletedAt: string | null
+  canOpen: boolean
+}
+
+export async function fetchIndividualHistory(userId: string): Promise<HistoryEntry[]> {
+  const rows = await runList(() => db().rpc('wo_individual_history', { p_user_id: userId }))
+  return rows.map((r) => ({
+    workOrderId: r.work_order_id,
+    code: r.code,
+    title: r.title,
+    status: r.status,
+    sectorName: r.sector_name,
+    origin: r.origin === 'manual' ? 'manual' : 'acao',
+    joinedAt: r.joined_at,
+    lastCompletedAt: r.last_completed_at,
+    canOpen: r.can_open,
+  }))
+}
+
+/** Pessoas cujo histórico o gestor pode consultar (RLS decide quem é visível). */
+export async function fetchPeople() {
+  const rows = await runList(() => db().from('profiles').select('id, full_name, role, active').order('full_name'))
+  return rows.map((r) => ({ id: r.id, name: r.full_name, role: r.role, active: r.active }))
 }
 
 // ---------------------------------------------------------------------------
