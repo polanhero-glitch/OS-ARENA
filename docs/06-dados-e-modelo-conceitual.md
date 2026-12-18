@@ -7,7 +7,6 @@ Especificação para migrations da V1. Convenções: identificadores `snake_case
 - `wo_status`: `aberta`, `em_andamento`, `pausada`, `concluida`, `cancelada`
 - `wo_priority`: `baixa`, `normal`, `alta`, `urgente`
 - `wo_event_type`: `criada`, `iniciada`, `pausada`, `retomada`, `concluida`, `cancelada`, `reaberta`, `setor_alterado`
-- `safety_answer`: `sim`, `nao_se_aplica`
 
 ## Tabelas principais
 
@@ -23,7 +22,7 @@ Regra: funcionário precisa ter exatamente um `sector_id`; gestor pode ter setor
 
 **work_order_counters** — `year int PK`, `last_value int not null`; sem acesso do cliente.
 
-**work_orders** — `id uuid PK` (UUID fornecido no envio para idempotência); `code text unique not null` (gerado no banco); título/descrição; categoria/setor/local; prioridade; status; indicador e campos de segurança; diagnóstico/observações/resumo da execução; autor/data de abertura; início, conclusão, cancelamento e justificativa; `version int not null default 1`.
+**work_orders** — `id uuid PK` (UUID fornecido no envio para idempotência); `code text unique not null` (gerado no banco); título/descrição; categoria/setor/local; prioridade; status; diagnóstico/observações/resumo da execução; autor/data de abertura; início, conclusão, cancelamento e justificativa; `version int not null default 1`. Não contém checklist nem campos de registro de segurança.
 Checks de estado exigem completed_by/completed_at/execution_summary quando concluída e cancel_reason/canceled_by/canceled_at quando cancelada. Índices para setor/status, status/prioridade/data e FKs.
 
 **work_order_participants** — `work_order_id`, `user_id`, PK composta; origem `acao|manual`, quem adicionou e data. Índice por usuário/data para histórico individual.
