@@ -47,4 +47,4 @@ Siga `docs/15-economia-de-tokens.md`: sessão nova por etapa, contexto seletivo,
 9. Parar para revisão/aprovação antes de avançar.
 
 ## Estado
-Etapas 0–4 aprovadas. Etapa 5 (execução e históricos) foi implementada em 18/12/2026; o ajuste final D-017 (exclusão de checklist/formulário/registro de segurança da V1; P-09 resolvida como não aplicável) foi aplicado no mesmo dia pela migration `20261218144951_d017_remove_requires_safety.sql`, que removeu `requires_safety` e os bloqueios `safety_checklist_pending`/`safety_requirement_locked`. Aguarda revisão. Não reintroduzir checklist de segurança. Não iniciar a Etapa 6 sem aprovação explícita. Detalhes em `docs/16-estado-atual.md`.
+Etapas 0–5 aprovadas. Etapa 5 foi publicada e aprovada em 18/12/2026; commit final `c86405b6b85274d4e00fd69408fb4ce1bf074dcd`. A decisão D-017 excluiu checklist/formulário/registro de segurança da V1 e resolveu P-09 como não aplicável. Não reintroduzir esse escopo. Etapa 6 é a próxima, mas não iniciar planejamento de implementação, piloto ou deploy sem autorização explícita do usuário. Detalhes em `docs/16-estado-atual.md`.
