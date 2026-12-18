@@ -1,0 +1,3 @@
+# Instalar as seis Agent Skills selecionadas
+
+Leia `docs/12-agent-skills.md`. Instale somente as seis skills aprovadas, usando o CLI `npx skills add` e o agente `claude-code`. Verifique origem, resultado e disponibilidade de cada skill; abra seu `SKILL.md` real. Inspecione cuidadosamente scripts/dependências da skill PWA independente antes de executar qualquer script. Não instale outras skills, não altere arquitetura e não inicie o desenvolvimento. Ao terminar, informe em poucas linhas as skills instaladas e falhas encontradas.
