@@ -168,10 +168,11 @@ select results_eq(
 set local role authenticated;
 
 -- Edição pelo gestor ------------------------------------------------------------
+-- A OS foi criada com requires_safety = true; desde a trava P-09 a edição precisa manter a exigência.
 select lives_ok(
   $$select public.wo_update('77777777-7777-4777-8777-777777777771', 1, 'Troca de lâmpadas', 'Lâmpada queimada no corredor principal.',
     '55555555-5555-4555-8555-555555555551', '44444444-4444-4444-8444-444444444442', '66666666-6666-4666-8666-666666666661',
-    null, 'urgente', false)$$,
+    null, 'urgente', true)$$,
   'gestor edita OS aberta'
 );
 select results_eq(
@@ -187,13 +188,13 @@ select results_eq(
 select throws_ok(
   $$select public.wo_update('77777777-7777-4777-8777-777777777771', 1, 'Troca de lâmpadas', 'Lâmpada queimada no corredor principal.',
     '55555555-5555-4555-8555-555555555551', '44444444-4444-4444-8444-444444444442', '66666666-6666-4666-8666-666666666661',
-    null, 'urgente', false)$$,
+    null, 'urgente', true)$$,
   'P0001', 'version_conflict', 'versão esperada desatualizada gera conflito'
 );
 select throws_ok(
   $$select public.wo_update('77777777-7777-4777-8777-777777777771', 2, 'Troca de lâmpadas', 'Lâmpada queimada no corredor principal.',
     '55555555-5555-4555-8555-555555555551', '44444444-4444-4444-8444-444444444443', '66666666-6666-4666-8666-666666666661',
-    null, 'urgente', false)$$,
+    null, 'urgente', true)$$,
   'P0001', 'sector_inactive', 'edição para setor inativo rejeitada'
 );
 

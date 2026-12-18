@@ -131,6 +131,8 @@ const MESSAGES: Record<string, string> = {
   actor_not_allowed: 'Você não pode alterar esta OS.',
   execution_not_editable: 'Diagnóstico e observações só podem ser salvos com a OS em andamento ou pausada.',
   execution_text_too_long: 'Diagnóstico e observações aceitam até 4000 caracteres cada.',
+  safety_requirement_locked:
+    'Esta OS já exige registro de segurança. A exigência não pode ser removida enquanto a regra do checklist (P-09) estiver pendente.',
   safety_checklist_pending:
     'Esta OS exige registro de segurança. A conclusão fica bloqueada até a regra do checklist (P-09) ser aprovada.',
   summary_required: 'Descreva o serviço executado (mínimo de 10 caracteres).',

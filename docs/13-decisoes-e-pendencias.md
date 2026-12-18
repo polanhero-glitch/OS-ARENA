@@ -43,7 +43,7 @@
 | P-06 | Categorias iniciais (proposta: Elétrica, Hidráulica, Civil, Climatização, Limpeza, Outros) | Seed; pode iniciar com fictícias |
 | P-07 | Confirmar prioridades baixa/normal/alta/urgente | Enum; recomendação técnica é manter as quatro |
 | P-08 | Lista inicial de locais físicos | Seed; pode usar valores fictícios |
-| P-09 | Aprovar checklist de segurança (EPI, área isolada/sinalizada, energia bloqueada/sinalizada) | Conteúdo final da tela; até a aprovação, a Etapa 5 bloqueia no banco e na interface a conclusão de OS com `requires_safety` |
+| P-09 | Aprovar checklist de segurança (EPI, área isolada/sinalizada, energia bloqueada/sinalizada) | Conteúdo final da tela; até a aprovação, a Etapa 5 bloqueia no banco e na interface a conclusão de OS com `requires_safety` e impede desmarcar a exigência de uma OS já marcada |
 | P-13 | Modelos de celular e sistema operacional dos oito usuários | Testes de piloto |
 | P-14 | Hospedagem, domínio e SMTP para recuperação por e-mail (não necessário para senha temporária inicial) | Piloto |
 | P-12 | Ocorrência sem OS | Fora da V1; não bloqueia |

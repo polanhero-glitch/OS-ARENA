@@ -155,6 +155,10 @@ function useDemoState(authUser: User, authSectorName: string | null) {
     updateWorkOrder: (id: string, input: WorkOrderInput) =>
       commit((s) => {
         const by = actorId()
+        const current = s.workOrders.find((w) => w.id === id)
+        if (current?.requiresSafety && !input.requiresSafety) {
+          throw new DemoError('Esta OS já exige registro de segurança. A exigência não pode ser removida enquanto a regra do checklist (P-09) estiver pendente.')
+        }
         const next = updateWo(s, id, (wo) => {
           const events: WoEvent[] =
             wo.sectorId === input.sectorId

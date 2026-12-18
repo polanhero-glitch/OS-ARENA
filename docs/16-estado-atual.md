@@ -79,21 +79,25 @@ Implementado:
 - RPCs (SECURITY INVOKER → implementação privada): `wo_start`, `wo_pause`, `wo_resume`, `wo_complete`, `wo_reopen`, `wo_save_execution`, `wo_participant_candidates`, `wo_add_participant`, `wo_add_material`, `wo_photo_reserve`, `wo_photo_confirm`, `wo_photo_remove`, `wo_individual_history`, `wo_count_concluded_today` (data civil America/Sao_Paulo). Controle de versão otimista em todas as escritas.
 - Frontend integrado às telas existentes: barra de ações no detalhe, folhas de pausa/conclusão/reabertura/cancelamento, painéis de execução, relatórios, participantes, materiais e fotos (câmera/galeria por `input file`, sem upload offline e sem cache de fotos no Service Worker), histórico individual real em "Meu perfil" (gestor escolhe a pessoa) e "Concluídas hoje" no início do gestor.
 - P-09: conclusão de OS com `requires_safety` bloqueada no banco (`safety_checklist_pending`) e na interface (aviso fixo + envio desabilitado). Nenhuma pergunta ou tela de checklist foi criada.
+- P-09 (correção de segurança antes da publicação): migration nova `20261218142933_p09_lock_requires_safety.sql` com trigger `work_orders_lock_requires_safety` — uma OS com `requires_safety = true` não pode voltar para `false` por nenhum caminho de UPDATE (`wo_update`, UPDATE direto, `service_role`), erro `safety_requirement_locked`. Marcar a exigência continua permitido. Na edição, a caixa "Exige registro de segurança" fica marcada e desabilitada com a explicação; o modo demonstração aplica a mesma regra. A regra final virá com a aprovação da P-09, em migration própria.
+- Rotina manual de limpeza de fotos `scripts/cleanup-photo-storage.mjs` (somente Supabase local, simulação por padrão, `--apply` para executar): expira reservas pendentes vencidas e apaga pela Storage API apenas objetos cujo metadado está `removed`; não toca fotos `ready`, reservas válidas nem linhas de metadados. Não é agendada.
 
 ### Testes executados (Supabase local, dados fictícios)
-- `supabase db reset` limpo + `supabase test db`: 5 arquivos, **212 testes pgTAP** aprovados (80 novos em `05_execution.test.sql`).
+- `supabase db reset` limpo + `supabase test db`: 6 arquivos, **226 testes pgTAP** aprovados (80 em `05_execution.test.sql`; 14 em `06_safety_lock.test.sql` cobrindo `wo_update` com `false`/`null`, OS em andamento, UPDATE direto de `authenticated` e UPDATE privilegiado). Em `04_work_orders.test.sql`, as edições de uma OS criada com `requires_safety = true` passaram a manter `true` (antes desmarcavam incidentalmente).
 - `scripts/test-photo-storage.mjs` (HTTP real contra Storage/REST locais): 31/31 — isolamento por setor, anônimo e URL pública negados, upsert negado, upload fora da reserva negado, MIME/tamanho inválidos negados no bucket e no banco, limite de 10 fotos, permissões de remoção.
 - `scripts/test-wo-execution-concurrency.sh`: conclusão concorrente gera um único relatório/evento; 15 reservas simultâneas resultam em no máximo 10 fotos.
 - `scripts/test-wo-concurrency.sh 60` (regressão da Etapa 4): aprovado.
 - `supabase db lint`: sem achados em `public` e `private` (único erro é interno do esquema `extensions` do Supabase).
 - E2E no navegador (usuários fictícios locais, removidos com `db reset`): gestor abre OS (desktop) → funcionário no celular 375 px inicia, salva diagnóstico/observações, envia foto pela galeria, registra material, pausa com motivo, retoma e conclui com resumo → OS no histórico individual → gestor vê "Concluídas hoje", reabre com motivo → OS com `requires_safety` exibe bloqueio P-09 → lista geral com filtro de status.
+- Trava P-09 no navegador: na edição de uma OS marcada, a caixa aparece marcada, desabilitada (clique recusado) e com `aria-describedby` apontando para a explicação.
+- `scripts/cleanup-photo-storage.mjs`: com reserva vencida e foto removida simuladas, a simulação listou sem alterar; `--apply` expirou a reserva, apagou os 2 objetos órfãos e manteve os 8 objetos `ready`.
 - `npm run typecheck`, `oxlint` e `npm run build`: aprovados (aviso existente de chunk > 500 kB).
 
 ### Pendências e riscos
 - **P-09 aberta:** conteúdo do checklist e regra final de conclusão segura não definidos; OS com `requires_safety` não podem ser concluídas.
-- Gestor ainda pode desmarcar `requires_safety` via `wo_update` (comportamento da Etapa 4); revisar junto com P-09.
-- Reservas de foto expiradas viram `removed` logicamente, mas o objeto órfão no Storage só é apagado por rotina com `service_role` + API de Storage (não agendada).
-- Se a exclusão do objeto falhar após a remoção lógica, o arquivo permanece inacessível (sem política de leitura), mas ocupa espaço.
+- Corrigido: gestor não consegue mais desmarcar `requires_safety` (trava no banco e na interface). A trava é provisória e deve ser substituída pela regra final da P-09.
+- Reservas de foto expiradas e objetos de fotos removidas continuam pendentes de limpeza automática: a rotina `scripts/cleanup-photo-storage.mjs` existe, mas é manual e só local. Agendar (ex.: Edge Function/cron) exige ambiente hospedado e decisão própria; não foi criado serviço externo nem projeto remoto.
+- Até a limpeza rodar, o objeto órfão permanece inacessível (sem política de leitura), mas ocupa espaço.
 - Diagnóstico e observações são mantidos na reabertura (editáveis no novo ciclo); relatórios anteriores ficam imutáveis.
 - Tela de usuários continua sem integração com `admin-users` (fora do escopo).
 
