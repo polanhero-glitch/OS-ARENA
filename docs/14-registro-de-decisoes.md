@@ -10,7 +10,7 @@
 | 17/12/2026 | D-006 | Histórico geral e histórico individual | Perfil mostra participação/execução, sem auditoria completa. |
 | 17/12/2026 | D-007 | Foco exclusivo em OS | Estoque, preventiva, equipamentos e módulos grandes ficam futuros/outros apps. |
 | 17/12/2026 | D-008 | Localização simples na V1 | Mapa/hierarquia podem vir depois. |
-| 17/12/2026 | D-009 | Segurança operacional na V1 de forma proporcional | Checklist simples por OS quando exigido. |
+| 17/12/2026 | D-009 | Segurança operacional na V1 de forma proporcional | Decisão original de checklist simples por OS; **substituída em 18/12/2026 pela D-017**, por decisão expressa do usuário. |
 | 17/12/2026 | D-010 | PWA no lugar de app nativo | Direção React/Vite. |
 | 17/12/2026 | D-011 | Seis skills iniciais selecionadas | Supabase, Postgres, React, Frontend Design, Web Guidelines, PWA. |
 | 17/12/2026 | D-012 | Uma sessão do Claude Code por etapa | Reduz contexto acumulado; usar GitHub/docs como memória. |
@@ -18,6 +18,7 @@
 | 17/12/2026 | D-014 | Funcionário pertence a exatamente um setor | Modelar em profiles.sector_id; não usar N:N. |
 | 17/12/2026 | D-015 | Aceitas recomendações P-03, P-04, P-05, P-10, P-11 e P-16 | Permissões, participantes, conclusão, reabertura e senha temporária conforme doc 13. |
 | 17/12/2026 | D-016 | Repositório permanece público por enquanto | Não incluir segredos, dados pessoais reais nem informações operacionais sensíveis. |
+| 18/12/2026 | D-017 | Checklist e registro de segurança fora da V1 | Por decisão do usuário, OS ARENA não terá checklist, formulário ou registro de segurança operacional na V1. Retirar o campo `requires_safety` e os bloqueios associados; procedimentos de segurança do trabalho permanecem fora do aplicativo. |
 
 ## Regra
 Adicionar novas decisões com data e ID sequencial. Se uma decisão mudar, não apagar a antiga: registrar a substituição, motivo e impacto.
