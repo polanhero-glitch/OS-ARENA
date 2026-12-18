@@ -38,11 +38,13 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Limite:** não implementar execução (iniciar/pausar/retomar/concluir), fotos, materiais, participantes ou Storage — pertencem à Etapa 5.
 
 ## Etapa 5 — Execução e históricos
-- Iniciar/pausar/retomar/concluir.
-- Diagnóstico e descrição do serviço executado.
-- Upload de fotos, materiais, participantes e histórico individual.
-- Segurança operacional simples quando aprovada.
-**Aceite:** transições e registros consistentes; conclusão direta; upload e permissões testados.
+**Estado:** especificada em `prompts/etapa-5-execucao-historicos.md`; **não iniciada**. Exige autorização explícita antes de chamar o Claude Code para implementar.
+- Iniciar/pausar/retomar/concluir; cancelamento permanece exclusivo do gestor; reabrir concluída somente gestor com justificativa.
+- Diagnóstico, observações, resumo obrigatório do serviço executado e preservação de cada ciclo de conclusão.
+- Participantes automáticos por ação e inclusão manual por gestor/participante; histórico individual por participação.
+- Materiais informativos (sem estoque) e fotos em Storage privado (máximo 10 por OS, 5 MB por arquivo).
+- Checklist de segurança condicionado à aprovação explícita da pendência P-09; não assumir a proposta como decisão aprovada.
+**Aceite:** transições e autorização no banco; conclusão direta; reabertura preservando ciclos; participantes/históricos sem vazamento; materiais/fotos com limites e permissões testados; E2E e build aprovados.
 
 ## Etapa 6 — PWA, qualidade e piloto
 - Manifest, ícones e service worker; testes Android/iOS reais.
