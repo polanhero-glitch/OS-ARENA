@@ -14,7 +14,7 @@
 - Sem validação do gestor após conclusão e sem trilha complexa de cada alteração.
 - Histórico geral e individual por funcionário.
 - Foco da V1 exclusivamente em OS; módulos maiores ficam para futuro/outros apps.
-- Segurança operacional simples na V1, ativada por OS quando necessária.
+- Por decisão explícita do usuário em 18/12/2026, checklist, formulário e registro de segurança operacional não fazem parte da V1. Procedimentos reais de segurança permanecem fora do aplicativo.
 - PWA instalável; economia de tokens; sessão nova por etapa.
 - Repositório GitHub permanece **público por decisão do usuário**, por enquanto.
 
@@ -43,7 +43,7 @@
 | P-06 | Categorias iniciais (proposta: Elétrica, Hidráulica, Civil, Climatização, Limpeza, Outros) | Seed; pode iniciar com fictícias |
 | P-07 | Confirmar prioridades baixa/normal/alta/urgente | Enum; recomendação técnica é manter as quatro |
 | P-08 | Lista inicial de locais físicos | Seed; pode usar valores fictícios |
-| P-09 | Aprovar checklist de segurança (EPI, área isolada/sinalizada, energia bloqueada/sinalizada) | Conteúdo final da tela; até a aprovação, a Etapa 5 bloqueia no banco e na interface a conclusão de OS com `requires_safety` e impede desmarcar a exigência de uma OS já marcada |
+| P-09 | Checklist/registro de segurança na V1 | **Resolvida em 18/12/2026:** não será implementado; remover a trava provisória e o campo correspondente do produto. |
 | P-13 | Modelos de celular e sistema operacional dos oito usuários | Testes de piloto |
 | P-14 | Hospedagem, domínio e SMTP para recuperação por e-mail (não necessário para senha temporária inicial) | Piloto |
 | P-12 | Ocorrência sem OS | Fora da V1; não bloqueia |
@@ -52,4 +52,4 @@
 - Repositório público é uma decisão deliberada temporária. Nunca commitar segredos, dados ou fotos reais.
 - Node: documentação do Vite 8 requer Node 20.19+ ou 22.12+; escolher versão LTS compatível na configuração do projeto.
 - Não transformar propostas de categorias/prioridades/locais em decisões do usuário sem confirmação.
-- Nenhuma pendência acima impede fechar arquitetura documental e iniciar a fundação com dados fictícios, desde que checklist de segurança não seja ativado até definição final.
+- A decisão P-09 está encerrada: o checklist não deve ser ativado nem implementado na V1. A conclusão de OS depende apenas das regras operacionais definidas no escopo.
