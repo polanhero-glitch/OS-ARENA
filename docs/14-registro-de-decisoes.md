@@ -19,6 +19,7 @@
 | 17/12/2026 | D-015 | Aceitas recomendações P-03, P-04, P-05, P-10, P-11 e P-16 | Permissões, participantes, conclusão, reabertura e senha temporária conforme doc 13. |
 | 17/12/2026 | D-016 | Repositório permanece público por enquanto | Não incluir segredos, dados pessoais reais nem informações operacionais sensíveis. |
 | 18/12/2026 | D-017 | Checklist e registro de segurança fora da V1 | Por decisão do usuário, OS ARENA não terá checklist, formulário ou registro de segurança operacional na V1. Retirar o campo `requires_safety` e os bloqueios associados; procedimentos de segurança do trabalho permanecem fora do aplicativo. |
+| 18/12/2026 | D-018 | Autorizar preparação técnica local da Etapa 6 | PWA, qualidade e preparação pré-piloto podem avançar em ambiente local. Piloto real, projeto remoto, hospedagem, domínio, SMTP, produção e deploy continuam exigindo autorização específica. |
 
 ## Regra
 Adicionar novas decisões com data e ID sequencial. Se uma decisão mudar, não apagar a antiga: registrar a substituição, motivo e impacto.
