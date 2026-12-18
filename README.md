@@ -3,7 +3,7 @@
 **Aplicativo de Ordens de Serviço da equipe de manutenção.**  
 **Versão do plano:** 2.0  
 **Última atualização:** 18/12/2026  
-**Estado:** Etapa 4 entregue, aguardando revisão/aprovação.
+**Estado:** Etapas 0–4 aprovadas; Etapa 5 não iniciada.
 
 > Este repositório é a fonte de verdade do projeto. Leia primeiro `CLAUDE.md` e `docs/16-estado-atual.md`. Não dependa do histórico do chat para reconstruir decisões.
 
@@ -30,7 +30,7 @@ Criar uma PWA instalável, simples e profissional para uma equipe de manutençã
 - Backend: Supabase Auth e PostgreSQL local já configurados na Etapa 3.
 - PWA: Web App Manifest e Service Worker.
 
-A Etapa 2 criou o protótipo visual. A Etapa 3 adicionou autenticação real e permissões de perfis/setores. As ordens de serviço ainda não estão conectadas ao banco.
+A Etapa 2 criou o protótipo visual. A Etapa 3 adicionou autenticação real e permissões de perfis/setores. A Etapa 4 conectou o núcleo administrativo das ordens de serviço ao Supabase.
 
 ## Executar localmente
 
@@ -56,7 +56,7 @@ O lint oficial é **oxlint**. Não usar o protótipo como sistema operacional re
 
 ## Próximo passo
 
-Etapa 4 — núcleo das OS: entregue, aguardando revisão. Etapa 5 só após aprovação explícita do usuário. Não configurar produção nem publicar o app sem autorização explícita.
+Etapa 4 — núcleo administrativo das OS: aprovada. A Etapa 5 (execução e históricos) ainda não foi iniciada e exige autorização explícita. Não configurar produção nem publicar o app sem autorização explícita.
 
 ## Privacidade
 
