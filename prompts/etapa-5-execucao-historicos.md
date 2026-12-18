@@ -2,8 +2,8 @@
 
 **Repositório:** \`polanhero-glitch/OS-ARENA\`  
 **Branch:** \`main\`  
-**Estado:** especificação preparada; implementação **não autorizada/iniciada**.  
-**Pré-condição:** somente executar após autorização explícita do usuário.  
+**Estado:** especificação preparada; autorização explícita concedida pelo usuário em **18/12/2026**; implementação ainda não iniciada.  
+**Pré-condição:** iniciar após confirmar e sincronizar `origin/main`, ler as instruções obrigatórias e respeitar o gate específico da pendência P-09.  
 **Parada obrigatória:** concluir apenas esta etapa, atualizar documentação, fazer commit na \`main\` e parar. Não iniciar Etapa 6, piloto ou deploy.
 
 ## 1. Preparação e fonte da verdade
