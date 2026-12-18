@@ -1,49 +1,44 @@
 # 08 — Segurança e privacidade
 
 ## Princípios
-Contas individuais, sem cadastro público, menor privilégio, autorização no banco, dados mínimos, segredos fora do Git, fotos só para quem acessa a OS.
+Contas individuais, sem cadastro público, menor privilégio, autorização no banco, dados mínimos, segredos fora do Git e fotos acessíveis somente a quem pode consultar a OS.
 
-## Supabase — regras obrigatórias
-- Signup público desabilitado; login anônimo desabilitado.
-- Frontend usa só a chave publicável; chave secreta apenas nos secrets da Edge Function.
-- RLS habilitada em **todas** as tabelas de `public`; `GRANT` explícito só a `authenticated`, por tabela e operação; nada a `anon`.
-- Políticas sempre `TO authenticated` **e** com predicado (`private.is_active()` + papel/setor); nunca só "autenticado".
-- UPDATE com `USING` e `WITH CHECK`; lembrar que UPDATE exige política de SELECT.
-- `auth.uid()` sempre como `(select auth.uid())`.
-- Funções `SECURITY DEFINER` só no schema `private`, com `search_path=''`, verificação de `auth.uid()` e `EXECUTE` revogado de `PUBLIC`/`anon`. RPCs públicas são `SECURITY INVOKER`.
-- Views, se houver, `with (security_invoker = true)`.
-- Nunca `user_metadata` para autorização.
-- Rodar `supabase db advisors` antes de cada migration ser commitada.
+## Supabase
+- Signup público e login anônimo desabilitados.
+- Frontend usa chave publicável; chave secreta somente em Edge Function.
+- RLS em todas as tabelas expostas; GRANT explícito somente a `authenticated`, por tabela/operação; `anon` sem acesso.
+- Políticas `TO authenticated` com predicado de usuário ativo, papel e setor.
+- UPDATE com USING e WITH CHECK; UPDATE também exige política SELECT.
+- Papel, atividade e setor obtidos de `profiles`, nunca de `user_metadata`.
+- Funcionário tem um único `sector_id`; gestor pode não ter setor.
+- Funções privilegiadas com privilégio mínimo, `search_path` fixo e EXECUTE restrito.
+- Views, se usadas, devem respeitar RLS (`security_invoker = true`) ou ser substituídas por RPC de projeção mínima.
 
-## Políticas por tabela (resumo)
-| Tabela | SELECT | INSERT | UPDATE | DELETE |
-|---|---|---|---|---|
-| profiles | ativos: todos os perfis (nome/papel) | — (Edge Function) | — (Edge Function) | — |
-| sectors, categories, locations | ativos | gestor | gestor | — |
-| user_sectors | próprio; gestor todos | — (Edge Function) | — | — (Edge Function) |
-| work_orders | gestor; ou `in_sector(sector_id)` | gestor | gestor (não final) ou setor (em andamento/pausada; trigger limita colunas) | — |
-| participants / events | se `can_access_wo` | participants: regra RF-13; events: só trigger | — | participants manuais: quem incluiu/gestor |
-| materials | se `can_access_wo` | setor/gestor, OS não final | autor/gestor | autor/gestor |
-| attachments | se `can_access_wo` | setor/gestor, OS não final | — | autor/gestor |
-| storage.objects (`os-fotos`) | `can_access_wo(pasta)` | idem + OS não final | — | autor/gestor |
+## Privacidade dos perfis
+Não conceder SELECT de todos os campos/linhas de `profiles` a funcionários. Funcionário lê o próprio perfil. Gestores leem perfis para administração. Para adicionar participante, RPC segura verifica que o solicitante é gestor ou participante da OS e retorna somente ID/nome de funcionários ativos do setor; inserção de participante valida o mesmo escopo. Não expor e-mail, papel ou outros campos de administração aos colegas sem necessidade.
 
-## Ameaças e mitigação
-| Ameaça | Mitigação |
-|---|---|
-| Funcionário cria/edita OS via API | política INSERT só gestor; trigger de colunas |
-| Funcionário altera papel/setor | sem grant de escrita em profiles/user_sectors |
-| Acesso a setor alheio | `in_sector` em todas as políticas, inclusive Storage |
-| Usuário desativado com token válido | `is_active()` em toda política + ban + sign-out global |
-| Link de foto vazado | bucket privado, URL assinada de 1 h |
-| Upload abusivo | limite de tamanho/MIME no bucket, 10 por OS |
-| Duplo envio / concorrência | UUID do cliente; `version` nas RPCs |
-| Vazamento em erro/log | mensagens genéricas; sem dados pessoais em logs |
+## Fotos e Storage
+Bucket privado. Reserva de metadado pending antes do upload; trigger serializa limite de dez por OS; policy de Storage exige reserva correspondente e acesso à OS. Leitura apenas para metadados/objetos ready. Limite 5 MB e MIME permitido. URLs assinadas expiram em uma hora. Testar tentativa direta de upload sem reserva, 11ª foto e concorrência.
 
-## Segurança operacional (no produto)
-Bloco opcional por OS (doc 02); texto de aviso fixo: "Este registro não substitui procedimentos, treinamentos e permissões de trabalho da arena."
+## Ameaças a mitigar/testar
+- Funcionário cria/edita OS via API.
+- Funcionário altera papel ou setor.
+- Funcionário acessa setor alheio.
+- Funcionário consulta perfil completo de colega.
+- Usuário desativado usa token ainda válido.
+- URL de foto compartilhada indevidamente.
+- Upload sem reserva, arquivo excessivo ou 11ª foto concorrente.
+- Duplo envio/concorrência de status.
+- Exposição de segredos ou dados pessoais em logs.
 
-## Privacidade
-Dados pessoais limitados a nome, e-mail e participação em OS. Seed e testes com dados fictícios. Fotos devem evitar pessoas identificáveis (orientação na interface). Sem segredos, `.env` ou dados reais no repositório.
+## Bootstrap
+Primeiro gestor deve ser criado uma única vez pelo responsável do projeto, em ambiente confiável, sem endpoint público e sem colocar chave secreta em frontend/repositório. Depois, fluxo normal de gestores pela Edge Function.
 
-## Limite
-Skills não substituem revisão humana. Antes do piloto: suíte de RLS verde, `/security-review` e revisão dos riscos pelo usuário.
+## Repositório público
+O usuário decidiu manter o repositório público por enquanto. Portanto, é proibido adicionar credenciais, chaves, senhas temporárias reais, dados reais de funcionários, fotos operacionais, URLs privadas ou informações internas sensíveis. Usar dados fictícios em seeds/testes. Reavaliar a visibilidade antes de piloto/código com dados reais.
+
+## Privacidade operacional
+Fotos devem evitar pessoas identificáveis sempre que possível. Dados pessoais limitados ao necessário. O aviso de segurança do app não substitui procedimentos, treinamentos e permissões de trabalho da arena.
+
+## Revisão
+Antes do piloto, suíte RLS verde, revisão de segurança e conferência manual do Storage e das Edge Functions. Skills não substituem revisão humana.
