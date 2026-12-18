@@ -26,13 +26,17 @@ Cada etapa termina com evidências e aprovação explícita. Não avançar autom
 **Observação:** quatro alertas moderados de auditoria de dependências foram reportados em `workbox-build/minimatch`; devem ser reavaliados com saída completa do `npm audit` e correção segura antes do piloto. Não fazer downgrade de dependências sem análise.
 
 ## Etapa 3 — Banco, autenticação e permissões
-**Estado:** liberada para iniciar em sessão nova; execução ainda não iniciada.
-- Configurar ambiente Supabase de desenvolvimento/local autorizado.
-- Versionar migrações.
-- Criar perfis, setores, vínculos e Auth.
-- Implementar RLS e testes por papel/setor.
-- Não usar dados reais nem configurar produção sem autorização.
-**Aceite:** login distinto; funcionário não cria OS nem eleva privilégios; acesso restrito; nenhuma chave privilegiada no frontend; testes RLS comprovam isolamento entre setores.
+**Estado:** liberada; prompt preparado; execução ainda não iniciada e aprovação ainda não concedida.
+- Prompt: [`prompts/etapa-3-banco-auth-permissoes.md`](../prompts/etapa-3-banco-auth-permissoes.md).
+- Preparar Supabase local/CLI/Docker; não criar projeto remoto nem fazer deploy.
+- Versionar migrations para setores e perfis.
+- Implementar Auth mínimo, sessão real e troca obrigatória de senha.
+- Implementar RLS/GRANTs e testes pgTAP por papel/setor.
+- Documentar bootstrap seguro do primeiro gestor; nenhuma rota pública de bootstrap.
+- Reavaliar `npm audit` sem downgrade automático.
+- Não implementar OS, Storage ou funcionalidades da Etapa 4.
+**Aceite:** ambiente local reproduzível; funcionário não cria perfil privilegiado nem eleva permissões; usuário inativo perde acesso; testes RLS comprovam isolamento; nenhuma chave privilegiada no frontend/Git.
+**Parada:** ao concluir, atualizar estado e parar para revisão/aprovação explícita do usuário.
 
 ## Etapa 4 — Núcleo das OS
 - Criar OS por gestor e código único gerado no banco.
