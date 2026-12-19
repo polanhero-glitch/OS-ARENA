@@ -2,7 +2,7 @@
 
 **Atualizado:** 19/12/2026 (America/Sao_Paulo)  
 **Projeto:** OS ARENA — homologação exclusiva  
-**Estado:** ambiente gratuito configurado; primeiro gestor fictício criado e login obrigatório validado. G2 continua bloqueado por testes remotos pendentes e backup/restauração. Histórico de migrations reconciliado em 19/12/2026 (PT-02 concluído; §11). CORS da `admin-users` validado em navegador real em 19/12/2026 (PT-05 concluído; §12).
+**Estado:** ambiente gratuito configurado; primeiro gestor fictício criado e login obrigatório validado. G2 continua bloqueado por testes remotos pendentes e backup/restauração. Histórico de migrations reconciliado em 19/12/2026 (PT-02 concluído; §11). CORS da `admin-users` validado em navegador real em 19/12/2026 (PT-05 concluído; §12). Isolamento RLS entre setores validado em banco Supabase local descartável em 19/12/2026 (PT-04 concluído; §13).
 
 ## 1. Separação de ambientes e gates
 
@@ -114,13 +114,13 @@ O código `admin-users/index.ts` lê `ADMIN_USERS_ALLOWED_ORIGINS` em runtime e 
 | PT-01 | Hospedagem HTTPS e acesso ao app | **Concluído** | Pages online em HTTPS; deploy Production bem-sucedido e URL verificada. |
 | PT-02 | Migrations e versão do banco | **Concluído (19/12/2026)** | Cinco migrations aplicadas; histórico remoto reconciliado com os prefixos dos arquivos via `migration repair` (só histórico, nenhum SQL reexecutado). `migration list` alinhado e `db push --dry-run` = “Remote database is up to date”. Ver §11. |
 | PT-03 | Auth e cadastro público desligado | **Concluído** | Signup OFF; Email ON; Site URL e única Redirect URL no Pages. |
-| PT-04 | RLS e isolamento por setor | **Parcial** | Todas as 12 tabelas `public` têm RLS ativo; schema `private` não está exposto via Data API; grants/policies e bucket privado revisados. Falta teste remoto com dois funcionários em setores distintos. |
+| PT-04 | RLS e isolamento por setor | **Concluído (19/12/2026)** | Executado em Supabase **local descartável** (Docker) com as mesmas 5 migrations e o seed do repositório, por decisão do proprietário (opção 3). Gestor + 2 funcionários fictícios (Setor Alfa e Setor Beta, criados pela `admin-users`) e 2 OS: 56/56 verificações aprovadas (leitura e execução permitidas no próprio setor, bloqueadas no outro; gestor lê e atua nos dois). pgTAP 240/240. Banco local resetado ao final; homologação remota não tocada. Ver §13. No remoto já estavam revisados: RLS nas 12 tabelas, schema `private` fora do Data API, grants/policies e bucket privado. |
 | PT-05 | CORS restrito | **Concluído (19/12/2026)** | Chrome real via Playwright: origem do Pages → preflight 204 com `Access-Control-Allow-Origin` exato e POST enviado; `http://localhost:4173` → preflight sem `Access-Control-Allow-Origin` e POST bloqueado pelo navegador. Ver §12. |
 | PT-06 | Contas de teste fictícias | **Parcial** | Um gestor fictício `.test` criado, perfil `gestor` ativo e troca obrigatória de senha. Dois funcionários fictícios ainda não criados; criação pela interface de automação foi bloqueada. |
 | PT-07 | Build e smoke test | **Parcial** | Build/deploy e variáveis confirmados; login do gestor fictício, redirecionamento obrigatório para `/trocar-senha` e logout passaram. Falta smoke de leitura/escrita das OS e Storage com perfis de teste. |
 | PT-08 | Backup e restauração em ambiente descartável | **Não executado — limitação Free** | O painel confirma que Free não inclui backups de projeto/PITR. Necessário definir destino/retention e exportar dump via Supabase CLI; Storage deve ser exportado separadamente; restaurar em ambiente descartável. |
 
-**G2 não está liberado.** PT-02 (§11) e PT-05 (§12) foram concluídos em 19/12/2026. PT-04, PT-06, PT-07 e PT-08 ainda requerem evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
+**G2 não está liberado.** PT-02 (§11), PT-05 (§12) e PT-04 (§13) foram concluídos em 19/12/2026. PT-06, PT-07 e PT-08 ainda requerem evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
 
 ## 5. Verificações de segurança do Supabase
 
@@ -183,7 +183,7 @@ Definir canal único, responsável e horário/prazo de resposta antes de testes 
 
 ## 9. Handoff
 
-Próxima atividade (histórico de migrations já reconciliado em 19/12/2026): obter uma via autorizada para criar dois funcionários fictícios e integrar/validar `admin-users`; testar RLS entre setores com duas contas; definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
+Próxima atividade (histórico de migrations já reconciliado em 19/12/2026): obter uma via autorizada para criar dois funcionários fictícios na homologação e integrar/validar `admin-users` pela tela do app (PT-06/PT-07); isolamento RLS entre setores já validado em banco local descartável (PT-04, §13); definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
 
 
 ## 10. Atualização de execução — 18/12/2026 (horário de Brasília)
@@ -212,7 +212,7 @@ O arquivo `supabase/seed.sql` do repositório foi executado no projeto remoto, c
 - **Histórico de migrations precisava de reconciliação:** o registro remoto usava versões datadas de 19/12/2026, enquanto os prefixos dos cinco arquivos são de 18/12/2026. **Resolvido em 19/12/2026** sem reexecutar SQL (§11).
 
 ### Decisão de gate
-O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-04/PT-06/PT-07/PT-08 ainda estão pendentes (PT-02 e PT-05 concluídos em 19/12/2026). **G2 permanece bloqueado.**
+O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-06/PT-07/PT-08 ainda estão pendentes (PT-02, PT-05 e PT-04 concluídos em 19/12/2026). **G2 permanece bloqueado.**
 
 
 ## Smoke test adicional — recuperação de senha (18/12/2026)
@@ -307,3 +307,37 @@ O CLI rotula o alvo como `production`; é o branch principal interno do Supabase
 - O caminho da função com JWT válido (respostas da própria função) não foi exercitado aqui; ele fica para o smoke autenticado (PT-07). O código aplica os mesmos cabeçalhos CORS a todas as respostas.
 
 **Nada a corrigir.** PT-05 concluído.
+
+
+## 13. Isolamento RLS entre setores (PT-04) — 19/12/2026
+
+**Decisão:** o proprietário escolheu executar o PT-04 em banco descartável (opção 3), porque no Supabase de homologação OS não podem ser apagadas (trigger `before delete` em `work_orders`) e perfis ficam presos às OS por `on delete restrict`: o teste deixaria dados residuais. Foi usado o Supabase **local** em Docker; nenhum projeto remoto foi criado e o Supabase de homologação não foi acessado.
+
+**Ambiente:** Docker 29.10.2; Supabase CLI 3.7.0 (devDependency); stack local já em execução. `npx supabase db reset` aplicou as mesmas 5 migrations da homologação (versões idênticas às de §2.3, conferidas por `migration list`) e `supabase/seed.sql` (setores Alfa, Beta, Gama e Arquivado). Antes do teste: 0 usuários, 0 perfis, 0 OS.
+
+**Script versionado:** `scripts/test-rls-sector-isolation.mjs` (recusa hosts que não sejam localhost/127.0.0.1; senhas geradas e mantidas só em memória, nunca impressas nem gravadas). Ele exercita o caminho real pela API (Auth + PostgREST + Edge Function), sem SQL manual em `auth.users`:
+1. Gestor fictício `gestor.pt04@teste.local` via `bootstrap_first_manager` (mesmo fluxo de `scripts/bootstrap-first-manager.mjs`) e troca obrigatória de senha.
+2. Funcionários `func.alfa.pt04@teste.local` (Setor Alfa) e `func.beta.pt04@teste.local` (Setor Beta) criados pelo gestor via Edge Function `admin-users` (`action: create`), cada um com troca obrigatória de senha no primeiro acesso.
+3. Duas OS fictícias abertas pelo gestor com `wo_create`: `OS-2026-0001` (Alfa) e `OS-2026-0002` (Beta).
+
+**Resultado: 56/56 verificações aprovadas.** Nas tentativas cruzadas foi usada a versão correta da OS, para que o bloqueio venha da regra de acesso e não de conflito de versão.
+
+| Grupo | O que foi verificado (A = funcionário Alfa, B = funcionário Beta, G = gestor) | Resultado |
+|---|---|---|
+| Leitura própria | A e B listam só a OS do próprio setor; leem os eventos dela; leem só o próprio perfil | Aprovado |
+| Leitura cruzada | A/B não leem a OS do outro setor pelo id (0 linhas), nem seus eventos, nem `wo_actor_names` / `wo_participant_candidates` dela (0 linhas) | Bloqueado, como esperado |
+| Execução cruzada (RPC) | `wo_start`, `wo_save_execution`, `wo_complete`, `wo_pause`, `wo_add_material`, `wo_add_participant`, `wo_photo_reserve` na OS do outro setor | Bloqueado: `P0001 work_order_not_found` (14/14) |
+| Escrita direta | `UPDATE` direto em `work_orders` na OS do outro setor | Bloqueado: `42501 permission denied for table work_orders` |
+| Papel | Funcionário abrir OS (mesmo no próprio setor) e cancelar a própria OS | Bloqueado: `P0001 actor_not_active_manager` |
+| Integridade | Após as tentativas cruzadas, as duas OS seguem `aberta`, versão 1, título original | Aprovado |
+| Execução própria | A e B iniciam, registram diagnóstico/observações, adicionam material e concluem a OS do próprio setor | Aprovado |
+| Histórico | Histórico individual de cada funcionário mostra só a própria OS; A consultar o histórico de B | Aprovado / bloqueado (`P0001 forbidden`) |
+| Gestor | Lista as OS e eventos dos dois setores; reabre e adiciona material nas OS de Alfa e Beta; lê as conclusões; consulta o histórico individual de B | Aprovado |
+
+**Regressão:** `npx supabase test db` (pgTAP) → 6 arquivos, 240 testes, `Result: PASS`.
+
+**Limpeza:** `npx supabase db reset` ao final; conferido 0 usuários Auth, 0 perfis, 0 OS e 0 objetos de Storage no banco local. A stack local continua em execução, como estava antes do teste. Nenhum dado foi criado no Supabase de homologação.
+
+**Limites:** o teste prova as regras do banco (RLS, grants e RPCs) com o mesmo schema da homologação, não a infraestrutura remota em si. Upload real de foto não foi feito (só a reserva, bloqueada no outro setor). Funcionários fictícios na homologação e o smoke autenticado de OS/Storage pelo app continuam em PT-06/PT-07.
+
+**PT-04 concluído.**

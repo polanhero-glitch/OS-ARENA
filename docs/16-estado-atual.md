@@ -1,3 +1,5 @@
+> **Atualização operacional vigente (19/12/2026):** isolamento RLS entre setores (PT-04) validado em Supabase local descartável (Docker, mesmas 5 migrations + seed): gestor e 2 funcionários fictícios de setores diferentes, 2 OS, 56/56 verificações aprovadas e pgTAP 240/240. Banco local resetado ao final; homologação remota não tocada. Pendentes para G2: PT-06, PT-07 e PT-08. Evidências em `docs/19-homologacao.md` §13.
+>
 > **Atualização operacional vigente (19/12/2026):** CORS da Edge Function `admin-users` validado em navegador real (Playwright + Chrome): a origem do Pages passa no preflight e o POST é enviado; a origem local não autorizada é bloqueada pelo navegador. PT-05 concluído; PT-04 (isolamento RLS) segue pendente. Evidências em `docs/19-homologacao.md` §12.
 >
 > **Atualização operacional vigente (19/12/2026):** histórico remoto de migrations reconciliado sem reexecutar SQL: as 5 versões remotas agora são iguais aos prefixos dos arquivos; `migration list` alinhado; `db push --dry-run` sem pendências; schema e dados inalterados. PT-02 concluído. Evidências em `docs/19-homologacao.md` §11.
@@ -12,7 +14,7 @@
 
 **Atualizado:** 19/12/2026 (America/Sao_Paulo)  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapas 0–6 aprovadas; Etapa 7 — homologação/pré-piloto em execução. G1 configurado; seed fictício e um primeiro gestor de teste criados; login, troca obrigatória e logout validados. PT-02 (histórico de migrations) e PT-05 (CORS) concluídos em 19/12/2026. G2 continua bloqueado: PT-04 (isolamento remoto), PT-06 (contas fictícias de funcionário), PT-07 (smoke de dados) e PT-08 (backup/restauração) ainda não concluídos. G3/G4 não aprovados nem autorizados.  
+**Etapa atual:** Etapas 0–6 aprovadas; Etapa 7 — homologação/pré-piloto em execução. G1 configurado; seed fictício e um primeiro gestor de teste criados; login, troca obrigatória e logout validados. PT-02 (histórico de migrations), PT-05 (CORS) e PT-04 (isolamento RLS, em banco local descartável) concluídos em 19/12/2026. G2 continua bloqueado: PT-06 (contas fictícias de funcionário), PT-07 (smoke de dados) e PT-08 (backup/restauração) ainda não concluídos. G3/G4 não aprovados nem autorizados.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
