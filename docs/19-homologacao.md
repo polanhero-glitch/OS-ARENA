@@ -2,7 +2,7 @@
 
 **Atualizado:** 19/12/2026 (America/Sao_Paulo)  
 **Projeto:** OS ARENA — homologação exclusiva  
-**Estado:** ambiente gratuito configurado; primeiro gestor fictício criado e login obrigatório validado. G2 continua bloqueado por testes remotos pendentes e backup/restauração. Histórico de migrations reconciliado em 19/12/2026 (PT-02 concluído; §11). CORS da `admin-users` validado em navegador real em 19/12/2026 (PT-05 concluído; §12). Isolamento RLS entre setores validado em banco Supabase local descartável em 19/12/2026 (PT-04 concluído; §13).
+**Estado:** ambiente gratuito configurado; primeiro gestor fictício criado e login obrigatório validado. G2 continua bloqueado por testes remotos pendentes e backup/restauração. Histórico de migrations reconciliado em 19/12/2026 (PT-02 concluído; §11). CORS da `admin-users` validado em navegador real em 19/12/2026 (PT-05 concluído; §12). Isolamento RLS entre setores validado em banco Supabase local descartável em 19/12/2026 (PT-04 concluído; §13). Smoke autenticado de OS/Storage com funcionários fictícios concluído em 19/12/2026 (PT-07; §16).
 
 ## 1. Separação de ambientes e gates
 
@@ -117,10 +117,10 @@ O código `admin-users/index.ts` lê `ADMIN_USERS_ALLOWED_ORIGINS` em runtime e 
 | PT-04 | RLS e isolamento por setor | **Concluído (19/12/2026)** | Executado em Supabase **local descartável** (Docker) com as mesmas 5 migrations e o seed do repositório, por decisão do proprietário (opção 3). Gestor + 2 funcionários fictícios (Setor Alfa e Setor Beta, criados pela `admin-users`) e 2 OS: 56/56 verificações aprovadas (leitura e execução permitidas no próprio setor, bloqueadas no outro; gestor lê e atua nos dois). pgTAP 240/240. Banco local resetado ao final; homologação remota não tocada. Ver §13. No remoto já estavam revisados: RLS nas 12 tabelas, schema `private` fora do Data API, grants/policies e bucket privado. |
 | PT-05 | CORS restrito | **Concluído (19/12/2026)** | Chrome real via Playwright: origem do Pages → preflight 204 com `Access-Control-Allow-Origin` exato e POST enviado; `http://localhost:4173` → preflight sem `Access-Control-Allow-Origin` e POST bloqueado pelo navegador. Ver §12. |
 | PT-06 | Contas de teste fictícias | **Concluído (19/12/2026)** | Tela Usuários integrada à `admin-users`. Dois funcionários fictícios criados pela interface do app na homologação: um no Setor Alfa, outro no Setor Beta, com troca de senha obrigatória pendente. Detalhes em §15. |
-| PT-07 | Build e smoke test | **Parcial** | Build/deploy e variáveis confirmados; login do gestor fictício, redirecionamento obrigatório para `/trocar-senha` e logout passaram. Falta smoke de leitura/escrita das OS e Storage com perfis de teste. |
+| PT-07 | Build e smoke test | **Concluído** | Build/deploy e variáveis confirmados; primeiro login e troca obrigatória dos 2 funcionários; execução, materiais, conclusão, foto (envio/visualização/remoção) e isolamento entre setores pelo app e via REST/Storage; bucket limpo (§16). Observação: funcionário sem "Sair" no layout de celular. |
 | PT-08 | Backup e restauração em ambiente descartável | **Parcial** | Dump via CLI e Storage (bucket vazio) restaurados em Supabase local descartável; schema, RLS, funções, ACLs (89/89) e registros equivalentes (§14). Pendente: destino externo seguro/retenção aprovados e repetição com objetos no Storage. |
 
-**G2 não está liberado.** PT-02 (§11), PT-05 (§12), PT-04 (§13) e PT-06 (§15) foram concluídos em 19/12/2026; PT-08 (§14) está parcial (falta destino externo seguro e teste com objetos no Storage). PT-07 ainda requer evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
+**G2 não está liberado.** PT-02 (§11), PT-05 (§12), PT-04 (§13), PT-06 (§15) e PT-07 (§16) foram concluídos em 19/12/2026; PT-08 (§14) está parcial (falta destino externo seguro e teste com objetos no Storage). A aprovação de G2 depende da avaliação do proprietário. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
 
 ## 5. Verificações de segurança do Supabase
 
@@ -177,12 +177,12 @@ Definir canal único, responsável e horário/prazo de resposta antes de testes 
 - Não há domínio próprio configurado; `pages.dev` é endereço temporário de homologação.
 - Não há SMTP próprio configurado. Se recuperação por e-mail for necessária, isso precisa ser avaliado e testado separadamente.
 - Projeto Supabase e Pages são recursos de homologação. Não reutilizar como produção sem decisão posterior documentada e autorização expressa.
-- Não criar OS, contas de usuários reais, setores reais ou fotos operacionais.
+- Não criar OS reais, contas de usuários reais, setores reais ou fotos operacionais. As duas OS fictícias do PT-07 (§16) foram autorizadas pelo proprietário.
 - O piloto exige G4; produção tem gate e autorização independentes.
 
 ## 9. Handoff
 
-Próxima atividade (histórico de migrations já reconciliado e funcionários fictícios criados pela tela em 19/12/2026, PT-06 §15): smoke autenticado de OS/Storage com as contas de teste (PT-07); isolamento RLS entre setores já validado em banco local descartável (PT-04, §13); definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
+Próxima atividade (histórico de migrations já reconciliado, funcionários fictícios criados pela tela e smoke autenticado de OS/Storage concluído em 19/12/2026, PT-06 §15 e PT-07 §16): concluir o PT-08; isolamento RLS entre setores já validado em banco local descartável (PT-04, §13); definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
 
 
 ## 10. Atualização de execução — 18/12/2026 (horário de Brasília)
@@ -398,7 +398,7 @@ O snapshot resumido deu 33/34 iguais. O único item diferente, `table_grants_md5
 ### 14.5 Status
 **PT-08 parcial.** O procedimento de backup e restauração foi provado (estrutura, RLS, ACLs, funções, registros e configuração do Storage restaurados e equivalentes). Pendências:
 1. **Destino externo seguro e retenção:** o proprietário precisa definir e aprovar. Hoje só existe a cópia no disco local.
-2. **Storage com objetos reais:** a exportação da origem foi validada só com o bucket vazio. Repetir `storage cp` quando houver fotos fictícias (após PT-07).
+2. **Storage com objetos reais:** a exportação da origem foi validada só com o bucket vazio. Repetir `storage cp` quando houver fotos fictícias. O PT-07 (§16) removeu as fotos de teste ao final; o bucket está vazio de novo, então será preciso enviar uma foto fictícia para esse teste.
 3. Login de conta fictícia e abertura de foto no ambiente restaurado não foram testados: a senha da conta não é conhecida e não há fotos.
 
 ---
@@ -434,3 +434,73 @@ O snapshot resumido deu 33/34 iguais. O único item diferente, `table_grants_md5
 
 ### 15.4 Status
 **PT-06 concluído.** Pendências para G2: PT-07 (smoke autenticado de OS/Storage com essas contas) e conclusão do PT-08. O primeiro login dos funcionários (troca obrigatória na homologação) fica para o PT-07.
+
+---
+
+## 16. Smoke autenticado de OS e Storage (PT-07) — 19/12/2026
+
+Autorizado pelo proprietário. Executado no app publicado (`https://os-arena-homologacao.pages.dev`, commit `f47a8d2`), no painel de navegador do Claude Code. Só dados fictícios. O proprietário fez os logins e as trocas de senha; nenhuma senha foi vista, digitada pelo agente ou registrada.
+
+### 16.1 Ponto de partida
+- Repositório sincronizado com `origin/main` (`f47a8d2`).
+- Nenhuma OS na homologação (painel do gestor zerado).
+- Bucket `os-fotos` vazio (`supabase storage ls -r ss:///os-fotos/ --experimental --remote=obgeyxzlixdaoqvageaw` → `paths: []`).
+
+### 16.2 OS criadas (mínimo necessário: uma por setor)
+Criadas pelo gestor fictício pela tela **Nova OS**. OS não podem ser apagadas fisicamente; ficam registradas aqui:
+
+| Código | Título | Setor | Categoria | Local | Prioridade | Estado final |
+|---|---|---|---|---|---|---|
+| `OS-2026-0001` | [PT-07] Teste fictício Setor Alfa | Setor Alfa | Elétrica | Bloco 2 · Sala fictícia A | Normal | **Concluída** (1 conclusão) |
+| `OS-2026-0002` | [PT-07] Teste fictício Setor Beta | Setor Beta | Hidráulica | Área externa · Ponto fictício B | Normal | **Concluída** (1 conclusão) |
+
+Eventos de cada OS: `criada` → `iniciada` → `concluida`. Cada uma tem 1 material fictício, 0 fotos e 1 relatório de conclusão fictício.
+
+### 16.3 Primeiro login e troca obrigatória
+| Conta | Resultado |
+|---|---|
+| `funcionario.alfa@os-arena.test` | Primeiro login com senha temporária levou à troca obrigatória; depois: `role=funcionario`, `active=true`, `must_change_password=false` (lido via REST com a sessão da própria conta) |
+| `funcionario.beta@os-arena.test` | Idem |
+
+### 16.4 Smoke por funcionário
+| Verificação | Alfa (`OS-2026-0001`) | Beta (`OS-2026-0002`) |
+|---|---|---|
+| Início e lista **OS do setor** | Só a própria OS; "1 OS no total" | Só a própria OS; "1 OS no total" |
+| Leitura da OS | Detalhe completo | Detalhe completo |
+| Iniciar execução | "Execução iniciada."; estado `em_andamento` | Idem |
+| Diagnóstico e observações | Salvos e conferidos via REST | "Execução salva."; conferidos via REST |
+| Material | "Fita isolante fictícia", 2 un | "Veda-rosca fictício", 1 un |
+| Participante | Incluído automaticamente | Incluído automaticamente |
+| Upload de foto (galeria) | "Foto enviada."; 1/10 | 1/10; "Restam 9 de 10" |
+| Visualização | Imagem renderizada (64 px); download por URL assinada com 179 B e SHA-256 igual ao arquivo enviado | Idem |
+| URL pública do objeto | 400 (bucket privado) | 400 |
+| Remoção da foto | 0/10; linha em `work_order_photos` removida; objeto sumiu do bucket (CLI) | Idem; leitura autenticada do objeto → 400 |
+| Conclusão com relatório | "OS concluída."; `concluida`, `completion_count=1` | Idem |
+| **Meu perfil** → histórico individual | `OS-2026-0001` Concluída | `OS-2026-0002` Concluída |
+
+Arquivo de teste: PNG fictício 64×64, 179 B, SHA-256 `ee8e1a1f96befa6a6d651a1e11e5055adaf98c4493abc58fc4f48276165a5678`, fora do repositório.
+
+### 16.5 Isolamento entre setores (cada conta com a própria sessão)
+| Tentativa | Alfa → OS da Beta | Beta → OS da Alfa |
+|---|---|---|
+| Abrir `/os/<código do outro setor>` no app | "OS não encontrada… pode pertencer a outro setor" | Idem |
+| `GET work_orders?code=eq.<outro>` | 200, `[]` | 200, `[]` |
+| `GET` em eventos, materiais, conclusões e fotos da OS do outro setor | — | 200, `[]` nas quatro tabelas (OS da Alfa já com dados) |
+| `PATCH work_orders` direto na OS do outro setor | — | 403 `permission denied for table work_orders` (escrita só pelas RPCs) |
+| Listar a pasta da OS do outro setor no Storage | — | 200, `[]` |
+| Enviar arquivo para a pasta da OS do outro setor | — | 403 `new row violates row-level security policy` (nada gravado) |
+
+### 16.6 Limpeza do Storage
+`supabase storage ls -r ss:///os-fotos/ ... --remote=obgeyxzlixdaoqvageaw` após cada remoção e ao final: `paths: []`. Nenhum arquivo de teste ficou no bucket. As contas Alfa e Beta saíram ao final (token local removido).
+
+### 16.7 Observações
+1. **Sem botão "Sair" para funcionário no celular.** No layout estreito, o funcionário só tem Início, OS do setor e Meu perfil; o "Sair" fica na barra lateral, que só aparece em telas largas (o gestor tem "Sair" em **Mais**). Para sair foi preciso alargar a janela. Não corrigido aqui (fora do escopo do PT-07); recomenda-se corrigir antes dos testes em aparelhos.
+2. O painel de navegador do Claude Code bloqueia `confirm()` nativo, então "Remover foto" não seguia. Para o teste, o `confirm` foi substituído uma única vez na página (mensagem conferida: "Remover esta foto da OS?") e o botão real foi clicado. Limitação da ferramenta, não do app; confirmar nos aparelhos.
+3. Após remover a foto, a URL assinada antiga ainda abriu **no mesmo navegador** (cópia em cache local). Pela máquina (curl) e com `cache: 'reload'` a mesma URL respondeu 400, e o CLI confirmou o bucket vazio. O objeto foi apagado no servidor; o cache local só dura até a URL assinada expirar (1 h). Não há cache do Storage no service worker (`runtimeCaching: []`).
+4. A cada navegação o console mostrou "An unknown error occurred when fetching the script." e a página não ficou controlada por service worker. Provável restrição do painel ao registrar o service worker; o app funcionou. Verificar a instalação do PWA nos aparelhos (P-13).
+
+### 16.8 Verificações locais
+Só documentação mudou neste registro. Typecheck, oxlint e build OK; E2E local 27/27 (Supabase local, dados fictícios).
+
+### 16.9 Status
+**PT-07 concluído** (com a observação 1 registrada). Pendência para G2: conclusão do PT-08 (destino externo seguro aprovado pelo proprietário; o bucket voltou a ficar vazio, então a repetição de `storage cp` com objetos ainda exige fotos fictícias presentes no momento do backup). **G2 não foi declarado aprovado**: depende de avaliação do proprietário.
