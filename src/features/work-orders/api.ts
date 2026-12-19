@@ -183,13 +183,13 @@ export const isApiError = (err: unknown, code: string) => err instanceof ApiErro
 export const isStale = (err: unknown) =>
   ['version_conflict', 'work_order_final', 'invalid_transition', 'execution_not_editable'].some((code) => isApiError(err, code))
 
-function db() {
+export function db() {
   if (!supabase) throw new ApiError('not_configured')
   return supabase
 }
 
 /** Executa uma chamada do supabase-js e converte erros (inclusive de rede) em ApiError. */
-async function run<T>(call: () => PromiseLike<{ data: T; error: DbError | null }>): Promise<T> {
+export async function run<T>(call: () => PromiseLike<{ data: T; error: DbError | null }>): Promise<T> {
   let result: { data: T; error: DbError | null }
   try {
     result = await call()
@@ -202,7 +202,7 @@ async function run<T>(call: () => PromiseLike<{ data: T; error: DbError | null }
 }
 
 /** Como `run`, para chamadas que retornam lista: `null` vira lista vazia. */
-async function runList<T>(call: () => PromiseLike<{ data: T[] | null; error: DbError | null }>): Promise<T[]> {
+export async function runList<T>(call: () => PromiseLike<{ data: T[] | null; error: DbError | null }>): Promise<T[]> {
   return (await run(call)) ?? []
 }
 

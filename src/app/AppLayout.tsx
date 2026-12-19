@@ -1,9 +1,6 @@
-import { useMemo } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
-import { DemoProvider, useDemo } from './demo-store'
+import { NavLink, Outlet } from 'react-router'
 import { useAuth, useProfile } from './auth'
 import { AuthGate } from './AuthGate'
-import type { User } from '../types/domain'
 import { useOnline } from '../lib/hooks'
 import { Icon, type IconName } from '../components/Icon'
 import { Avatar, OfflineNotice } from '../components/ui'
@@ -60,46 +57,11 @@ function NavItemLink({ item }: { item: NavItem }) {
   )
 }
 
-/** Ferramentas do protótipo (tela de Usuários), só em desenvolvimento com VITE_DEMO_MODE=true. Não troca identidade. */
-function DemoBar() {
-  const { state, actions } = useDemo()
-  return (
-    <div className="demo-bar">
-      <p className="demo-bar__text">
-        <strong>Modo protótipo (dev).</strong> A tela de Usuários ainda é fictícia e fica só nesta aba.
-      </p>
-      <label>
-        <input
-          type="checkbox"
-          checked={state.simulateFailure}
-          onChange={(event) => actions.setSimulateFailure(event.target.checked)}
-        />
-        Simular falha ao salvar
-      </label>
-    </div>
-  )
-}
-
-const SHOW_DEMO_BAR = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true'
-
 export function AppLayout() {
   return (
     <AuthGate>
-      <AuthenticatedApp />
-    </AuthGate>
-  )
-}
-
-function AuthenticatedApp() {
-  const profile = useProfile()
-  const user = useMemo<User>(
-    () => ({ id: profile.id, name: profile.name, email: profile.email, role: profile.role, sectorId: profile.sectorId, active: profile.active }),
-    [profile],
-  )
-  return (
-    <DemoProvider user={user} sectorName={profile.sectorName}>
       <Shell />
-    </DemoProvider>
+    </AuthGate>
   )
 }
 
@@ -107,8 +69,6 @@ function Shell() {
   const { signOut } = useAuth()
   const profile = useProfile()
   const online = useOnline()
-  const { pathname } = useLocation()
-  const demoScreen = pathname.startsWith('/usuarios')
 
   const isManager = profile.role === 'gestor'
   const sidebar = isManager ? MANAGER_SIDEBAR : [{ items: STAFF_NAV }]
@@ -119,7 +79,6 @@ function Shell() {
       <a className="skip-link" href="#conteudo">
         Pular para o conteúdo
       </a>
-      {SHOW_DEMO_BAR ? <DemoBar /> : null}
       <div className="layout">
         <nav className="sidebar" aria-label="Navegação principal">
           <div className="sidebar__brand">
@@ -154,14 +113,6 @@ function Shell() {
               <OfflineNotice online={online} />
             </div>
           )}
-          {demoScreen ? (
-            <div className="page" style={{ marginBottom: 16 }}>
-              <p className="banner banner--info" role="note">
-                Tela de demonstração: a lista de usuários abaixo ainda é fictícia e fica só nesta aba. OS, setores, categorias e
-                locais já usam o banco.
-              </p>
-            </div>
-          ) : null}
           <Outlet />
         </main>
       </div>

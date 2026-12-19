@@ -23,7 +23,7 @@ Copie `.env.example` para `.env.local` (ignorado pelo Git) e preencha com o que 
 
 Nunca coloque a chave secreta/`service_role` em variável `VITE_*`: tudo com esse prefixo vai para o navegador. Sem as variáveis, a tela de login mostra orientação de configuração.
 
-`VITE_DEMO_MODE=true` (apenas em `npm run dev`) exibe a barra de simulação de falha. Em build de produção ela não existe.
+`VITE_DEMO_MODE` não tem mais efeito: a barra de simulação e os dados de demonstração foram removidos no PT-06 (19/12/2026).
 
 ## Primeiro gestor (bootstrap)
 Não há cadastro público, rota ou função de bootstrap. Use o script local:
@@ -39,7 +39,7 @@ Remove-Item Env:SUPABASE_SECRET_KEY
 - Se o perfil falhar, a conta Auth é apagada (sem órfãos).
 - Use apenas e-mails fictícios (`@exemplo.test`). Não cole a senha em issues, commits ou prints.
 
-Demais usuários são criados pelo gestor via Edge Function `admin-users` (JWT obrigatório; a função confere no banco se o chamador é gestor ativo). A tela de usuários do app ainda usa dados de demonstração; sua integração com a função fica para etapa a definir.
+Demais usuários são criados pelo gestor via Edge Function `admin-users` (JWT obrigatório; a função confere no banco se o chamador é gestor ativo). A tela **Usuários** do app usa essa função (desde o PT-06, 19/12/2026): criar (senha temporária gerada pelo servidor e mostrada uma única vez), editar nome/setor, desativar, reativar e gerar nova senha temporária. A lista vem de `profiles` via RLS; o e-mail só aparece no resultado da criação, porque `profiles` não guarda e-mail. O gestor não altera o próprio cadastro pela tela.
 
 ## Modelo de permissões (resumo)
 - `public.sectors` e `public.profiles` com RLS ativo; papel e setor vêm de `profiles`, nunca de `user_metadata`.
@@ -60,3 +60,5 @@ select u.id from auth.users u left join public.profiles p on p.id = u.id where p
 - pgTAP: `npx supabase test db` (RLS, RPCs administrativas, troca de senha).
 - Edge Function (unidade): `cd supabase/functions/admin-users; deno test`.
 - Edge Function (runtime): `npx supabase functions serve` e chamadas HTTP com JWT de usuários fictícios.
+- E2E (Playwright, `npm run test:e2e`, porta 4173): o CORS da `admin-users` só libera `localhost:5173` quando `ADMIN_USERS_ALLOWED_ORIGINS` não está definida. Para `e2e/users.spec.ts`, sirva a função com um arquivo de ambiente **fora do Git** contendo `ADMIN_USERS_ALLOWED_ORIGINS=http://localhost:4173,http://127.0.0.1:4173,http://localhost:5173` e rode `npx supabase functions serve --env-file <arquivo>`.
+- O `global-setup` da E2E cria uma "Gestora E2E" a cada execução. O pgTAP `02_admin_rpcs` supõe um único gestor ativo; depois de rodar a E2E, faça `npx supabase db reset` antes de `npx supabase test db`.

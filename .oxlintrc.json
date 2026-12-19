@@ -7,7 +7,7 @@
   },
   "overrides": [
     {
-      "files": ["src/app/router.tsx", "src/app/demo-store.tsx", "src/app/toast.tsx"],
+      "files": ["src/app/router.tsx", "src/app/toast.tsx"],
       "rules": { "react/only-export-components": "off" }
     }
   ]
