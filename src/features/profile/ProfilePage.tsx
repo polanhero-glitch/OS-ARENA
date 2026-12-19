@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useProfile } from '../../app/auth'
+import { useAuth, useProfile } from '../../app/auth'
+import { Icon } from '../../components/Icon'
 import { formatDateTime } from '../../lib/format'
 import { Avatar, EmptyState, ErrorState, PageHeader, Skeleton, StatusBadge } from '../../components/ui'
 import { fetchIndividualHistory, fetchPeople, useResource } from '../work-orders/api'
@@ -90,6 +91,7 @@ export function IndividualHistory({ person, manager }: { person: { id: string; n
 
 export default function ProfilePage() {
   const user = useProfile()
+  const { signOut } = useAuth()
 
   return (
     <div className="page">
@@ -115,6 +117,11 @@ export default function ProfilePage() {
           <Link className="btn btn--secondary" to="/trocar-senha">
             Trocar minha senha
           </Link>
+          {/* Em telas estreitas a barra lateral (com o Sair) fica oculta; no desktop o Sair já está nela. */}
+          <button type="button" className="btn btn--ghost mobile-only" onClick={() => signOut()}>
+            <Icon name="logout" size={18} />
+            Sair
+          </button>
         </div>
       </section>
       <IndividualHistory person={user} manager={user.role === 'gestor'} />

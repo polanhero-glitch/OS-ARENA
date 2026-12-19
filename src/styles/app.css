@@ -1535,3 +1535,10 @@ a.stat:hover {
 .btn:has(input:focus-visible) {
   box-shadow: var(--focus);
 }
+
+/* Só em telas estreitas (sem barra lateral). Fica no fim para vencer `display` de .btn e afins. */
+@media (min-width: 1024px) {
+  .mobile-only {
+    display: none !important;
+  }
+}

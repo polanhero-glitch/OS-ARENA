@@ -3,7 +3,8 @@
 ## Navegação
 - **Celular:** barra inferior fixa (máx. 4 itens). **Desktop (≥1024 px):** barra lateral com os mesmos itens.
 - Gestor: **Início · OS · Nova OS · Mais** (Mais = Setores, Usuários, Categorias, Locais, Meu perfil, Sair).
-- Funcionário: **Início · OS · Meu perfil**.
+- Funcionário: **Início · OS · Meu perfil** (Meu perfil tem **Sair** no celular).
+- **Sair:** no desktop fica no rodapé da barra lateral; no celular, em **Mais** (gestor) e em **Meu perfil** (todos). O botão do perfil só aparece abaixo de 1024 px.
 - Rotas: `/login`, `/esqueci-senha`, `/redefinir-senha`, `/` (início), `/os`, `/os/nova`, `/os/:code`, `/os/:code/editar`, `/perfil`, `/usuarios`, `/usuarios/:id`, `/setores`, `/categorias`, `/locais`. Rotas de gestor protegidas na interface e no banco.
 
 ## Telas

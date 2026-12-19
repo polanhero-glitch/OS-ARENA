@@ -34,7 +34,7 @@ Usuários de teste: gestor A, funcionário B (setor 1), funcionário C (setor 2)
 - Participações e OS sobrevivem à desativação do usuário.
 
 ## E2E (Playwright)
-Implementado na Etapa 6 em `e2e/` (`playwright.config.ts`, `scripts/e2e.mjs`). Requer `npx supabase start`; o script lê `supabase status`, faz build (pule com `npm run test:e2e -- --no-build`), sobe `vite preview` em 4173 e cria usuários fictícios via API admin local. Cobertos hoje: itens 1, 3 e 5, início/conclusão/reabertura do item 2, troca obrigatória de senha, bloqueio de telas de gestor, falha de API, manifest/SW/cache/atualização, recuperação de arquivo de tela indisponível após nova versão (`e2e/chunk-reload.spec.ts`) e larguras 360–1280. Pausa, materiais, fotos, cancelamento e desativação seguem cobertos por pgTAP/Storage HTTP.
+Implementado na Etapa 6 em `e2e/` (`playwright.config.ts`, `scripts/e2e.mjs`). Requer `npx supabase start`; o script lê `supabase status`, faz build (pule com `npm run test:e2e -- --no-build`), sobe `vite preview` em 4173 e cria usuários fictícios via API admin local. Cobertos hoje: itens 1, 3 e 5, início/conclusão/reabertura do item 2, troca obrigatória de senha, bloqueio de telas de gestor, falha de API, manifest/SW/cache/atualização, recuperação de arquivo de tela indisponível após nova versão (`e2e/chunk-reload.spec.ts`) larguras 360–1280 e saída (Sair) de gestor e funcionário em tela estreita, de tablet e larga (`e2e/logout.spec.ts`). Pausa, materiais, fotos, cancelamento e desativação seguem cobertos por pgTAP/Storage HTTP.
 1. Gestor cria OS → código exibido → aparece na lista do setor.
 2. Funcionário inicia, pausa, retoma, registra diagnóstico, material e foto, conclui → OS no histórico geral e no perfil.
 3. Funcionário de outro setor não vê a OS.
