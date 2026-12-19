@@ -2,7 +2,7 @@
 
 **Atualizado:** 19/12/2026 (America/Sao_Paulo)  
 **Projeto:** OS ARENA — homologação exclusiva  
-**Estado:** ambiente gratuito configurado; primeiro gestor fictício criado e login obrigatório validado. G2 continua bloqueado por testes remotos pendentes e backup/restauração. Histórico de migrations reconciliado em 19/12/2026 (PT-02 concluído; ver §11).
+**Estado:** ambiente gratuito configurado; primeiro gestor fictício criado e login obrigatório validado. G2 continua bloqueado por testes remotos pendentes e backup/restauração. Histórico de migrations reconciliado em 19/12/2026 (PT-02 concluído; §11). CORS da `admin-users` validado em navegador real em 19/12/2026 (PT-05 concluído; §12).
 
 ## 1. Separação de ambientes e gates
 
@@ -105,7 +105,7 @@ Não há cadastro público. O fluxo de criação de usuários permanece restrito
 
 O código `admin-users/index.ts` lê `ADMIN_USERS_ALLOWED_ORIGINS` em runtime e usa localhost como fallback quando a variável não existe. A variável agora existe no ambiente remoto. A documentação oficial do Supabase informa que Secrets novos ficam disponíveis às Edge Functions sem redeploy: https://supabase.com/docs/guides/functions/secrets.
 
-**Teste ainda pendente:** executar uma chamada/preflight de origem permitida (Pages) e outra de origem não permitida, comprovando cabeçalho `Access-Control-Allow-Origin` apenas para a origem aprovada. Não marcar PT-05 como concluído antes da evidência.
+**Teste executado em 19/12/2026:** preflight aceito para a origem do Pages e bloqueado para origem local não autorizada, em Chrome real via Playwright. Evidências na §12.
 
 ## 4. Matriz de prontidão G2 (PT-01 a PT-08)
 
@@ -115,12 +115,12 @@ O código `admin-users/index.ts` lê `ADMIN_USERS_ALLOWED_ORIGINS` em runtime e 
 | PT-02 | Migrations e versão do banco | **Concluído (19/12/2026)** | Cinco migrations aplicadas; histórico remoto reconciliado com os prefixos dos arquivos via `migration repair` (só histórico, nenhum SQL reexecutado). `migration list` alinhado e `db push --dry-run` = “Remote database is up to date”. Ver §11. |
 | PT-03 | Auth e cadastro público desligado | **Concluído** | Signup OFF; Email ON; Site URL e única Redirect URL no Pages. |
 | PT-04 | RLS e isolamento por setor | **Parcial** | Todas as 12 tabelas `public` têm RLS ativo; schema `private` não está exposto via Data API; grants/policies e bucket privado revisados. Falta teste remoto com dois funcionários em setores distintos. |
-| PT-05 | CORS restrito | **Parcial** | Secret configurado para origem exata; falta teste positivo/negativo de preflight/chamada. |
+| PT-05 | CORS restrito | **Concluído (19/12/2026)** | Chrome real via Playwright: origem do Pages → preflight 204 com `Access-Control-Allow-Origin` exato e POST enviado; `http://localhost:4173` → preflight sem `Access-Control-Allow-Origin` e POST bloqueado pelo navegador. Ver §12. |
 | PT-06 | Contas de teste fictícias | **Parcial** | Um gestor fictício `.test` criado, perfil `gestor` ativo e troca obrigatória de senha. Dois funcionários fictícios ainda não criados; criação pela interface de automação foi bloqueada. |
 | PT-07 | Build e smoke test | **Parcial** | Build/deploy e variáveis confirmados; login do gestor fictício, redirecionamento obrigatório para `/trocar-senha` e logout passaram. Falta smoke de leitura/escrita das OS e Storage com perfis de teste. |
 | PT-08 | Backup e restauração em ambiente descartável | **Não executado — limitação Free** | O painel confirma que Free não inclui backups de projeto/PITR. Necessário definir destino/retention e exportar dump via Supabase CLI; Storage deve ser exportado separadamente; restaurar em ambiente descartável. |
 
-**G2 não está liberado.** PT-02 foi concluído em 19/12/2026 pela reconciliação do histórico (§11). PT-04, PT-05, PT-06, PT-07 e PT-08 ainda requerem evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
+**G2 não está liberado.** PT-02 (§11) e PT-05 (§12) foram concluídos em 19/12/2026. PT-04, PT-06, PT-07 e PT-08 ainda requerem evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
 
 ## 5. Verificações de segurança do Supabase
 
@@ -174,7 +174,7 @@ Definir canal único, responsável e horário/prazo de resposta antes de testes 
 
 - Plano Free escolhido para homologação inicial, sem upgrade pago autorizado. Reavaliar limites, pausas, backup e custos antes de qualquer uso operacional contínuo.
 - O painel Security Issues identificou a proteção contra senhas vazadas desativada. A documentação do Supabase informa que esse recurso exige Pro ou superior; manter como limitação conhecida do plano Free, sem upgrade automático.
-- A configuração CORS está no segredo `ADMIN_USERS_ALLOWED_ORIGINS`, com origem exata do Pages. O teste browser de preflight não foi concluído: a automação disponível não executa JavaScript `fetch()` no contexto da página. Uma navegação direta ao endpoint sem token respondeu `UNAUTHORIZED_NO_AUTH_HEADER`, o que confirma exigência de autenticação, mas não prova CORS.
+- A configuração CORS está no segredo `ADMIN_USERS_ALLOWED_ORIGINS`, com origem exata do Pages. O teste de preflight em navegador foi concluído em 19/12/2026 com Playwright (§12). Antes disso, uma navegação direta ao endpoint sem token respondeu `UNAUTHORIZED_NO_AUTH_HEADER`, o que confirma exigência de autenticação, mas não prova CORS.
 - Não há domínio próprio configurado; `pages.dev` é endereço temporário de homologação.
 - Não há SMTP próprio configurado. Se recuperação por e-mail for necessária, isso precisa ser avaliado e testado separadamente.
 - Projeto Supabase e Pages são recursos de homologação. Não reutilizar como produção sem decisão posterior documentada e autorização expressa.
@@ -183,7 +183,7 @@ Definir canal único, responsável e horário/prazo de resposta antes de testes 
 
 ## 9. Handoff
 
-Próxima atividade (histórico de migrations já reconciliado em 19/12/2026): obter uma via autorizada para criar dois funcionários fictícios e integrar/validar `admin-users`; executar teste CORS por preflight com Origin; testar RLS entre setores com duas contas; definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
+Próxima atividade (histórico de migrations já reconciliado em 19/12/2026): obter uma via autorizada para criar dois funcionários fictícios e integrar/validar `admin-users`; testar RLS entre setores com duas contas; definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
 
 
 ## 10. Atualização de execução — 18/12/2026 (horário de Brasília)
@@ -206,13 +206,13 @@ O arquivo `supabase/seed.sql` do repositório foi executado no projeto remoto, c
 - Dois avisos informativos no schema privado permanecem: tabelas internas com RLS sem policies; não adicionar policies permissivas só para silenciar o linter. O acesso pretendido é por helpers internos/ambiente administrativo.
 
 ### Limitações e bloqueios descobertos
-- CORS ainda não foi validado por preflight do navegador. A variável está configurada, mas o teste requer execução de `fetch()` na origem da hospedagem; automação de navegador atual não fornece console/JS.
+- CORS não tinha sido validado por preflight do navegador nesta data. **Resolvido em 19/12/2026** com Playwright (§12).
 - Supabase Free não inclui backups automáticos de projeto/PITR. Backup manual e restauração descartável continuam obrigatórios antes de G2.
 - Security Issues sinaliza proteção contra senhas vazadas desabilitada. Supabase documenta esse recurso como Pro+; não fazer upgrade sem autorização.
 - **Histórico de migrations precisava de reconciliação:** o registro remoto usava versões datadas de 19/12/2026, enquanto os prefixos dos cinco arquivos são de 18/12/2026. **Resolvido em 19/12/2026** sem reexecutar SQL (§11).
 
 ### Decisão de gate
-O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-04/PT-05/PT-06/PT-07/PT-08 ainda estão pendentes (PT-02 concluído em 19/12/2026). **G2 permanece bloqueado.**
+O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-04/PT-06/PT-07/PT-08 ainda estão pendentes (PT-02 e PT-05 concluídos em 19/12/2026). **G2 permanece bloqueado.**
 
 
 ## Smoke test adicional — recuperação de senha (18/12/2026)
@@ -281,3 +281,29 @@ O CLI rotula o alvo como `production`; é o branch principal interno do Supabase
 **Observação de formato:** os registros recriados por `repair --status applied` seguem o formato padrão do CLI: `name` sem o prefixo de versão (ex.: `auth_profiles_sectors`) e `statements` dividido em vários comandos a partir do arquivo local. Isso é esperado e não indica diferença de conteúdo.
 
 **Regra daqui em diante:** novas migrations devem ser criadas como arquivo versionado e aplicadas pelo fluxo do CLI (`db push`, precedido de `--dry-run` e com autorização da etapa), para que versão remota e prefixo local continuem iguais.
+
+
+## 12. Validação CORS da Edge Function `admin-users` — 19/12/2026
+
+> Na solicitação do proprietário este teste foi chamado de "PT-04". Na matriz desta página, CORS é o **PT-05**; PT-04 continua sendo o isolamento RLS entre setores, ainda pendente. O resultado é registrado em PT-05.
+
+**Ambiente:** Playwright 1.66.1 (`@playwright/test` do projeto) dirigindo o Google Chrome 159.0.8154.108 instalado (canal `chrome`), sem cabeçalho `Origin` forjado: cada `fetch()` rodou dentro de uma página carregada na origem testada. Endpoint: `https://obgeyxzlixdaoqvageaw.supabase.co/functions/v1/admin-users`. Requisição: `POST` com `Content-Type: application/json` e `Authorization: Bearer` com token **inválido fictício** (gera preflight). Nenhuma credencial, conta ou dado foi usado ou alterado. Pages no commit `93b982f` (deploy automático Cloudflare Pages concluído com sucesso).
+
+**Origem autorizada — `https://os-arena-homologacao.pages.dev` (página `/login` real):**
+- Preflight `OPTIONS` → **204**, com `Access-Control-Allow-Origin: https://os-arena-homologacao.pages.dev`, `Access-Control-Allow-Methods: POST, OPTIONS`, `Access-Control-Allow-Headers: authorization, x-client-info, apikey, content-type`, `Access-Control-Max-Age: 600`, `Vary: Accept-Encoding, Origin`.
+- O navegador **enviou o POST** e o `fetch()` resolveu com status **401** `{"code":"UNAUTHORIZED_INVALID_JWT_FORMAT","message":"Invalid JWT"}`. É a rejeição do token inválido pelo gateway (`verify_jwt=true`), esperada; não é falha de CORS.
+- **Resultado: aprovado.**
+
+**Origem não autorizada — `http://localhost:4173` (servidor HTTP local temporário):**
+- Preflight `OPTIONS` → 204 **sem** `Access-Control-Allow-Origin` nem `Allow-Methods`/`Allow-Headers` (apenas `Vary: Accept-Encoding, Origin`).
+- O navegador **bloqueou o POST** (`net::ERR_FAILED`, `corsError: PreflightMissingAllowOriginHeader`); o `fetch()` falhou com `TypeError: Failed to fetch` e o console registrou o bloqueio por CORS policy. O POST não chegou ao servidor.
+- **Resultado: aprovado.**
+
+**Conferência direta (curl, preflight com `Origin` explícito):** mesma resposta. Para a origem do Pages, 204 com `Access-Control-Allow-Origin` exato; para `http://localhost:4173`, 204 sem cabeçalhos CORS.
+
+**Observações:**
+- Uma primeira tentativa com origem `http://localhost` simulada por `page.route` foi descartada. Com interceptação ativa, o próprio Playwright responde o preflight e devolve a origem pedida, o que não reflete o servidor. O teste válido usou um servidor local real.
+- As respostas 401 do gateway do Supabase (token ausente ou inválido, antes de a função rodar) trazem `Access-Control-Allow-Origin: *`. Elas só contêm a mensagem de erro, e uma requisição com `Authorization` de origem não autorizada nem chega a ser enviada, porque o preflight falha. Não é preciso corrigir; fica só como registro.
+- O caminho da função com JWT válido (respostas da própria função) não foi exercitado aqui; ele fica para o smoke autenticado (PT-07). O código aplica os mesmos cabeçalhos CORS a todas as respostas.
+
+**Nada a corrigir.** PT-05 concluído.

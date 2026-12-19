@@ -1,3 +1,5 @@
+> **Atualização operacional vigente (19/12/2026):** CORS da Edge Function `admin-users` validado em navegador real (Playwright + Chrome): a origem do Pages passa no preflight e o POST é enviado; a origem local não autorizada é bloqueada pelo navegador. PT-05 concluído; PT-04 (isolamento RLS) segue pendente. Evidências em `docs/19-homologacao.md` §12.
+>
 > **Atualização operacional vigente (19/12/2026):** histórico remoto de migrations reconciliado sem reexecutar SQL: as 5 versões remotas agora são iguais aos prefixos dos arquivos; `migration list` alinhado; `db push --dry-run` sem pendências; schema e dados inalterados. PT-02 concluído. Evidências em `docs/19-homologacao.md` §11.
 >
 > **Atualização operacional vigente (18/12/2026):** G1 configurou a homologação Free. Seed fictício e gestor de teste criados; login, troca obrigatória, logout e rota informativa de recuperação de senha verificados. G2 continua bloqueado: faltam contas fictícias de funcionário, prova CORS, smoke de OS/Storage com contas de teste e backup/restauração. Consulte `docs/19-homologacao.md`.  
@@ -10,7 +12,7 @@
 
 **Atualizado:** 19/12/2026 (America/Sao_Paulo)  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapas 0–6 aprovadas; Etapa 7 — homologação/pré-piloto em execução. G1 configurado; seed fictício e um primeiro gestor de teste criados; login, troca obrigatória e logout validados. PT-02 (histórico de migrations) concluído em 19/12/2026. G2 continua bloqueado: PT-04 (isolamento remoto), PT-05 (preflight CORS), PT-06 (contas fictícias de funcionário), PT-07 (smoke de dados) e PT-08 (backup/restauração) ainda não concluídos. G3/G4 não aprovados nem autorizados.  
+**Etapa atual:** Etapas 0–6 aprovadas; Etapa 7 — homologação/pré-piloto em execução. G1 configurado; seed fictício e um primeiro gestor de teste criados; login, troca obrigatória e logout validados. PT-02 (histórico de migrations) e PT-05 (CORS) concluídos em 19/12/2026. G2 continua bloqueado: PT-04 (isolamento remoto), PT-06 (contas fictícias de funcionário), PT-07 (smoke de dados) e PT-08 (backup/restauração) ainda não concluídos. G3/G4 não aprovados nem autorizados.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -120,7 +122,7 @@ Implementado:
   - Code review: 1 achado relevante corrigido — após atualização do SW, uma aba antiga podia pedir um arquivo de tela (rota lazy) que não existe mais e cair na tela de erro padrão do roteador. Correção em `src/app/router.tsx`: recarrega uma única vez (marcador em `sessionStorage`) e, se persistir, mostra "Não foi possível abrir esta tela" com "Recarregar" (`errorElement` nas rotas). Coberto por `e2e/chunk-reload.spec.ts` (2 cenários).
   - Security review: nenhuma vulnerabilidade alta/média confirmada no diff. Chaves privilegiadas só no ambiente da Edge Function e dos scripts locais (frontend expõe apenas `VITE_*`); cache do SW só com o shell (sem dados/fotos do Supabase); sem `dangerouslySetInnerHTML`/logs sensíveis; SQL do setup E2E só com constantes de teste. Risco condicional pré-existente: CORS de `admin-users` (padrão localhost) deve ser restrito ao domínio real em P-14. Recomendação futura: acompanhar os 4 alertas moderados do `npm audit`.
 - Riscos aceitos/documentados: `npm audit` com 4 alertas moderados em `glob/minimatch` via `workbox-build` (somente build; correção exigiria `--force` com quebra); bundle principal ~572 kB (168 kB gzip) quando configurado com Supabase, por causa do `supabase-js` (rotas já são lazy). Uma falha intermitente de carregamento em `/os/nova` não se repetiu em 4 repetições (atribuída ao Supabase local).
-- Etapa 7: infraestrutura de homologação agora existe. Pendências antes de G2/G3: validação CORS positiva/negativa; teste remoto de isolamento por setor com contas fictícias; criação segura do primeiro gestor e das contas fictícias; smoke test autenticado; backup/restauração em ambiente descartável; decisões de suporte e retenção; execução da matriz Android/iOS. Detalhes em `docs/19-homologacao.md` e `docs/20-matriz-aparelhos.md`. Piloto com usuários reais, projeto Supabase remoto, hospedagem, domínio, SMTP, produção e deploy exigem autorização específica.
+- Etapa 7: infraestrutura de homologação agora existe. Pendências antes de G2/G3: teste remoto de isolamento por setor com contas fictícias; criação segura do primeiro gestor e das contas fictícias; smoke test autenticado; backup/restauração em ambiente descartável; decisões de suporte e retenção; execução da matriz Android/iOS. Detalhes em `docs/19-homologacao.md` e `docs/20-matriz-aparelhos.md`. Piloto com usuários reais, projeto Supabase remoto, hospedagem, domínio, SMTP, produção e deploy exigem autorização específica.
 
 **Fora da Etapa 5:** notificações, Realtime, offline/sincronização e estoque permanecem fora do escopo V1. Checklist/registro de segurança foi explicitamente excluído da V1.
 
@@ -137,7 +139,7 @@ Implementado:
 - Um único gestor fictício: `gestor.homologacao@os-arena.test`; Auth UUID `14d60c74-2a0e-4e75-9a74-9a738af6cef9`. A senha temporária foi entregue em conversa e não está no Git. Primeiro login comprovou redirecionamento para `/trocar-senha`; sessão encerrada por logout sem alterar senha.
 - Catálogos fictícios no remoto: 4 setores, 5 categorias, 5 locais.
 - Contagem atual após seed e gestor: 1 auth user, 1 profile, 0 work orders, 0 events e 0 objects em `os-fotos`.
-- CORS está configurado, mas sem prova de preflight; não marcar como aprovado.
+- CORS da `admin-users` validado em 19/12/2026 (Chrome real via Playwright): origem do Pages aceita no preflight; `http://localhost:4173` bloqueada pelo navegador. PT-05 concluído (`docs/19-homologacao.md` §12).
 - Supabase Free não tem backups automáticos; não foi feito dump ou restore.
 - Histórico remoto de migrations reconciliado em 19/12/2026 (versões = prefixos dos arquivos; dry-run sem pendências). `db push` real continua dependendo de autorização da etapa e de `--dry-run` prévio.
 - G2, G3 e G4 permanecem bloqueados/não autorizados. A matriz física continua inteira como Não executado.

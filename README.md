@@ -73,7 +73,7 @@ O lint oficial é **oxlint**. Use somente dados fictícios em desenvolvimento e 
 
 ## Próximo passo
 
-Antes de G2 (histórico de migrations já reconciliado em 19/12/2026): criar contas fictícias de funcionário por um fluxo autorizado, provar isolamento entre setores e CORS, executar smoke autenticado e backup/restauração em ambiente descartável. O plano Supabase Free não inclui backup gerenciado. Disponibilizar aparelhos somente depois dessas verificações. G3 (homologação aprovada) e G4 (piloto) continuam gates separados.
+Antes de G2 (histórico de migrations já reconciliado em 19/12/2026): criar contas fictícias de funcionário por um fluxo autorizado, provar isolamento entre setores (CORS já validado em 19/12/2026), executar smoke autenticado e backup/restauração em ambiente descartável. O plano Supabase Free não inclui backup gerenciado. Disponibilizar aparelhos somente depois dessas verificações. G3 (homologação aprovada) e G4 (piloto) continuam gates separados.
 
 ## Privacidade e segurança
 

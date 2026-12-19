@@ -86,7 +86,7 @@
 - Seed fictício remoto aplicado: 4 setores, 5 categorias e 5 locais.
 - Um gestor fictício `gestor.homologacao@os-arena.test` criado e validado; senha temporária entregue fora do Git, troca obrigatória ativa.
 - Funcionários fictícios ainda não criados; isolamento real entre setores ainda não testado no remoto.
-- CORS configurado para a origem exata, mas preflight positivo/negativo ainda sem evidência.
+- CORS configurado para a origem exata; preflight positivo/negativo comprovado em 19/12/2026 (ver `docs/19-homologacao.md` §12).
 - Supabase Free não inclui backup gerenciado; dump e cópia Storage manuais + restauração descartável pendentes.
 - Histórico de migrations remoto reconciliado em 19/12/2026 sem reexecutar SQL (ver `docs/19-homologacao.md` §11).
 - Proteção contra senhas vazadas desativada é limitação do plano Free (recurso Supabase Pro+).
