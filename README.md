@@ -2,14 +2,14 @@
 
 **Aplicativo de Ordens de Serviço da equipe de manutenção.**  
 **Versão do plano:** 2.0  
-**Última atualização:** 18/12/2026  
-**Estado:** Etapas 0–5 aprovadas; preparação técnica local/pré-piloto da Etapa 6 concluída em 18/12/2026 e aguardando revisão.
+**Última atualização:** 18/12/2026 (America/Sao_Paulo)  
+**Estado:** Etapas 0–6 aprovadas; Etapa 7 em execução — ambiente gratuito de homologação criado e configurações iniciais de segurança aplicadas. G2/G3/G4 ainda não liberados.
 
-> Este repositório é a fonte de verdade do projeto. Leia primeiro `CLAUDE.md` e `docs/16-estado-atual.md`. Não dependa do histórico do chat para reconstruir decisões.
+> Este repositório é a fonte de verdade do projeto. Leia primeiro `CLAUDE.md`, `docs/00-governanca-e-estado.md` e `docs/16-estado-atual.md`.
 
 ## Objetivo
 
-Criar uma PWA instalável, simples e profissional para uma equipe de manutenção com 2 gestores e 6 funcionários. A V1 cobre abertura, distribuição, execução, conclusão e consulta dos históricos de OS.
+PWA instalável para uma equipe de manutenção com 2 gestores e 6 funcionários. A V1 cobre abertura, distribuição, execução, conclusão e consulta dos históricos de OS.
 
 ## Decisões confirmadas
 
@@ -21,16 +21,27 @@ Criar uma PWA instalável, simples e profissional para uma equipe de manutençã
 6. Há histórico geral e histórico individual por funcionário.
 7. A V1 é uma PWA, não um aplicativo nativo.
 8. O foco é exclusivamente OS; módulos maiores ficam para o futuro ou outros aplicativos.
-9. Desenvolvimento por etapas, com revisão e aprovação explícita.
-10. Economia de tokens é requisito de processo: sessões separadas, leitura seletiva e relatórios objetivos.
+9. Checklist, formulário e registro de segurança operacional não fazem parte da V1 (D-017).
+10. Desenvolvimento por etapas, com revisão e aprovação explícita; economia de tokens é requisito do processo.
 
 ## Stack
 
 - Frontend: React 19, TypeScript, Vite 8, React Router 8.
-- Backend: Supabase Auth e PostgreSQL local já configurados na Etapa 3.
+- Backend: Supabase Auth, PostgreSQL, Storage e Edge Functions.
 - PWA: Web App Manifest e Service Worker.
+- Homologação: Cloudflare Pages Free + Supabase Free, separados de qualquer futuro projeto de produção.
 
-A Etapa 2 criou o protótipo visual. A Etapa 3 adicionou autenticação real e permissões de perfis/setores. A Etapa 4 conectou o núcleo administrativo das ordens de serviço ao Supabase.
+## Ambiente de homologação
+
+- Frontend: [https://os-arena-homologacao.pages.dev](https://os-arena-homologacao.pages.dev)
+- Repositório conectado ao Pages: `polanhero-glitch/OS-ARENA`, branch `main`.
+- Build: `npm run build`; saída `dist`.
+- Supabase: projeto `os-arena-homologacao`, região São Paulo (`sa-east-1`).
+- Auth: cadastro público desligado; Site URL e redirect restritas ao domínio de homologação.
+- Edge Function `admin-users`: JWT obrigatório; CORS configurado por segredo para a origem exata do Pages.
+- Variáveis públicas do build verificadas como presentes; `VITE_DEMO_MODE=false`. Valores de chaves não são publicados.
+
+O ambiente é exclusivamente de homologação. Não contém autorização para cadastrar funcionários reais, iniciar piloto ou implantar produção. Ver `docs/19-homologacao.md`.
 
 ## Executar localmente
 
@@ -45,20 +56,25 @@ npm run build
 npm run test:e2e   # exige Supabase local (npx supabase start)
 ```
 
-O lint oficial é **oxlint**. Não usar o protótipo como sistema operacional real até a conclusão e aprovação das etapas restantes.
+O lint oficial é **oxlint**. Use somente dados fictícios em desenvolvimento e homologação.
 
-## Documentação
+## Documentação principal
 
 - `CLAUDE.md`: instruções permanentes.
+- `docs/00-governanca-e-estado.md`: governança e gates.
 - `docs/16-estado-atual.md`: estado e handoff atual.
 - `docs/10-roadmap.md`: etapas e critérios de aceite.
+- `docs/13-decisoes-e-pendencias.md`: decisões e pendências.
+- `docs/14-registro-de-decisoes.md`: histórico imutável de decisões.
 - `docs/15-economia-de-tokens.md`: processo econômico.
+- `docs/19-homologacao.md`: configuração, verificações e runbook da homologação.
+- `docs/20-matriz-aparelhos.md`: matriz de testes Android/iOS.
 - `prompts/`: instruções por etapa.
 
 ## Próximo passo
 
-Etapas 0–5: aprovadas. A Etapa 5 foi publicada na `main` pelo commit `c86405b6b85274d4e00fd69408fb4ce1bf074dcd`. Por decisão D-017, checklist/formulário/registro de segurança não fazem parte da V1 e P-09 foi resolvida como não aplicável. A preparação técnica local da Etapa 6 foi concluída e aguarda revisão; testes em aparelhos reais (P-13), infraestrutura (P-14) e piloto seguem pendentes. Piloto, produção e deploy continuam sem autorização.
+Concluir as verificações pendentes de G2 em `docs/19-homologacao.md`, disponibilizar aparelhos e só então solicitar autorização para testes físicos. G3 (homologação aprovada) e G4 (piloto) continuam gates separados.
 
-## Privacidade
+## Privacidade e segurança
 
-O repositório permanece público por decisão do proprietário (decisão tomada; não é pendência). Essa decisão não autoriza publicar dados sensíveis: nunca incluir nomes reais de funcionários, credenciais, chaves, tokens, senhas temporárias, dados operacionais reais, fotos internas, segredos ou arquivos `.env`. Usar somente dados fictícios.
+O repositório permanece público por decisão do proprietário. Nunca incluir nomes reais de funcionários, credenciais, chaves, tokens, senhas temporárias, dados operacionais reais, fotos internas, segredos ou arquivos `.env`. Usar somente dados fictícios.

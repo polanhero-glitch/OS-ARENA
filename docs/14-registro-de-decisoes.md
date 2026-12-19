@@ -23,3 +23,14 @@
 
 ## Regra
 Adicionar novas decisões com data e ID sequencial. Se uma decisão mudar, não apagar a antiga: registrar a substituição, motivo e impacto.
+
+| 18/12/2026 | D-021 | Especificação da Etapa 7 aprovada; a aprovação libera somente a Fase A documental/local. G1–G4 continuam gates independentes, com autorização expressa própria. | Preparar homologação e matriz sem iniciar piloto ou produção. |
+| 18/12/2026 | D-022 | Proprietário autorizou G1 usando planos gratuitos: Cloudflare Pages Free e Supabase Free; projeto Supabase de homologação em São Paulo (`sa-east-1)); endereço temporário `pages.dev`; custo de criação do projeto Supabase cotado em US$ 0/mês. | Criar/configurar apenas homologação. Nenhum serviço pago, upgrade, dado real, piloto ou produção autorizado. |
+| 18/12/2026 | D-023 | Configuração de segurança do ambiente de homologação concluída: signup público desligado; Site URL e Redirect URLs limitadas ao domínio HTTPS do Pages; segredo CORS da `admin-users` definido para a origem exata do Pages. | Reduz superfície de cadastro e restringe CORS. Testes positivos/negativos de CORS ainda precisam ser evidenciados antes de G2. |
+
+## Registro operacional — Etapa 7
+- Projeto Supabase: `os-arena-homologacao` (`obgeyxzlixdaoqvageaw`), região `sa-east-1`, status verificado `ACTIVE_HEALTHY`.
+- Hospedagem: Cloudflare Pages `os-arena-homologacao`, produção da hospedagem apontando para o branch `main`; deploy verificado no commit `d28f910df398b41949c72f68e67442e4459a464b`.
+- Configurações atuais, testes e pendências estão em `docs/19-homologacao.md`.
+- Matriz física: `docs/20-matriz-aparelhos.md`; nenhum caso foi executado.
+- Não registrar valores de segredos, tokens, chaves, senhas ou hashes derivados deles neste arquivo.

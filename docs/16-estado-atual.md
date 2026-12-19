@@ -1,8 +1,10 @@
+> **Estado operacional vigente (18/12/2026):** a Etapa 6 está aprovada/publicada. A Etapa 7 está em execução; G1 autorizou a criação do ambiente gratuito de homologação e os ajustes de Auth/CORS já foram aplicados. O G2 continua bloqueado até conclusão das verificações PT-01..PT-08. Consulte `docs/19-homologacao.md` e `docs/20-matriz-aparelhos.md` para os detalhes atuais.  
+> 
 # Estado atual — OS ARENA
 
-**Atualizado:** 18/12/2026  
+**Atualizado:** 18/12/2026 (America/Sao_Paulo)  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapas 0–5 aprovadas; Etapa 6 — preparação técnica local/pré-piloto **concluída em 18/12/2026; revisão final técnica e de segurança feita, aguardando aprovação do usuário**. Gates P-13, P-14 e piloto pendentes. O repositório permanece público por decisão do proprietário. Piloto, projeto remoto, hospedagem, domínio, SMTP, produção e deploy continuam sem autorização.  
+**Etapa atual:** Etapas 0–6 aprovadas; Etapa 7 — homologação/pré-piloto em execução. Especificação aprovada, Fase A documental concluída e G1 autorizado. Projeto Supabase e Cloudflare Pages de homologação criados; Auth, URLs e segredo CORS configurados e conferidos. PT-01..PT-08 ainda não estão todos evidenciados; G2/G3/G4 não aprovados nem autorizados. O repositório permanece público por decisão do proprietário.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -102,7 +104,7 @@ Implementado:
 - `npm audit`: 4 alertas moderados (minimatch via workbox-build), sem correção aplicada.
 - CORS precisa ser revalidado quando houver ambiente hospedado.
 
-**Etapa 6 — PWA, qualidade e preparação para piloto (local, aguardando revisão):** escopo de [`prompts/etapa-6-pwa-qualidade-piloto.md`](../prompts/etapa-6-pwa-qualidade-piloto.md), somente local.
+**Etapa 6 — PWA, qualidade e preparação para piloto (concluída, aprovada e publicada):** escopo de [`prompts/etapa-6-pwa-qualidade-piloto.md`](../prompts/etapa-6-pwa-qualidade-piloto.md), somente local.
 - PWA online-first mantido: precache apenas do shell (sem duplicatas; 27 entradas), nenhum cache de dados Supabase, manifest com `id`, ícones 192/512/maskable. Aviso de nova versão global, acessível (`role=status`), com "Atualizar agora"/"Depois" e alerta para salvar o formulário antes.
 - Conectividade: login e troca de senha offline mostram faixa e erro claro em vez de falha genérica; gravações seguem bloqueadas offline; erro de API exibe "Tentar de novo". Sem fila offline (fora da V1).
 - Acessibilidade: ids únicos nos títulos de `Sheet` (`useId`), marca com `translate="no"`.
@@ -112,7 +114,7 @@ Implementado:
   - Code review: 1 achado relevante corrigido — após atualização do SW, uma aba antiga podia pedir um arquivo de tela (rota lazy) que não existe mais e cair na tela de erro padrão do roteador. Correção em `src/app/router.tsx`: recarrega uma única vez (marcador em `sessionStorage`) e, se persistir, mostra "Não foi possível abrir esta tela" com "Recarregar" (`errorElement` nas rotas). Coberto por `e2e/chunk-reload.spec.ts` (2 cenários).
   - Security review: nenhuma vulnerabilidade alta/média confirmada no diff. Chaves privilegiadas só no ambiente da Edge Function e dos scripts locais (frontend expõe apenas `VITE_*`); cache do SW só com o shell (sem dados/fotos do Supabase); sem `dangerouslySetInnerHTML`/logs sensíveis; SQL do setup E2E só com constantes de teste. Risco condicional pré-existente: CORS de `admin-users` (padrão localhost) deve ser restrito ao domínio real em P-14. Recomendação futura: acompanhar os 4 alertas moderados do `npm audit`.
 - Riscos aceitos/documentados: `npm audit` com 4 alertas moderados em `glob/minimatch` via `workbox-build` (somente build; correção exigiria `--force` com quebra); bundle principal ~572 kB (168 kB gzip) quando configurado com Supabase, por causa do `supabase-js` (rotas já são lazy). Uma falha intermitente de carregamento em `/os/nova` não se repetiu em 4 repetições (atribuída ao Supabase local).
-- Pendências antes do piloto: P-13 — testes em aparelhos reais (Android/Chrome e iPhone/Safari: instalação, standalone, câmera/galeria, teclado/safe areas, rede, atualização), não executados; P-14 — infraestrutura; CORS da função `admin-users` restrito ao domínio real quando houver host (`ADMIN_USERS_ALLOWED_ORIGINS`). Piloto com usuários reais, projeto Supabase remoto, hospedagem, domínio, SMTP, produção e deploy exigem autorização específica.
+- Etapa 7: infraestrutura de homologação agora existe. Pendências antes de G2/G3: validação CORS positiva/negativa; teste remoto de isolamento por setor com contas fictícias; criação segura do primeiro gestor e das contas fictícias; smoke test autenticado; backup/restauração em ambiente descartável; decisões de suporte e retenção; execução da matriz Android/iOS. Detalhes em `docs/19-homologacao.md` e `docs/20-matriz-aparelhos.md`. Piloto com usuários reais, projeto Supabase remoto, hospedagem, domínio, SMTP, produção e deploy exigem autorização específica.
 
 **Fora da Etapa 5:** notificações, Realtime, offline/sincronização e estoque permanecem fora do escopo V1. Checklist/registro de segurança foi explicitamente excluído da V1.
 
@@ -120,5 +122,5 @@ Implementado:
 - Confirmar e sincronizar o repositório antes de trabalhar.
 - Ler `CLAUDE.md`, este estado e somente os documentos necessários.
 - Seguir `docs/15-economia-de-tokens.md`.
-- Não criar projeto remoto, publicar, usar dados reais ou fazer deploy sem autorização explícita.
+- Projeto remoto e deploy de homologação foram autorizados em G1; não criar recursos pagos, usar dados reais, iniciar piloto ou publicar produção sem autorização específica.
 - Uma etapa por sessão; parar para aprovação antes de avançar.

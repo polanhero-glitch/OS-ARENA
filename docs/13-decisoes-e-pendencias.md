@@ -43,8 +43,8 @@
 | P-06 | Categorias iniciais (proposta: Elétrica, Hidráulica, Civil, Climatização, Limpeza, Outros) | Seed; pode iniciar com fictícias |
 | P-07 | Confirmar prioridades baixa/normal/alta/urgente | Enum; recomendação técnica é manter as quatro |
 | P-08 | Lista inicial de locais físicos | Seed; pode usar valores fictícios |
-| P-13 | Modelos de celular e sistema operacional dos oito usuários | Testes de piloto |
-| P-14 | Hospedagem, domínio e SMTP para recuperação por e-mail (não necessário para senha temporária inicial) | Piloto |
+| P-13 | Modelos de celular e sistema operacional dos aparelhos que serão disponibilizados para os testes | Testes físicos Android/Chrome e iPhone/Safari; matriz em `docs/20-matriz-aparelhos.md` |
+| P-14 | Decisões de infraestrutura ainda não fechadas: política/local de backup e retenção, teste de restauração, SMTP (se recuperação por e-mail for exigida), canal/responsável de suporte e procedimento do primeiro gestor remoto | G2/G3 e eventual piloto |
 | P-12 | Ocorrência sem OS | Fora da V1; não bloqueia |
 
 ## Observações
@@ -52,3 +52,30 @@
 - Node: documentação do Vite 8 requer Node 20.19+ ou 22.12+; escolher versão LTS compatível na configuração do projeto.
 - Não transformar propostas de categorias/prioridades/locais em decisões do usuário sem confirmação.
 - A decisão P-09 está encerrada: o checklist não deve ser ativado nem implementado na V1. A conclusão de OS depende apenas das regras operacionais definidas no escopo.
+
+
+## Estado da Etapa 7 — 18/12/2026
+### Decisões de infraestrutura já tomadas
+- Hospedagem de homologação: Cloudflare Pages, plano Free; projeto `os-arena-homologacao`.
+- Repositório conectado: `polanhero-glitch/OS-ARENA`, branch `main`; deploy automático.
+- URL temporária HTTPS: `https://os-arena-homologacao.pages.dev`.
+- Build de homologação: `npm run build`, diretório `dist`.
+- Variáveis de build verificadas no ambiente Production do Pages: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` presentes; `VITE_DEMO_MODE=false`. Os valores das chaves não são registrados no Git.
+- Backend de homologação: Supabase Free, projeto exclusivo `os-arena-homologacao`, região `sa-east-1` (São Paulo), ref `obgeyxzlixdaoqvageaw`.
+- Custo cotado para criação do projeto Supabase: US$ 0/mês; nenhum upgrade ou plano pago autorizado.
+- Sem domínio próprio e sem SMTP personalizado configurados até esta atualização.
+- Cadastro público Auth desligado; Site URL e Redirect URL restritas ao endereço HTTPS de homologação.
+- Edge Function `admin-users` com JWT obrigatório; segredo `ADMIN_USERS_ALLOWED_ORIGINS` criado no Supabase contendo apenas a origem de homologação. O valor não é versionado.
+
+### Pendências de P-14
+- Definir armazenamento externo, retenção e responsável pelos backups.
+- Executar backup e restauração em ambiente descartável, incluindo verificação separada dos objetos de Storage.
+- Definir se recuperação por e-mail é necessária e, somente se for, avaliar SMTP próprio.
+- Definir canal/responsável pelo suporte de homologação.
+- Documentar e executar com segurança o bootstrap do primeiro gestor remoto. O script atual é local; não criar endpoint público.
+- Confirmar custos/limites recorrentes quando necessário; plano Free não equivale a garantia de disponibilidade ou backup gerenciado.
+
+### P-13 e gates
+- Todos os testes AND-01..AND-13 e IOS-01..IOS-12 estão inicialmente como **Não executado** em `docs/20-matriz-aparelhos.md`.
+- Nenhuma conta de funcionário real, OS real ou dado operacional real foi criado/importado.
+- G2, G3 e G4 permanecem não aprovados/não autorizados. A criação do ambiente não libera automaticamente testes físicos ou piloto.
