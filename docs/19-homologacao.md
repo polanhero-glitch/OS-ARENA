@@ -2,7 +2,7 @@
 
 **Atualizado:** 18/12/2026 (America/Sao_Paulo)  
 **Projeto:** OS ARENA — homologação exclusiva  
-**Estado:** infraestrutura gratuita provisionada; configuração Auth/CORS aplicada e revisitada; verificações de G2 ainda incompletas.
+**Estado:** ambiente gratuito configurado; primeiro gestor fictício criado e login obrigatório validado. G2 continua bloqueado por testes remotos pendentes, backup/restauração e reconciliação do histórico de migrations.
 
 ## 1. Separação de ambientes e gates
 
@@ -112,15 +112,15 @@ O código `admin-users/index.ts` lê `ADMIN_USERS_ALLOWED_ORIGINS` em runtime e 
 | ID | Critério | Estado em 18/12/2026 | Evidência / próxima ação |
 |---|---|---|---|
 | PT-01 | Hospedagem HTTPS e acesso ao app | **Concluído** | Pages online em HTTPS; deploy Production bem-sucedido e URL verificada. |
-| PT-02 | Migrations e versão do banco | **Concluído** | Projeto saudável; cinco migrations no histórico remoto, em ordem. |
+| PT-02 | Migrations e versão do banco | **Parcial — bloqueio de sincronização** | Cinco migrations aplicadas e projeto saudável, mas as versões registradas no remoto não coincidem com os prefixos timestamp dos arquivos do repositório. Não executar `supabase db push` nem aplicar migrations adicionais até reconciliar o histórico. |
 | PT-03 | Auth e cadastro público desligado | **Concluído** | Signup OFF; Email ON; Site URL e única Redirect URL no Pages. |
-| PT-04 | RLS e isolamento por setor | **Parcial** | Testes locais aprovados; ainda executar smoke de permissões/isolamento no projeto remoto com contas fictícias. |
+| PT-04 | RLS e isolamento por setor | **Parcial** | Todas as 12 tabelas `public` têm RLS ativo; schema `private` não está exposto via Data API; grants/policies e bucket privado revisados. Falta teste remoto com dois funcionários em setores distintos. |
 | PT-05 | CORS restrito | **Parcial** | Secret configurado para origem exata; falta teste positivo/negativo de preflight/chamada. |
-| PT-06 | Contas de teste fictícias | **Não executado** | Criar primeiro gestor por procedimento administrativo seguro e, depois, contas fictícias; nenhuma conta criada até aqui. |
-| PT-07 | Build e smoke test | **Parcial** | Build/deploy e variáveis confirmados; falta smoke autenticado dos fluxos principais. |
-| PT-08 | Backup e restauração em ambiente descartável | **Não executado** | Definir destino/retention/responsável; gerar backup do banco e cópia separada do Storage; restaurar em ambiente descartável e verificar. |
+| PT-06 | Contas de teste fictícias | **Parcial** | Um gestor fictício `.test` criado, perfil `gestor` ativo e troca obrigatória de senha. Dois funcionários fictícios ainda não criados; criação pela interface de automação foi bloqueada. |
+| PT-07 | Build e smoke test | **Parcial** | Build/deploy e variáveis confirmados; login do gestor fictício, redirecionamento obrigatório para `/trocar-senha` e logout passaram. Falta smoke de leitura/escrita das OS e Storage com perfis de teste. |
+| PT-08 | Backup e restauração em ambiente descartável | **Não executado — limitação Free** | O painel confirma que Free não inclui backups de projeto/PITR. Necessário definir destino/retention e exportar dump via Supabase CLI; Storage deve ser exportado separadamente; restaurar em ambiente descartável. |
 
-**G2 não está liberado** enquanto PT-04, PT-05 e PT-07 não tiverem evidência suficiente e PT-06/PT-08 não forem executados. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
+**G2 não está liberado.** PT-02 também virou bloqueio de sincronização: versões do histórico remoto são `20261219021134`, `20261219021137`, `20261219021142`, `20261219021145`, `20261219021149`, enquanto os arquivos versionados começam com `20261218030856`, `20261218125222`, `20261218133843`, `20261218142933`, `20261218144951`. Não rodar `supabase db push`, reset ou migrations remotas até um procedimento de reconciliação revisado. PT-04, PT-05, PT-06, PT-07 e PT-08 ainda requerem evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
 
 ## 5. Verificações de segurança do Supabase
 
@@ -133,10 +133,21 @@ Esses achados informativos não devem ser silenciados adicionando policies permi
 
 ## 6. Primeiro gestor e contas fictícias
 
-- `scripts/bootstrap-first-manager.mjs` é procedimento local; não executar apontando para remoto sem revisão/adaptação e autorização explícita.
-- Não criar endpoint público ou rota de bootstrap remoto.
-- O primeiro gestor remoto deve ser provisionado por procedimento administrativo controlado, com credencial temporária entregue fora do Git e troca obrigatória no primeiro acesso.
-- Nenhuma conta de teste fictícia foi criada nesta fase; nenhuma conta real foi criada.
+### Primeiro gestor fictício — criado e verificado
+- E-mail de teste reservado: `gestor.homologacao@os-arena.test`.
+- Auth UUID: `14d60c74-2a0e-4e75-9a74-9a738af6cef9`.
+- Perfil `gestor`, ativo, sem setor e com `must_change_password=true`.
+- Conta confirmada no Auth sem envio de e-mail (`confirmation_sent_at` nulo).
+- Provisionamento executado no contexto administrativo controlado pela RPC `public.bootstrap_first_manager`; a função não é executável por `anon` nem `authenticated`. Nenhum endpoint público de bootstrap foi criado.
+- Smoke test no frontend: credenciais aceitas; redirecionamento para `/trocar-senha`; tela apresentou requisitos de senha de 10+ caracteres com letras/números; botão Sair encerrou sessão. Senha não foi alterada e não está neste repositório.
+- Credencial temporária foi entregue separadamente ao proprietário nesta conversa; não versionar a senha.
+
+### Funcionários de teste
+- Nenhum funcionário fictício foi criado.
+- A tentativa de criá-los pela automação do painel foi bloqueada pelas proteções da ferramenta; não houve alteração parcial confirmada.
+- Sem dois perfis de funcionários, o teste de isolamento entre setores não pode ser executado.
+- A tela de gestão de usuários do app ainda não está ligada à Edge Function `admin-users`; integração é necessária para provisionar funcionários diretamente pelo app. Não contornar isso com SQL manual em `auth.users`.
+- `scripts/bootstrap-first-manager.mjs` continua sendo local-only; não executar contra remoto.
 
 ## 7. Backup, suporte e reversão
 
@@ -148,7 +159,7 @@ Esses achados informativos não devem ser silenciados adicionando policies permi
 5. Verificar estrutura, contagens de OS/eventos/fotos, login de conta fictícia e abertura de foto.
 6. Registrar data, ambiente descartável e resultado sem dados pessoais ou segredos.
 
-O teste de backup/restauração ainda não foi executado.
+O teste de backup/restauração ainda não foi executado. O painel do projeto confirmou que o plano Free não inclui backups automáticos de projeto ou PITR; não há botão de download/backup disponível nesse plano. A exportação manual deverá usar Supabase CLI (`db dump`) e cópia separada dos objetos Storage. Até aqui, não foi criado nenhum arquivo de backup.
 
 ### Suporte
 Definir canal único, responsável e horário/prazo de resposta antes de testes com participantes.
@@ -162,6 +173,8 @@ Definir canal único, responsável e horário/prazo de resposta antes de testes 
 ## 8. Limites desta configuração
 
 - Plano Free escolhido para homologação inicial, sem upgrade pago autorizado. Reavaliar limites, pausas, backup e custos antes de qualquer uso operacional contínuo.
+- O painel Security Issues identificou a proteção contra senhas vazadas desativada. A documentação do Supabase informa que esse recurso exige Pro ou superior; manter como limitação conhecida do plano Free, sem upgrade automático.
+- A configuração CORS está no segredo `ADMIN_USERS_ALLOWED_ORIGINS`, com origem exata do Pages. O teste browser de preflight não foi concluído: a automação disponível não executa JavaScript `fetch()` no contexto da página. Uma navegação direta ao endpoint sem token respondeu `UNAUTHORIZED_NO_AUTH_HEADER`, o que confirma exigência de autenticação, mas não prova CORS.
 - Não há domínio próprio configurado; `pages.dev` é endereço temporário de homologação.
 - Não há SMTP próprio configurado. Se recuperação por e-mail for necessária, isso precisa ser avaliado e testado separadamente.
 - Projeto Supabase e Pages são recursos de homologação. Não reutilizar como produção sem decisão posterior documentada e autorização expressa.
@@ -170,4 +183,33 @@ Definir canal único, responsável e horário/prazo de resposta antes de testes 
 
 ## 9. Handoff
 
-Próxima atividade: completar PT-04, PT-05 e PT-07; definir e executar o procedimento do primeiro gestor/contas fictícias (PT-06); planejar e testar backup/restauração (PT-08). Atualizar esta documentação com evidências reais e parar antes de G2 até revisão do proprietário.
+Próxima atividade: reconciliar com segurança o histórico remoto de migrations antes de qualquer `db push`; obter uma via autorizada para criar dois funcionários fictícios e integrar/validar `admin-users`; executar teste CORS por preflight com Origin; testar RLS entre setores com duas contas; definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
+
+
+## 10. Atualização de execução — 18/12/2026 (horário de Brasília)
+
+### Dados fictícios carregados
+O arquivo `supabase/seed.sql` do repositório foi executado no projeto remoto, contendo somente catálogos fictícios:
+- Setores: 4 (Alfa, Beta, Gama e Arquivado/inativo).
+- Categorias: 5 (Elétrica, Hidráulica, Climatização, Estrutura e Arquivada/inativa).
+- Locais: 5 (Bloco 1 — Térreo, Bloco 1 — Piso superior, Bloco 2, Área externa e Arquivado/inativo).
+- Antes do primeiro gestor: zero Auth users, zero profiles e zero OS.
+- Depois do primeiro gestor: 1 Auth user, 1 profile, zero OS, zero eventos e zero objetos de foto em Storage.
+
+### RLS / privilégios revisados no projeto remoto
+- RLS habilitado nas 12 tabelas dos schemas `public` e `private`.
+- Schema `private` excluído dos schemas expostos pelo Data API; `public` e `graphql_public` selecionados.
+- As tabelas administrativas de catálogo usam grants por coluna; `created_at` e `updated_at` não são liberados aos usuários autenticados.
+- Tabelas de OS têm leitura autenticada com RLS e sem grants para `anon`.
+- Funções administrativas `SECURITY DEFINER` em `public` (incluindo `bootstrap_first_manager`) não têm EXECUTE para `anon`, `authenticated` ou `PUBLIC`.
+- Bucket `os-fotos`: privado; limite 5 MiB; MIME JPEG/PNG/WebP; policies apenas para `authenticated`.
+- Dois avisos informativos no schema privado permanecem: tabelas internas com RLS sem policies; não adicionar policies permissivas só para silenciar o linter. O acesso pretendido é por helpers internos/ambiente administrativo.
+
+### Limitações e bloqueios descobertos
+- CORS ainda não foi validado por preflight do navegador. A variável está configurada, mas o teste requer execução de `fetch()` na origem da hospedagem; automação de navegador atual não fornece console/JS.
+- Supabase Free não inclui backups automáticos de projeto/PITR. Backup manual e restauração descartável continuam obrigatórios antes de G2.
+- Security Issues sinaliza proteção contra senhas vazadas desabilitada. Supabase documenta esse recurso como Pro+; não fazer upgrade sem autorização.
+- **Histórico de migrations precisa de reconciliação:** o registro remoto usa versões datadas de 19/12/2026, enquanto os prefixos dos cinco arquivos versionados no Git são 18/12/2026. Não rodar `supabase db push`, reset ou migrations adicionais até comparar `supabase migration list --linked`, schema remoto e histórico e definir correção não destrutiva.
+
+### Decisão de gate
+O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-04/PT-05/PT-06/PT-07/PT-08 e reconciliação PT-02 ainda estão pendentes. **G2 permanece bloqueado.**

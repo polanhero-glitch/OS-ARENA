@@ -79,3 +79,14 @@
 - Todos os testes AND-01..AND-13 e IOS-01..IOS-12 estão inicialmente como **Não executado** em `docs/20-matriz-aparelhos.md`.
 - Nenhuma conta de funcionário real, OS real ou dado operacional real foi criado/importado.
 - G2, G3 e G4 permanecem não aprovados/não autorizados. A criação do ambiente não libera automaticamente testes físicos ou piloto.
+
+
+## Atualização de homologação — 18/12/2026
+- G1 autorizado e ambiente gratuito criado: Cloudflare Pages Free + Supabase Free; ver `docs/19-homologacao.md`.
+- Seed fictício remoto aplicado: 4 setores, 5 categorias e 5 locais.
+- Um gestor fictício `gestor.homologacao@os-arena.test` criado e validado; senha temporária entregue fora do Git, troca obrigatória ativa.
+- Funcionários fictícios ainda não criados; isolamento real entre setores ainda não testado no remoto.
+- CORS configurado para a origem exata, mas preflight positivo/negativo ainda sem evidência.
+- Supabase Free não inclui backup gerenciado; dump e cópia Storage manuais + restauração descartável pendentes.
+- Histórico de migrations remoto requer reconciliação antes de qualquer sincronização CLI.
+- Proteção contra senhas vazadas desativada é limitação do plano Free (recurso Supabase Pro+).

@@ -34,3 +34,5 @@ Adicionar novas decisões com data e ID sequencial. Se uma decisão mudar, não 
 - Configurações atuais, testes e pendências estão em `docs/19-homologacao.md`.
 - Matriz física: `docs/20-matriz-aparelhos.md`; nenhum caso foi executado.
 - Não registrar valores de segredos, tokens, chaves, senhas ou hashes derivados deles neste arquivo.
+
+| 18/12/2026 | D-024 | Preparação da homologação com dados exclusivamente fictícios: seed dos catálogos e criação de um único gestor de teste com troca obrigatória de senha. | Permite validar login e catálogo sem inserir dados reais. A senha temporária não é versionada; funcionários de teste e isolamento entre setores continuam pendentes. |

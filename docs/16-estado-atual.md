@@ -1,10 +1,12 @@
+> **Atualização operacional vigente (18/12/2026):** G1 configurou a homologação Free. O seed fictício e um gestor de teste foram criados; login, rota de troca obrigatória e logout passaram. G2 **não** está liberado: faltam contas fictícias por setor, prova de CORS, smoke de dados autenticado e backup/restauração. O histórico remoto de migrations também precisa ser reconciliado antes de qualquer `db push`. Consulte `docs/19-homologacao.md`.  
+>
 > **Estado operacional vigente (18/12/2026):** a Etapa 6 está aprovada/publicada. A Etapa 7 está em execução; G1 autorizou a criação do ambiente gratuito de homologação e os ajustes de Auth/CORS já foram aplicados. O G2 continua bloqueado até conclusão das verificações PT-01..PT-08. Consulte `docs/19-homologacao.md` e `docs/20-matriz-aparelhos.md` para os detalhes atuais.  
 > 
 # Estado atual — OS ARENA
 
 **Atualizado:** 18/12/2026 (America/Sao_Paulo)  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapas 0–6 aprovadas; Etapa 7 — homologação/pré-piloto em execução. Especificação aprovada, Fase A documental concluída e G1 autorizado. Projeto Supabase e Cloudflare Pages de homologação criados; Auth, URLs e segredo CORS configurados e conferidos. PT-01..PT-08 ainda não estão todos evidenciados; G2/G3/G4 não aprovados nem autorizados. O repositório permanece público por decisão do proprietário.  
+**Etapa atual:** Etapas 0–6 aprovadas; Etapa 7 — homologação/pré-piloto em execução. G1 configurado; seed fictício e um primeiro gestor de teste criados; login, troca obrigatória e logout validados. G2 continua bloqueado: PT-02 (reconciliação do histórico remoto de migrations), PT-04 (isolamento remoto), PT-05 (preflight CORS), PT-06 (contas fictícias de funcionário), PT-07 (smoke de dados) e PT-08 (backup/restauração) ainda não concluídos. G3/G4 não aprovados nem autorizados.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -124,3 +126,14 @@ Implementado:
 - Seguir `docs/15-economia-de-tokens.md`.
 - Projeto remoto e deploy de homologação foram autorizados em G1; não criar recursos pagos, usar dados reais, iniciar piloto ou publicar produção sem autorização específica.
 - Uma etapa por sessão; parar para aprovação antes de avançar.
+
+
+## Etapa 7 — atualização operacional
+- Projeto remoto permanece apenas homologação; nenhuma conta real, OS real ou foto real inserida.
+- Um único gestor fictício: `gestor.homologacao@os-arena.test`; Auth UUID `14d60c74-2a0e-4e75-9a74-9a738af6cef9`. A senha temporária foi entregue em conversa e não está no Git. Primeiro login comprovou redirecionamento para `/trocar-senha`; sessão encerrada por logout sem alterar senha.
+- Catálogos fictícios no remoto: 4 setores, 5 categorias, 5 locais.
+- Contagem atual após seed e gestor: 1 auth user, 1 profile, 0 work orders, 0 events e 0 objects em `os-fotos`.
+- CORS está configurado, mas sem prova de preflight; não marcar como aprovado.
+- Supabase Free não tem backups automáticos; não foi feito dump ou restore.
+- Migrations remotas requerem reconciliação dos valores de versão com os arquivos locais; não executar `supabase db push` até corrigir.
+- G2, G3 e G4 permanecem bloqueados/não autorizados. A matriz física continua inteira como Não executado.

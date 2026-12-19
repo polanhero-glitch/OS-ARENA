@@ -76,3 +76,7 @@ Backlog não equivale a aprovação. Não presumir que todos os módulos devem e
 - PT-01..PT-03 concluídos; PT-04, PT-05 e PT-07 parciais; PT-06 e PT-08 não executados.
 - G2 não liberado; G3 não aprovado; G4 (piloto) não autorizado.
 - Escopo detalhado e critérios em `prompts/etapa-7-homologacao-pre-piloto.md`; runbook em `docs/19-homologacao.md`; matriz em `docs/20-matriz-aparelhos.md`.
+
+
+### Atualização de execução — homologação
+O seed fictício foi aplicado no projeto de homologação e um único gestor fictício foi provisionado. Login, redirecionamento à troca obrigatória e logout passaram. G2 permanece bloqueado por: reconciliação do histórico remoto de migrations, contas fictícias de funcionários, teste remoto de isolamento, preflight CORS e backup/restauração manual (Supabase Free não oferece backup gerenciado). Ver `docs/19-homologacao.md`.

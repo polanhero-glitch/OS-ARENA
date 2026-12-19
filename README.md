@@ -3,7 +3,7 @@
 **Aplicativo de Ordens de Serviço da equipe de manutenção.**  
 **Versão do plano:** 2.0  
 **Última atualização:** 18/12/2026 (America/Sao_Paulo)  
-**Estado:** Etapas 0–6 aprovadas; Etapa 7 em execução — ambiente gratuito de homologação criado e configurações iniciais de segurança aplicadas. G2/G3/G4 ainda não liberados.
+**Estado:** Etapas 0–6 aprovadas; Etapa 7 em execução. Homologação gratuita configurada, catálogos fictícios e primeiro gestor de teste criados; login e troca obrigatória validados. G2/G3/G4 ainda não liberados.
 
 > Este repositório é a fonte de verdade do projeto. Leia primeiro `CLAUDE.md`, `docs/00-governanca-e-estado.md` e `docs/16-estado-atual.md`.
 
@@ -73,7 +73,7 @@ O lint oficial é **oxlint**. Use somente dados fictícios em desenvolvimento e 
 
 ## Próximo passo
 
-Concluir as verificações pendentes de G2 em `docs/19-homologacao.md`, disponibilizar aparelhos e só então solicitar autorização para testes físicos. G3 (homologação aprovada) e G4 (piloto) continuam gates separados.
+Antes de G2: reconciliar o histórico remoto das migrations, criar contas fictícias de funcionário por um fluxo autorizado, provar isolamento entre setores e CORS, executar smoke autenticado e backup/restauração em ambiente descartável. O plano Supabase Free não inclui backup gerenciado. Disponibilizar aparelhos somente depois dessas verificações. G3 (homologação aprovada) e G4 (piloto) continuam gates separados.
 
 ## Privacidade e segurança
 
