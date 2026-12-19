@@ -1,3 +1,5 @@
+> **Atualização operacional vigente (18/12/2026):** G1 configurou a homologação Free. Seed fictício e gestor de teste criados; login, troca obrigatória, logout e rota informativa de recuperação de senha verificados. G2 continua bloqueado: faltam contas fictícias de funcionário, prova CORS, smoke de OS/Storage com contas de teste, backup/restauração e reconciliação do histórico de migrations. Consulte `docs/19-homologacao.md`.  
+>
 > **Atualização operacional vigente (18/12/2026):** G1 configurou a homologação Free. O seed fictício e um gestor de teste foram criados; login, rota de troca obrigatória e logout passaram. G2 **não** está liberado: faltam contas fictícias por setor, prova de CORS, smoke de dados autenticado e backup/restauração. O histórico remoto de migrations também precisa ser reconciliado antes de qualquer `db push`. Consulte `docs/19-homologacao.md`.  
 >
 > **Estado operacional vigente (18/12/2026):** a Etapa 6 está aprovada/publicada. A Etapa 7 está em execução; G1 autorizou a criação do ambiente gratuito de homologação e os ajustes de Auth/CORS já foram aplicados. O G2 continua bloqueado até conclusão das verificações PT-01..PT-08. Consulte `docs/19-homologacao.md` e `docs/20-matriz-aparelhos.md` para os detalhes atuais.  
@@ -137,3 +139,10 @@ Implementado:
 - Supabase Free não tem backups automáticos; não foi feito dump ou restore.
 - Migrations remotas requerem reconciliação dos valores de versão com os arquivos locais; não executar `supabase db push` até corrigir.
 - G2, G3 e G4 permanecem bloqueados/não autorizados. A matriz física continua inteira como Não executado.
+
+
+## Recuperação de senha — smoke test
+- `/login` contém o link `Esqueci minha senha`, que abre `/esqueci-senha`.
+- A tela explica que o funcionário deve solicitar ao gestor uma nova senha temporária e que o primeiro acesso exigirá troca.
+- Informa explicitamente que o OS ARENA não envia e-mails de recuperação nesta versão.
+- Teste realizado sem digitar ou enviar dados; resultado registrado em `docs/19-homologacao.md`.

@@ -213,3 +213,18 @@ O arquivo `supabase/seed.sql` do repositório foi executado no projeto remoto, c
 
 ### Decisão de gate
 O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-04/PT-05/PT-06/PT-07/PT-08 e reconciliação PT-02 ainda estão pendentes. **G2 permanece bloqueado.**
+
+
+## Smoke test adicional — recuperação de senha (18/12/2026)
+
+Verificação read-only do fluxo público em `https://os-arena-homologacao.pages.dev/login`:
+- Link `Esqueci minha senha` existe abaixo do botão Entrar.
+- Destino: `/esqueci-senha`; a tela abre normalmente.
+- Título: `Esqueceu a senha?`.
+- Instrução exibida: “Peça a um gestor para definir uma nova senha temporária para você. No primeiro acesso com ela, o app pedirá que você crie uma senha própria.”
+- Nota exibida: “O OS ARENA não envia e-mails de recuperação nesta versão.”
+- Controle disponível: `Voltar para o login`.
+- Não há campo de e-mail, campo de senha ou botão de envio. A tela é informativa e não faz autoatendimento.
+- Nenhum dado foi digitado, formulário submetido, e-mail disparado, senha alterada ou sessão autenticada durante este teste.
+
+Resultado: navegação e conteúdo informativo aprovados. Recuperação por e-mail/SMTP permanece fora da V1; o processo suportado é o gestor definir nova senha temporária.
