@@ -63,3 +63,16 @@ Ocorrências sem OS, notificações push, offline e sincronização, equipamento
 Fornecedores, calendário avançado, aprovações especiais, integrações, indicadores preditivos e IA quando houver caso de uso real.
 
 Backlog não equivale a aprovação. Não presumir que todos os módulos devem entrar no OS ARENA.
+
+
+## Etapa 7 — Homologação e preparação do pré-piloto
+
+**Estado:** especificação aprovada; Fase A documental concluída; G1 autorizado e infraestrutura gratuita de homologação configurada. A Etapa 7 ainda não foi concluída.
+
+- Frontend de homologação: Cloudflare Pages Free — https://os-arena-homologacao.pages.dev.
+- Backend: Supabase Free, projeto exclusivo `os-arena-homologacao`, região `sa-east-1`.
+- Auth: cadastro público desligado; URLs restritas ao domínio da homologação.
+- Edge Function `admin-users`: CORS configurado para a origem exata do Pages; testes positivos/negativos de CORS ainda pendentes.
+- PT-01..PT-03 concluídos; PT-04, PT-05 e PT-07 parciais; PT-06 e PT-08 não executados.
+- G2 não liberado; G3 não aprovado; G4 (piloto) não autorizado.
+- Escopo detalhado e critérios em `prompts/etapa-7-homologacao-pre-piloto.md`; runbook em `docs/19-homologacao.md`; matriz em `docs/20-matriz-aparelhos.md`.
