@@ -79,4 +79,4 @@ Backlog não equivale a aprovação. Não presumir que todos os módulos devem e
 
 
 ### Atualização de execução — homologação
-O seed fictício foi aplicado no projeto de homologação e um único gestor fictício foi provisionado. Login, redirecionamento à troca obrigatória e logout passaram. G2 permanece bloqueado por: reconciliação do histórico remoto de migrations, contas fictícias de funcionários, teste remoto de isolamento, preflight CORS e backup/restauração manual (Supabase Free não oferece backup gerenciado). Ver `docs/19-homologacao.md`.
+O seed fictício foi aplicado no projeto de homologação e um único gestor fictício foi provisionado. Login, redirecionamento à troca obrigatória e logout passaram. G2 permanece bloqueado por: contas fictícias de funcionários, teste remoto de isolamento, preflight CORS e backup/restauração manual (Supabase Free não oferece backup gerenciado). Ver `docs/19-homologacao.md`.

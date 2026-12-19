@@ -1,8 +1,8 @@
 # 19 — Homologação: ambiente e runbook
 
-**Atualizado:** 18/12/2026 (America/Sao_Paulo)  
+**Atualizado:** 19/12/2026 (America/Sao_Paulo)  
 **Projeto:** OS ARENA — homologação exclusiva  
-**Estado:** ambiente gratuito configurado; primeiro gestor fictício criado e login obrigatório validado. G2 continua bloqueado por testes remotos pendentes, backup/restauração e reconciliação do histórico de migrations.
+**Estado:** ambiente gratuito configurado; primeiro gestor fictício criado e login obrigatório validado. G2 continua bloqueado por testes remotos pendentes e backup/restauração. Histórico de migrations reconciliado em 19/12/2026 (PT-02 concluído; ver §11).
 
 ## 1. Separação de ambientes e gates
 
@@ -58,15 +58,15 @@ O projeto é exclusivo de homologação. O rótulo `main (PRODUCTION)` exibido n
 
 ### 2.3 Migrations aplicadas
 
-Cinco migrations foram confirmadas no histórico remoto, na ordem abaixo. Os nomes são os arquivos existentes em `supabase/migrations/`; o primeiro campo é a versão registrada pelo ambiente remoto.
+Cinco migrations constam no histórico remoto, na ordem abaixo. Desde a reconciliação de 19/12/2026 (§11), a versão registrada é igual ao prefixo do arquivo em `supabase/migrations/`.
 
-| Versão registrada | Migration do repositório |
-|---|---|
-| `20261219021134` | `20261218030856_auth_profiles_sectors` |
-| `20261219021137` | `20261218125222_etapa4_work_orders_core` |
-| `20261219021142` | `20261218133843_etapa5_execution_history` |
-| `20261219021145` | `20261218142933_p09_lock_requires_safety` |
-| `20261219021149` | `20261218144951_d017_remove_requires_safety` |
+| Versão registrada (atual) | Versão anterior (até 19/12/2026) | Migration do repositório |
+|---|---|---|
+| `20261218030856` | `20261219021134` | `20261218030856_auth_profiles_sectors` |
+| `20261218125222` | `20261219021137` | `20261218125222_etapa4_work_orders_core` |
+| `20261218133843` | `20261219021142` | `20261218133843_etapa5_execution_history` |
+| `20261218142933` | `20261219021145` | `20261218142933_p09_lock_requires_safety` |
+| `20261218144951` | `20261219021149` | `20261218144951_d017_remove_requires_safety` |
 
 As migrations antigas foram preservadas; a decisão D-017 remove o recurso de checklist/segurança da V1 por migration posterior.
 
@@ -112,7 +112,7 @@ O código `admin-users/index.ts` lê `ADMIN_USERS_ALLOWED_ORIGINS` em runtime e 
 | ID | Critério | Estado em 18/12/2026 | Evidência / próxima ação |
 |---|---|---|---|
 | PT-01 | Hospedagem HTTPS e acesso ao app | **Concluído** | Pages online em HTTPS; deploy Production bem-sucedido e URL verificada. |
-| PT-02 | Migrations e versão do banco | **Parcial — bloqueio de sincronização** | Cinco migrations aplicadas e projeto saudável, mas as versões registradas no remoto não coincidem com os prefixos timestamp dos arquivos do repositório. Não executar `supabase db push` nem aplicar migrations adicionais até reconciliar o histórico. |
+| PT-02 | Migrations e versão do banco | **Concluído (19/12/2026)** | Cinco migrations aplicadas; histórico remoto reconciliado com os prefixos dos arquivos via `migration repair` (só histórico, nenhum SQL reexecutado). `migration list` alinhado e `db push --dry-run` = “Remote database is up to date”. Ver §11. |
 | PT-03 | Auth e cadastro público desligado | **Concluído** | Signup OFF; Email ON; Site URL e única Redirect URL no Pages. |
 | PT-04 | RLS e isolamento por setor | **Parcial** | Todas as 12 tabelas `public` têm RLS ativo; schema `private` não está exposto via Data API; grants/policies e bucket privado revisados. Falta teste remoto com dois funcionários em setores distintos. |
 | PT-05 | CORS restrito | **Parcial** | Secret configurado para origem exata; falta teste positivo/negativo de preflight/chamada. |
@@ -120,7 +120,7 @@ O código `admin-users/index.ts` lê `ADMIN_USERS_ALLOWED_ORIGINS` em runtime e 
 | PT-07 | Build e smoke test | **Parcial** | Build/deploy e variáveis confirmados; login do gestor fictício, redirecionamento obrigatório para `/trocar-senha` e logout passaram. Falta smoke de leitura/escrita das OS e Storage com perfis de teste. |
 | PT-08 | Backup e restauração em ambiente descartável | **Não executado — limitação Free** | O painel confirma que Free não inclui backups de projeto/PITR. Necessário definir destino/retention e exportar dump via Supabase CLI; Storage deve ser exportado separadamente; restaurar em ambiente descartável. |
 
-**G2 não está liberado.** PT-02 também virou bloqueio de sincronização: versões do histórico remoto são `20261219021134`, `20261219021137`, `20261219021142`, `20261219021145`, `20261219021149`, enquanto os arquivos versionados começam com `20261218030856`, `20261218125222`, `20261218133843`, `20261218142933`, `20261218144951`. Não rodar `supabase db push`, reset ou migrations remotas até um procedimento de reconciliação revisado. PT-04, PT-05, PT-06, PT-07 e PT-08 ainda requerem evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
+**G2 não está liberado.** PT-02 foi concluído em 19/12/2026 pela reconciliação do histórico (§11). PT-04, PT-05, PT-06, PT-07 e PT-08 ainda requerem evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
 
 ## 5. Verificações de segurança do Supabase
 
@@ -183,7 +183,7 @@ Definir canal único, responsável e horário/prazo de resposta antes de testes 
 
 ## 9. Handoff
 
-Próxima atividade: reconciliar com segurança o histórico remoto de migrations antes de qualquer `db push`; obter uma via autorizada para criar dois funcionários fictícios e integrar/validar `admin-users`; executar teste CORS por preflight com Origin; testar RLS entre setores com duas contas; definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
+Próxima atividade (histórico de migrations já reconciliado em 19/12/2026): obter uma via autorizada para criar dois funcionários fictícios e integrar/validar `admin-users`; executar teste CORS por preflight com Origin; testar RLS entre setores com duas contas; definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
 
 
 ## 10. Atualização de execução — 18/12/2026 (horário de Brasília)
@@ -209,10 +209,10 @@ O arquivo `supabase/seed.sql` do repositório foi executado no projeto remoto, c
 - CORS ainda não foi validado por preflight do navegador. A variável está configurada, mas o teste requer execução de `fetch()` na origem da hospedagem; automação de navegador atual não fornece console/JS.
 - Supabase Free não inclui backups automáticos de projeto/PITR. Backup manual e restauração descartável continuam obrigatórios antes de G2.
 - Security Issues sinaliza proteção contra senhas vazadas desabilitada. Supabase documenta esse recurso como Pro+; não fazer upgrade sem autorização.
-- **Histórico de migrations precisa de reconciliação:** o registro remoto usa versões datadas de 19/12/2026, enquanto os prefixos dos cinco arquivos versionados no Git são 18/12/2026. Não rodar `supabase db push`, reset ou migrations adicionais até comparar `supabase migration list --linked`, schema remoto e histórico e definir correção não destrutiva.
+- **Histórico de migrations precisava de reconciliação:** o registro remoto usava versões datadas de 19/12/2026, enquanto os prefixos dos cinco arquivos são de 18/12/2026. **Resolvido em 19/12/2026** sem reexecutar SQL (§11).
 
 ### Decisão de gate
-O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-04/PT-05/PT-06/PT-07/PT-08 e reconciliação PT-02 ainda estão pendentes. **G2 permanece bloqueado.**
+O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-04/PT-05/PT-06/PT-07/PT-08 ainda estão pendentes (PT-02 concluído em 19/12/2026). **G2 permanece bloqueado.**
 
 
 ## Smoke test adicional — recuperação de senha (18/12/2026)
@@ -228,3 +228,56 @@ Verificação read-only do fluxo público em `https://os-arena-homologacao.pages
 - Nenhum dado foi digitado, formulário submetido, e-mail disparado, senha alterada ou sessão autenticada durante este teste.
 
 Resultado: navegação e conteúdo informativo aprovados. Recuperação por e-mail/SMTP permanece fora da V1; o processo suportado é o gestor definir nova senha temporária.
+
+
+## 11. Reconciliação do histórico de migrations — 19/12/2026
+
+**Escopo:** somente a tabela de histórico `supabase_migrations.schema_migrations` do projeto `obgeyxzlixdaoqvageaw`. Nenhuma migration nova, nenhum SQL de migration reexecutado, nenhuma alteração de schema, RLS, grants, funções ou dados.
+
+**Causa da divergência:** as cinco migrations foram aplicadas no remoto por um caminho que registrou como versão o horário da aplicação (19/12/2026, ~02:11 UTC), e não o prefixo timestamp do arquivo versionado (causa provável, inferida pelo padrão das versões). O conteúdo aplicado era o dos arquivos; só a chave de versão divergia, o que fazia o CLI enxergar 5 migrations locais "pendentes" e 5 remotas "desconhecidas".
+
+**Comprovação de equivalência (antes do reparo):** para cada um dos 5 registros remotos, o `name` era o nome do arquivo e o MD5 do SQL armazenado em `statements` era idêntico ao MD5 do arquivo local correspondente:
+
+| Arquivo | MD5 do arquivo = MD5 do SQL armazenado |
+|---|---|
+| `20261218030856_auth_profiles_sectors.sql` | `8788dd6efe78648f6f347bc0e936982a` |
+| `20261218125222_etapa4_work_orders_core.sql` | `9579c9b7533c0c77005c62c1e2a5df08` |
+| `20261218133843_etapa5_execution_history.sql` | `02f3418266486ebc54b8d67b206de892` |
+| `20261218142933_p09_lock_requires_safety.sql` | `01f47873cc74c0ea69cd3c44c26e9415` |
+| `20261218144951_d017_remove_requires_safety.sql` | `9e86df5b80229076fa2ee15271d7e348` |
+
+**Comandos usados** (Supabase CLI 3.7.0 do projeto, executados separadamente e conferidos entre si; credenciais omitidas):
+
+```text
+npx --no-install supabase migration list --remote=obgeyxzlixdaoqvageaw
+npx --no-install supabase migration repair 20261219021134 20261219021137 20261219021142 20261219021145 20261219021149 --status reverted --remote=obgeyxzlixdaoqvageaw --yes
+npx --no-install supabase migration list --remote=obgeyxzlixdaoqvageaw
+npx --no-install supabase migration repair 20261218030856 20261218125222 20261218133843 20261218142933 20261218144951 --status applied --remote=obgeyxzlixdaoqvageaw --yes
+npx --no-install supabase migration list --remote=obgeyxzlixdaoqvageaw
+npx --no-install supabase db push --dry-run --remote=obgeyxzlixdaoqvageaw
+npx --no-install supabase db query --read-only --remote=obgeyxzlixdaoqvageaw -f <snapshot>.sql
+```
+
+`migration repair` altera apenas o histórico: `reverted` remove o registro da versão e `applied` insere o registro sem executar o SQL. Não foram usados `db reset`, `db push` sem `--dry-run`, migration down nem UPDATE/DELETE manual na tabela de histórico.
+
+**Listagem final (`migration list`, saída JSON do CLI 3.7.0):**
+
+```json
+{"migrations":[
+ {"local":"20261218030856","remote":"20261218030856","time":"2026-12-18 03:08:56"},
+ {"local":"20261218125222","remote":"20261218125222","time":"2026-12-18 12:52:22"},
+ {"local":"20261218133843","remote":"20261218133843","time":"2026-12-18 13:38:43"},
+ {"local":"20261218142933","remote":"20261218142933","time":"2026-12-18 14:29:33"},
+ {"local":"20261218144951","remote":"20261218144951","time":"2026-12-18 14:49:51"}],
+ "message":"Migrations listed"}
+```
+
+O CLI rotula o alvo como `production`; é o branch principal interno do Supabase (ver §2.2), não produção do OS ARENA.
+
+**Dry-run:** `db push --dry-run` retornou `{"upToDate":true,"dryRun":true,"migrations":[],"seeds":[],"roles":[],"message":"Remote database is up to date."}`.
+
+**Banco inalterado (snapshot read-only antes × depois, idêntico):** 12 tabelas (`public` + `private`), todas com RLS; contagens: sectors 4, categories 5, locations 5, profiles 1, Auth users 1, work_orders e demais tabelas de OS 0, objetos em `os-fotos` 0; coluna `requires_safety` ausente; trigger `work_orders_lock_requires_safety` ausente; 64 funções `public`/`private` com MD5 agregado das definições idêntico (funções finais da Etapa 5/D-017 presentes, `wo_create`/`wo_update` sem `p_requires_safety`).
+
+**Observação de formato:** os registros recriados por `repair --status applied` seguem o formato padrão do CLI: `name` sem o prefixo de versão (ex.: `auth_profiles_sectors`) e `statements` dividido em vários comandos a partir do arquivo local. Isso é esperado e não indica diferença de conteúdo.
+
+**Regra daqui em diante:** novas migrations devem ser criadas como arquivo versionado e aplicadas pelo fluxo do CLI (`db push`, precedido de `--dry-run` e com autorização da etapa), para que versão remota e prefixo local continuem iguais.
