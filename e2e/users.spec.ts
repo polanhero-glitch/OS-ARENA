@@ -39,6 +39,17 @@ test('gestor cria funcionário com setor e recebe senha temporária uma vez', as
   await expect(done.getByTestId('temp-email')).toHaveText(email)
   temporary = (await done.getByTestId('temp-password').textContent())?.trim() ?? ''
   expect(temporary.length).toBeGreaterThanOrEqual(12)
+  // Navegador que bloqueia a área de transferência: o botão avisa e deixa a senha selecionada.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error('blocked')) },
+    })
+    document.execCommand = () => false
+  })
+  await done.getByRole('button', { name: 'Copiar senha' }).click()
+  await expect(done.getByRole('alert')).toContainText('não permitiu copiar')
+  expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe(temporary)
   await done.getByRole('button', { name: 'Concluir' }).click()
 
   const row = page.getByRole('link', { name: new RegExp(name) })

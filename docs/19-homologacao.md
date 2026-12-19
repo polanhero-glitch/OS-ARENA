@@ -116,11 +116,11 @@ O código `admin-users/index.ts` lê `ADMIN_USERS_ALLOWED_ORIGINS` em runtime e 
 | PT-03 | Auth e cadastro público desligado | **Concluído** | Signup OFF; Email ON; Site URL e única Redirect URL no Pages. |
 | PT-04 | RLS e isolamento por setor | **Concluído (19/12/2026)** | Executado em Supabase **local descartável** (Docker) com as mesmas 5 migrations e o seed do repositório, por decisão do proprietário (opção 3). Gestor + 2 funcionários fictícios (Setor Alfa e Setor Beta, criados pela `admin-users`) e 2 OS: 56/56 verificações aprovadas (leitura e execução permitidas no próprio setor, bloqueadas no outro; gestor lê e atua nos dois). pgTAP 240/240. Banco local resetado ao final; homologação remota não tocada. Ver §13. No remoto já estavam revisados: RLS nas 12 tabelas, schema `private` fora do Data API, grants/policies e bucket privado. |
 | PT-05 | CORS restrito | **Concluído (19/12/2026)** | Chrome real via Playwright: origem do Pages → preflight 204 com `Access-Control-Allow-Origin` exato e POST enviado; `http://localhost:4173` → preflight sem `Access-Control-Allow-Origin` e POST bloqueado pelo navegador. Ver §12. |
-| PT-06 | Contas de teste fictícias | **Parcial** | Um gestor fictício `.test` criado, perfil `gestor` ativo e troca obrigatória de senha. Dois funcionários fictícios ainda não criados; criação pela interface de automação foi bloqueada. |
+| PT-06 | Contas de teste fictícias | **Concluído (19/12/2026)** | Tela Usuários integrada à `admin-users`. Dois funcionários fictícios criados pela interface do app na homologação: um no Setor Alfa, outro no Setor Beta, com troca de senha obrigatória pendente. Detalhes em §15. |
 | PT-07 | Build e smoke test | **Parcial** | Build/deploy e variáveis confirmados; login do gestor fictício, redirecionamento obrigatório para `/trocar-senha` e logout passaram. Falta smoke de leitura/escrita das OS e Storage com perfis de teste. |
 | PT-08 | Backup e restauração em ambiente descartável | **Parcial** | Dump via CLI e Storage (bucket vazio) restaurados em Supabase local descartável; schema, RLS, funções, ACLs (89/89) e registros equivalentes (§14). Pendente: destino externo seguro/retenção aprovados e repetição com objetos no Storage. |
 
-**G2 não está liberado.** PT-02 (§11), PT-05 (§12) e PT-04 (§13) foram concluídos em 19/12/2026; PT-08 (§14) está parcial (falta destino externo seguro e teste com objetos no Storage). PT-06 e PT-07 ainda requerem evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
+**G2 não está liberado.** PT-02 (§11), PT-05 (§12), PT-04 (§13) e PT-06 (§15) foram concluídos em 19/12/2026; PT-08 (§14) está parcial (falta destino externo seguro e teste com objetos no Storage). PT-07 ainda requer evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
 
 ## 5. Verificações de segurança do Supabase
 
@@ -143,10 +143,9 @@ Esses achados informativos não devem ser silenciados adicionando policies permi
 - Credencial temporária foi entregue separadamente ao proprietário nesta conversa; não versionar a senha.
 
 ### Funcionários de teste
-- Nenhum funcionário fictício foi criado.
-- A tentativa de criá-los pela automação do painel foi bloqueada pelas proteções da ferramenta; não houve alteração parcial confirmada.
-- Sem dois perfis de funcionários, o teste de isolamento entre setores não pode ser executado.
-- A tela de gestão de usuários do app ainda não está ligada à Edge Function `admin-users`; integração é necessária para provisionar funcionários diretamente pelo app. Não contornar isso com SQL manual em `auth.users`.
+- Criados em 19/12/2026 pela tela Usuários do app (PT-06, §15): `funcionario.alfa@os-arena.test` (Setor Alfa) e `funcionario.beta@os-arena.test` (Setor Beta), perfil `funcionario`, ativos, com troca de senha obrigatória pendente.
+- As senhas temporárias foram mostradas só na tela e anotadas pelo proprietário; não estão neste repositório.
+- Novos usuários devem continuar sendo criados pela tela (Edge Function `admin-users`). Não contornar isso com SQL manual em `auth.users`.
 - `scripts/bootstrap-first-manager.mjs` continua sendo local-only; não executar contra remoto.
 
 ## 7. Backup, suporte e reversão
@@ -183,7 +182,7 @@ Definir canal único, responsável e horário/prazo de resposta antes de testes 
 
 ## 9. Handoff
 
-Próxima atividade (histórico de migrations já reconciliado em 19/12/2026): obter uma via autorizada para criar dois funcionários fictícios na homologação e integrar/validar `admin-users` pela tela do app (PT-06/PT-07); isolamento RLS entre setores já validado em banco local descartável (PT-04, §13); definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
+Próxima atividade (histórico de migrations já reconciliado e funcionários fictícios criados pela tela em 19/12/2026, PT-06 §15): smoke autenticado de OS/Storage com as contas de teste (PT-07); isolamento RLS entre setores já validado em banco local descartável (PT-04, §13); definir destino de backup, gerar dump + export Storage e restaurar em ambiente descartável. G2 não liberado; nenhum aparelho foi testado.
 
 
 ## 10. Atualização de execução — 18/12/2026 (horário de Brasília)
@@ -212,7 +211,7 @@ O arquivo `supabase/seed.sql` do repositório foi executado no projeto remoto, c
 - **Histórico de migrations precisava de reconciliação:** o registro remoto usava versões datadas de 19/12/2026, enquanto os prefixos dos cinco arquivos são de 18/12/2026. **Resolvido em 19/12/2026** sem reexecutar SQL (§11).
 
 ### Decisão de gate
-O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-06/PT-07 ainda estão pendentes e PT-08 está parcial (PT-02, PT-05 e PT-04 concluídos em 19/12/2026). **G2 permanece bloqueado.**
+O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-07 ainda está pendente e PT-08 está parcial (PT-02, PT-05, PT-04 e PT-06 concluídos em 19/12/2026). **G2 permanece bloqueado.**
 
 
 ## Smoke test adicional — recuperação de senha (18/12/2026)
@@ -338,7 +337,7 @@ O CLI rotula o alvo como `production`; é o branch principal interno do Supabase
 
 **Limpeza:** `npx supabase db reset` ao final; conferido 0 usuários Auth, 0 perfis, 0 OS e 0 objetos de Storage no banco local. A stack local continua em execução, como estava antes do teste. Nenhum dado foi criado no Supabase de homologação.
 
-**Limites:** o teste prova as regras do banco (RLS, grants e RPCs) com o mesmo schema da homologação, não a infraestrutura remota em si. Upload real de foto não foi feito (só a reserva, bloqueada no outro setor). Funcionários fictícios na homologação e o smoke autenticado de OS/Storage pelo app continuam em PT-06/PT-07.
+**Limites:** o teste prova as regras do banco (RLS, grants e RPCs) com o mesmo schema da homologação, não a infraestrutura remota em si. Upload real de foto não foi feito (só a reserva, bloqueada no outro setor). Os funcionários fictícios da homologação foram criados no PT-06 (§15); o smoke autenticado de OS/Storage pelo app continua no PT-07.
 
 **PT-04 concluído.**
 
@@ -401,3 +400,37 @@ O snapshot resumido deu 33/34 iguais. O único item diferente, `table_grants_md5
 1. **Destino externo seguro e retenção:** o proprietário precisa definir e aprovar. Hoje só existe a cópia no disco local.
 2. **Storage com objetos reais:** a exportação da origem foi validada só com o bucket vazio. Repetir `storage cp` quando houver fotos fictícias (após PT-07).
 3. Login de conta fictícia e abertura de foto no ambiente restaurado não foram testados: a senha da conta não é conhecida e não há fotos.
+
+---
+
+## 15. Contas fictícias de funcionários pela interface (PT-06) — 19/12/2026
+
+### 15.1 Integração
+- Tela **Usuários** ligada à Edge Function `admin-users` (commit `cf90d48`): lista e detalhe lidos de `profiles` via RLS; criar, editar nome/setor, desativar, reativar e gerar nova senha temporária pela função.
+- A senha temporária é gerada no servidor e mostrada uma única vez, só na memória da tela. O gestor não altera o próprio cadastro pela tela; a função também recusa isso.
+- Barra e dados de demonstração removidos do app.
+- Correção feita durante a criação na homologação: o botão **Copiar senha** falhava sem aviso quando o navegador bloqueava a área de transferência. Agora tenta uma cópia alternativa e, se ela também falhar, avisa e deixa a senha selecionada para cópia manual.
+
+### 15.2 Testes locais (Supabase local, dados fictícios)
+| Verificação | Resultado |
+|---|---|
+| E2E `e2e/users.spec.ts` | 7/7: criação com setor obrigatório; aviso de cópia bloqueada; e-mail repetido; edição e mudança de setor; troca obrigatória no primeiro acesso com o novo setor; desativação (login recusado); reativação; gestor sem controles no próprio cadastro |
+| E2E completo | 27/27 |
+| pgTAP | 240/240, em banco recém-resetado (com sobras da E2E, `02_admin_rpcs` falha porque supõe um único gestor ativo; ver `docs/18-auth-local.md`) |
+| `admin-users` (Deno) | 21/21 |
+| Typecheck, oxlint, build | OK |
+
+### 15.3 Homologação
+- Deploy do Cloudflare Pages do commit `cf90d48` concluído com sucesso. O bundle publicado contém os novos módulos da tela Usuários.
+- **Gestor de teste:** a senha anterior não estava disponível. Com autorização do proprietário, foi definida uma nova senha temporária pela API administrativa da Auth (chave secreta usada só em memória, sem gravar em arquivo). Não houve SQL em `auth.users` e o perfil não foi alterado (`gestor`, ativo, `must_change_password=false`). O proprietário entrou na conta pelo navegador; a senha não está neste repositório.
+- **Funcionários criados pela própria interface**, logado como gestor:
+
+| Nome | E-mail | Setor | Estado na lista |
+|---|---|---|---|
+| Funcionária Alfa Homologação | `funcionario.alfa@os-arena.test` | Setor Alfa | Ativo · troca de senha pendente |
+| Funcionário Beta Homologação | `funcionario.beta@os-arena.test` | Setor Beta | Ativo · troca de senha pendente |
+
+- As senhas temporárias apareceram só na tela e foram anotadas pelo proprietário. Não foram copiadas para documentos, commits ou logs.
+
+### 15.4 Status
+**PT-06 concluído.** Pendências para G2: PT-07 (smoke autenticado de OS/Storage com essas contas) e conclusão do PT-08. O primeiro login dos funcionários (troca obrigatória na homologação) fica para o PT-07.
