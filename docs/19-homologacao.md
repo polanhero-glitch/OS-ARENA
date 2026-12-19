@@ -118,9 +118,9 @@ O código `admin-users/index.ts` lê `ADMIN_USERS_ALLOWED_ORIGINS` em runtime e 
 | PT-05 | CORS restrito | **Concluído (19/12/2026)** | Chrome real via Playwright: origem do Pages → preflight 204 com `Access-Control-Allow-Origin` exato e POST enviado; `http://localhost:4173` → preflight sem `Access-Control-Allow-Origin` e POST bloqueado pelo navegador. Ver §12. |
 | PT-06 | Contas de teste fictícias | **Parcial** | Um gestor fictício `.test` criado, perfil `gestor` ativo e troca obrigatória de senha. Dois funcionários fictícios ainda não criados; criação pela interface de automação foi bloqueada. |
 | PT-07 | Build e smoke test | **Parcial** | Build/deploy e variáveis confirmados; login do gestor fictício, redirecionamento obrigatório para `/trocar-senha` e logout passaram. Falta smoke de leitura/escrita das OS e Storage com perfis de teste. |
-| PT-08 | Backup e restauração em ambiente descartável | **Não executado — limitação Free** | O painel confirma que Free não inclui backups de projeto/PITR. Necessário definir destino/retention e exportar dump via Supabase CLI; Storage deve ser exportado separadamente; restaurar em ambiente descartável. |
+| PT-08 | Backup e restauração em ambiente descartável | **Parcial** | Dump via CLI e Storage (bucket vazio) restaurados em Supabase local descartável; schema, RLS, funções, ACLs (89/89) e registros equivalentes (§14). Pendente: destino externo seguro/retenção aprovados e repetição com objetos no Storage. |
 
-**G2 não está liberado.** PT-02 (§11), PT-05 (§12) e PT-04 (§13) foram concluídos em 19/12/2026. PT-06, PT-07 e PT-08 ainda requerem evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
+**G2 não está liberado.** PT-02 (§11), PT-05 (§12) e PT-04 (§13) foram concluídos em 19/12/2026; PT-08 (§14) está parcial (falta destino externo seguro e teste com objetos no Storage). PT-06 e PT-07 ainda requerem evidências. Mesmo depois de G2, os testes físicos dependem dos aparelhos disponibilizados pelo proprietário.
 
 ## 5. Verificações de segurança do Supabase
 
@@ -159,7 +159,7 @@ Esses achados informativos não devem ser silenciados adicionando policies permi
 5. Verificar estrutura, contagens de OS/eventos/fotos, login de conta fictícia e abertura de foto.
 6. Registrar data, ambiente descartável e resultado sem dados pessoais ou segredos.
 
-O teste de backup/restauração ainda não foi executado. O painel do projeto confirmou que o plano Free não inclui backups automáticos de projeto ou PITR; não há botão de download/backup disponível nesse plano. A exportação manual deverá usar Supabase CLI (`db dump`) e cópia separada dos objetos Storage. Até aqui, não foi criado nenhum arquivo de backup.
+O plano Free não inclui backups automáticos de projeto nem PITR, então o backup é manual (Supabase CLI `db dump` + exportação separada do Storage). O primeiro backup e a restauração em ambiente descartável foram executados em 19/12/2026; o procedimento, os resultados e as pendências estão em §14. O backup fica fora do Git, em disco local; ainda falta definir um destino externo seguro.
 
 ### Suporte
 Definir canal único, responsável e horário/prazo de resposta antes de testes com participantes.
@@ -212,7 +212,7 @@ O arquivo `supabase/seed.sql` do repositório foi executado no projeto remoto, c
 - **Histórico de migrations precisava de reconciliação:** o registro remoto usava versões datadas de 19/12/2026, enquanto os prefixos dos cinco arquivos são de 18/12/2026. **Resolvido em 19/12/2026** sem reexecutar SQL (§11).
 
 ### Decisão de gate
-O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-06/PT-07/PT-08 ainda estão pendentes (PT-02, PT-05 e PT-04 concluídos em 19/12/2026). **G2 permanece bloqueado.**
+O primeiro gestor fictício e a tela de troca de senha foram validados, mas PT-06/PT-07 ainda estão pendentes e PT-08 está parcial (PT-02, PT-05 e PT-04 concluídos em 19/12/2026). **G2 permanece bloqueado.**
 
 
 ## Smoke test adicional — recuperação de senha (18/12/2026)
@@ -341,3 +341,63 @@ O CLI rotula o alvo como `production`; é o branch principal interno do Supabase
 **Limites:** o teste prova as regras do banco (RLS, grants e RPCs) com o mesmo schema da homologação, não a infraestrutura remota em si. Upload real de foto não foi feito (só a reserva, bloqueada no outro setor). Funcionários fictícios na homologação e o smoke autenticado de OS/Storage pelo app continuam em PT-06/PT-07.
 
 **PT-04 concluído.**
+
+## 14. Backup e restauração (PT-08) — 19/12/2026
+
+**Escopo:** backup lógico do PostgreSQL do projeto de homologação (`obgeyxzlixdaoqvageaw`, Free) e exportação separada do Storage, restaurados em Supabase **local descartável** (stack Docker própria, `project_id` `restore-pt08`, portas 556xx, separada da stack de desenvolvimento). Na homologação só houve leitura: `db dump` e `db query --read-only` (a CLI usa um papel de login temporário). Nada foi restaurado nem alterado lá.
+
+### 14.1 Backup (Supabase CLI 3.7.0)
+```bash
+REF=obgeyxzlixdaoqvageaw; OUT=C:/Backups/OS-ARENA/homologacao/20261219
+npx supabase db dump --remote=$REF --role-only            -f $OUT/db/roles.sql
+npx supabase db dump --remote=$REF                        -f $OUT/db/schema.sql
+npx supabase db dump --remote=$REF --data-only --use-copy -f $OUT/db/data.sql
+# O dump de schema não inclui o schema storage nem o histórico de migrations:
+npx supabase db query --read-only --remote=$REF ...  # gerou db/storage_policies.sql (3 policies os_fotos_*, a partir de pg_policies)
+npx supabase db query --read-only --remote=$REF ...  # gerou db/migration_history.sql (5 versões de supabase_migrations)
+npx supabase storage ls -r ss:///os-fotos/ --experimental --remote=$REF   # paths: [] (bucket vazio)
+```
+- `data.sql` contém linhas de `auth.*`, `public.*`, `private.*` e `storage.*` (com hash de senha da conta fictícia). Por isso **nenhum arquivo de backup vai para o Git**.
+- **Storage:** o bucket `os-fotos` tinha **0 objetos**. `storage cp -r` falha com bucket vazio (`StorageObjectNotFoundError`), e isso ficou registrado em `storage/MANIFEST.txt`. A configuração do bucket (privado, 5 MB, jpeg/png/webp) está em `data.sql` (`storage.buckets`).
+- **Integridade:** `SHA256SUMS` cobre os 16 arquivos (dumps, scripts de restauração e evidências); `sha256sum -c SHA256SUMS` deu OK em todos. Tamanho total: cerca de 223 KB.
+
+### 14.2 Restauração em ambiente descartável
+```bash
+npx supabase start --workdir <scratch>/restore-pt08 -x studio,mailpit,realtime,edge-runtime,logflare,vector,imgproxy,supavisor,postgres-meta
+docker exec supabase_db_restore-pt08 psql -U supabase_admin -d postgres --single-transaction -v ON_ERROR_STOP=1 \
+  -f roles.sql -f schema.sql -f acl_reset.sql -f grants.sql -f storage_policies.sql -f migration_history.sql \
+  -c "SET session_replication_role = replica" -f data.sql        # exit 0, sem erros
+```
+Lições do procedimento (necessárias para uma restauração real):
+1. **Rodar como `supabase_admin`.** Com `postgres` dá `permission denied for table buckets_vectors`; a transação única desfez tudo.
+2. **Neutralizar os default privileges do destino.** Na 1ª restauração, 36 objetos (24 funções e 12 tabelas) receberam grants extras para `anon`, `authenticated` e `service_role`, por exemplo `anon` com EXECUTE em `admin_*` e ALL em `work_orders`. O pg_dump só emite GRANT/REVOKE em relação ao padrão do Postgres (PUBLIC), e os default privileges do Supabase acrescentam o resto. Correção: `acl_reset.sql`, versionado em `scripts/restore-acl-reset.sql`, revoga tudo desses papéis em `public`/`private`. Depois, `grants.sql` (as 161 linhas GRANT/REVOKE de objetos extraídas do próprio `schema.sql`) reaplica as permissões da origem. **Sem esse passo, a cópia restaurada fica mais permissiva que a origem.**
+3. `storage_policies.sql` e `migration_history.sql` são obrigatórios, porque o dump de schema não os contém.
+
+### 14.3 Comparação origem × restaurado (após o procedimento corrigido)
+| Item | Resultado |
+|---|---|
+| Tabelas / RLS | 12 tabelas, 12 com RLS; lista e md5 iguais |
+| Colunas, constraints, índices, triggers | md5 iguais |
+| Funções | 64; `pg_get_functiondef`, `SECURITY DEFINER`, `search_path` e owner iguais |
+| Policies | 16 em `public` e 3 em `storage.objects` (`os_fotos_*`); md5 iguais |
+| ACL por objeto (`aclexplode`) | **89/89 iguais**: 64 funções, 14 tabelas/sequências, 9 ACLs de coluna, 2 schemas |
+| Migrations | 5 versões idênticas |
+| Registros | setores 4, categorias 5, locais 5, perfis 1, OS/eventos/fotos/materiais/participantes/conclusões 0, contadores 0, resets 0; md5 de catálogos/perfis iguais |
+| Auth | 1 usuário e 1 identidade; md5 iguais |
+| Storage | bucket `os-fotos` com config igual; 0 objetos na origem e no destino |
+
+O snapshot resumido deu 33/34 iguais. O único item diferente, `table_grants_md5` = NULL na origem, vem da visibilidade do `information_schema` para o papel temporário da CLI. A comparação por `aclexplode`, acima, substitui esse item.
+
+**Smoke no destino:** `anon` recebe `42501` em `sectors` e na RPC `wo_count_concluded_today`; `service_role` lê 4 setores. Também houve um round-trip sintético no `os-fotos` local: um arquivo fictício foi enviado e baixado com SHA-256 idêntico, e a leitura por `anon` foi negada.
+
+**Limpeza:** `supabase stop --no-backup` removeu a stack `restore-pt08`. A stack de desenvolvimento seguiu intacta.
+
+### 14.4 Localização e retenção
+- **Local atual:** `C:\Backups\OS-ARENA\homologacao\20261219\` (`db/`, `storage/`, `verificacao/`, `SHA256SUMS`), no disco local do computador do proprietário, fora do repositório. **Não é destino externo seguro:** sem cópia fora da máquina e sem criptografia dedicada.
+- **Retenção proposta (a aprovar):** guardar enquanto durar a homologação e manter os 3 backups mais recentes. Depois que houver dados reais, fazer backup ao menos semanal e antes de cada migration, guardar 30 dias e manter cópia criptografada em destino externo definido pelo proprietário. Para dados fictícios, apagar quando o ambiente de homologação for encerrado.
+
+### 14.5 Status
+**PT-08 parcial.** O procedimento de backup e restauração foi provado (estrutura, RLS, ACLs, funções, registros e configuração do Storage restaurados e equivalentes). Pendências:
+1. **Destino externo seguro e retenção:** o proprietário precisa definir e aprovar. Hoje só existe a cópia no disco local.
+2. **Storage com objetos reais:** a exportação da origem foi validada só com o bucket vazio. Repetir `storage cp` quando houver fotos fictícias (após PT-07).
+3. Login de conta fictícia e abertura de foto no ambiente restaurado não foram testados: a senha da conta não é conhecida e não há fotos.

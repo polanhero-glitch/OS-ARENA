@@ -1,3 +1,5 @@
+> **Atualização operacional vigente (19/12/2026):** backup/restauração (PT-08) **parcial**. Dump do PostgreSQL da homologação via CLI (somente leitura) e Storage (`os-fotos` vazio) guardados fora do Git em `C:\Backups\OS-ARENA\homologacao\20261219\` com SHA-256. Restauração em Supabase local descartável: schema, RLS, 64 funções, policies, ACLs (89/89), migrations e registros equivalentes à origem. O procedimento exige `supabase_admin` e normalização de ACL (`scripts/restore-acl-reset.sql`), sem a qual a cópia ficaria mais permissiva. Pendentes: destino externo seguro/retenção aprovados pelo proprietário e repetição com objetos no Storage. Pendentes para G2: PT-06, PT-07 e conclusão do PT-08. Evidências em `docs/19-homologacao.md` §14.
+>
 > **Atualização operacional vigente (19/12/2026):** isolamento RLS entre setores (PT-04) validado em Supabase local descartável (Docker, mesmas 5 migrations + seed): gestor e 2 funcionários fictícios de setores diferentes, 2 OS, 56/56 verificações aprovadas e pgTAP 240/240. Banco local resetado ao final; homologação remota não tocada. Pendentes para G2: PT-06, PT-07 e PT-08. Evidências em `docs/19-homologacao.md` §13.
 >
 > **Atualização operacional vigente (19/12/2026):** CORS da Edge Function `admin-users` validado em navegador real (Playwright + Chrome): a origem do Pages passa no preflight e o POST é enviado; a origem local não autorizada é bloqueada pelo navegador. PT-05 concluído; PT-04 (isolamento RLS) segue pendente. Evidências em `docs/19-homologacao.md` §12.
@@ -14,7 +16,7 @@
 
 **Atualizado:** 19/12/2026 (America/Sao_Paulo)  
 **Versão do plano:** 2.0  
-**Etapa atual:** Etapas 0–6 aprovadas; Etapa 7 — homologação/pré-piloto em execução. G1 configurado; seed fictício e um primeiro gestor de teste criados; login, troca obrigatória e logout validados. PT-02 (histórico de migrations), PT-05 (CORS) e PT-04 (isolamento RLS, em banco local descartável) concluídos em 19/12/2026. G2 continua bloqueado: PT-06 (contas fictícias de funcionário), PT-07 (smoke de dados) e PT-08 (backup/restauração) ainda não concluídos. G3/G4 não aprovados nem autorizados.  
+**Etapa atual:** Etapas 0–6 aprovadas; Etapa 7 — homologação/pré-piloto em execução. G1 configurado; seed fictício e um primeiro gestor de teste criados; login, troca obrigatória e logout validados. PT-02 (histórico de migrations), PT-05 (CORS) e PT-04 (isolamento RLS, em banco local descartável) concluídos em 19/12/2026; PT-08 (backup/restauração) parcial, porque falta destino externo seguro e teste com objetos no Storage. G2 continua bloqueado: PT-06 (contas fictícias de funcionário), PT-07 (smoke de dados) e a conclusão do PT-08. G3/G4 não aprovados nem autorizados.  
 **Repositório:** `polanhero-glitch/OS-ARENA`, branch `main`.  
 **Commit da Etapa 3:** [`8b75446`](https://github.com/polanhero-glitch/OS-ARENA/commit/8b75446bfb7d9d855d0c0fb15cefee85ef72e405).
 
@@ -142,7 +144,7 @@ Implementado:
 - Catálogos fictícios no remoto: 4 setores, 5 categorias, 5 locais.
 - Contagem atual após seed e gestor: 1 auth user, 1 profile, 0 work orders, 0 events e 0 objects em `os-fotos`.
 - CORS da `admin-users` validado em 19/12/2026 (Chrome real via Playwright): origem do Pages aceita no preflight; `http://localhost:4173` bloqueada pelo navegador. PT-05 concluído (`docs/19-homologacao.md` §12).
-- Supabase Free não tem backups automáticos; não foi feito dump ou restore.
+- Supabase Free não tem backups automáticos. Backup manual via CLI e restauração em ambiente local descartável validados em 19/12/2026 (PT-08 parcial; ver `docs/19-homologacao.md` §14).
 - Histórico remoto de migrations reconciliado em 19/12/2026 (versões = prefixos dos arquivos; dry-run sem pendências). `db push` real continua dependendo de autorização da etapa e de `--dry-run` prévio.
 - G2, G3 e G4 permanecem bloqueados/não autorizados. A matriz física continua inteira como Não executado.
 
